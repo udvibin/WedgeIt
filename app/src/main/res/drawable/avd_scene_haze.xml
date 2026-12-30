@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="140dp" android:height="76dp" android:viewportWidth="140" android:viewportHeight="76">
+            <group android:name="mist_a">
+                <path android:strokeColor="#F4EBD9" android:strokeAlpha="0.28" android:strokeWidth="4" android:strokeLineCap="round"
+                    android:pathData="M4,24 H64 M84,38 H132 M18,54 H96" />
+            </group>
+            <group android:name="mist_b">
+                <path android:strokeColor="#E8D7B9" android:strokeAlpha="0.22" android:strokeWidth="3.2" android:strokeLineCap="round"
+                    android:pathData="M24,14 H102 M0,44 H52 M66,64 H126" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="mist_a">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="10000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="-10" android:valueTo="10" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="mist_b">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="13000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="12" android:valueTo="-12" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="140dp" android:height="76dp" android:viewportWidth="140" android:viewportHeight="76">
+            <group android:name="stars_a">
+                <path android:fillColor="#DCEBFA" android:fillAlpha="0.58"
+                    android:pathData="M24,18 h2 v2 h-2 Z M62,12 h1.6 v1.6 h-1.6 Z M96,26 h2 v2 h-2 Z M44,50 h1.8 v1.8 h-1.8 Z M118,44 h1.6 v1.6 h-1.6 Z" />
+            </group>
+            <group android:name="stars_b">
+                <path android:fillColor="#EBF4FC" android:fillAlpha="0.34"
+                    android:pathData="M14,42 h1.6 v1.6 h-1.6 Z M78,34 h1.8 v1.8 h-1.8 Z M112,14 h1.6 v1.6 h-1.6 Z M58,60 h1.5 v1.5 h-1.5 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="stars_a">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="6000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="-2" android:valueTo="2" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="stars_b">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="9000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="-3" android:valueTo="3" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

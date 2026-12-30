@@ -51,6 +51,7 @@ class FeedSyncRepository(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val cinemaCacheDir = File(context.filesDir, "cinema_cache")
+    private val calendarHelper = CalendarHelper(context)
 
     suspend fun syncAll(force: Boolean = false): WedgeItCacheSnapshot = withContext(Dispatchers.IO) {
         val persisted = store.getCurrent()
@@ -67,7 +68,8 @@ class FeedSyncRepository(
         )
 
         val nextAlarm = readNextAlarmEpochMs()
-        cache = cache.copy(nextAlarmEpochMs = nextAlarm)
+        val upcomingEvents = calendarHelper.readUpcomingEvents(now)
+        cache = cache.copy(nextAlarmEpochMs = nextAlarm, upcomingEvents = upcomingEvents)
 
         coroutineScope {
             val weatherJob = async { fetchWeather(coords, now) }

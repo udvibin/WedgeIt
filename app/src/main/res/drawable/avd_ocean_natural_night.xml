@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="360dp"
+            android:height="540dp"
+            android:viewportWidth="360"
+            android:viewportHeight="540">
+
+            <!-- Single-hue soft atmospheric specks (behind/across sky & horizon) -->
+            <group android:name="dust_soft">
+                <path android:fillColor="#CFE6F7" android:fillAlpha="0.28" android:pathData="M114.2,281.9 h1.6 v1.6 h-1.6 Z M474.2,281.9 h1.6 v1.6 h-1.6 Z M101.2,489.7 h1.6 v1.6 h-1.6 Z M461.2,489.7 h1.6 v1.6 h-1.6 Z M342.4,486.3 h1.6 v1.6 h-1.6 Z M702.4,486.3 h1.6 v1.6 h-1.6 Z M275,359.2 h1.6 v1.6 h-1.6 Z M635,359.2 h1.6 v1.6 h-1.6 Z M294.2,372.4 h1.6 v1.6 h-1.6 Z M654.2,372.4 h1.6 v1.6 h-1.6 Z M90.1,214.6 h1.6 v1.6 h-1.6 Z M450.1,214.6 h1.6 v1.6 h-1.6 Z M185.1,284 h1.6 v1.6 h-1.6 Z M545.1,284 h1.6 v1.6 h-1.6 Z M71.4,371.8 h1.6 v1.6 h-1.6 Z M431.4,371.8 h1.6 v1.6 h-1.6 Z M242.8,335.4 h1.6 v1.6 h-1.6 Z M602.8,335.4 h1.6 v1.6 h-1.6 Z M240.8,503.1 h1.6 v1.6 h-1.6 Z M600.8,503.1 h1.6 v1.6 h-1.6 Z M80.1,152.5 h1.6 v1.6 h-1.6 Z M440.1,152.5 h1.6 v1.6 h-1.6 Z M77,435 h1.6 v1.6 h-1.6 Z M437,435 h1.6 v1.6 h-1.6 Z M339.9,177.3 h1.6 v1.6 h-1.6 Z M699.9,177.3 h1.6 v1.6 h-1.6 Z M217.9,320 h1.6 v1.6 h-1.6 Z M577.9,320 h1.6 v1.6 h-1.6 Z M308.3,421.7 h1.6 v1.6 h-1.6 Z M668.3,421.7 h1.6 v1.6 h-1.6 Z M211.8,199.4 h1.6 v1.6 h-1.6 Z M571.8,199.4 h1.6 v1.6 h-1.6 Z M143.7,303 h1.6 v1.6 h-1.6 Z M503.7,303 h1.6 v1.6 h-1.6 Z M117.9,250.1 h1.6 v1.6 h-1.6 Z M477.9,250.1 h1.6 v1.6 h-1.6 Z M258.4,28.8 h1.6 v1.6 h-1.6 Z M618.4,28.8 h1.6 v1.6 h-1.6 Z M32.4,427 h1.6 v1.6 h-1.6 Z M392.4,427 h1.6 v1.6 h-1.6 Z" />
+            </group>
+
+            <!-- Distant ocean swell (slow, soft, NO cartoon outline) -->
+            <group android:name="swell_0">
+                <path android:fillColor="#163652" android:fillAlpha="0.62" android:pathData="M0,231.2 L15,233.2 L30,234 L45,233.5 L60,232.1 L75,230.5 L90,229.5 L105,229.6 L120,230.4 L135,231.5 L150,231.9 L165,231.3 L180,229.5 L195,227 L210,224.6 L225,222.8 L240,221.9 L255,221.6 L270,221.8 L285,222.2 L300,223 L315,224.2 L330,226.1 L345,228.6 L360,231.2 L375,233.2 L390,234 L405,233.5 L420,232.1 L435,230.5 L450,229.5 L465,229.6 L480,230.4 L495,231.5 L510,231.9 L525,231.3 L540,229.5 L555,227 L570,224.6 L585,222.8 L600,221.9 L615,221.6 L630,221.8 L645,222.2 L660,223 L675,224.2 L690,226.1 L705,228.6 L720,231.2 V540 H0 Z" />
+                <path android:strokeColor="#CFE6F7" android:strokeAlpha="0.16" android:strokeWidth="0.9" android:pathData="M0,231.2 L15,233.2 L30,234 L45,233.5 L60,232.1 L75,230.5 L90,229.5 L105,229.6 L120,230.4 L135,231.5 L150,231.9 L165,231.3 L180,229.5 L195,227 L210,224.6 L225,222.8 L240,221.9 L255,221.6 L270,221.8 L285,222.2 L300,223 L315,224.2 L330,226.1 L345,228.6 L360,231.2 L375,233.2 L390,234 L405,233.5 L420,232.1 L435,230.5 L450,229.5 L465,229.6 L480,230.4 L495,231.5 L510,231.9 L525,231.3 L540,229.5 L555,227 L570,224.6 L585,222.8 L600,221.9 L615,221.6 L630,221.8 L645,222.2 L660,223 L675,224.2 L690,226.1 L705,228.6 L720,231.2" />
+            </group>
+
+            <!-- Water glitter shimmer layer A -->
+            <group android:name="glitter_a">
+                <path android:strokeColor="#C9E1F5" android:strokeAlpha="0.24" android:strokeWidth="1.0" android:strokeLineCap="round" android:pathData="M37.9,280 h32.4 M397.9,280 h32.4 M71.5,269.7 h30.7 M431.5,269.7 h30.7 M147.6,296.4 h34 M507.6,296.4 h34 M49.3,270.4 h24.3 M409.3,270.4 h24.3 M30.8,279.5 h24.3 M390.8,279.5 h24.3 M16,282.9 h30.6 M376,282.9 h30.6 M176.2,234.3 h8.6 M536.2,234.3 h8.6 M41.4,241.5 h16.6 M401.4,241.5 h16.6 M8.9,252.7 h17 M368.9,252.7 h17 M330,284.2 h32.1 M690,284.2 h32.1 M126.6,281.7 h24.8 M486.6,281.7 h24.8 M157.4,258.7 h23.7 M517.4,258.7 h23.7 M181,256.6 h19.4 M541,256.6 h19.4 M321.9,283.1 h32.2 M681.9,283.1 h32.2 M249.8,288.3 h27.9 M609.8,288.3 h27.9 M153.2,253 h15.5 M513.2,253 h15.5 M174.9,283.8 h24.1 M534.9,283.8 h24.1 M211.8,299.7 h40.7 M571.8,299.7 h40.7" />
+            </group>
+
+            <!-- Mid-far ocean swell -->
+            <group android:name="swell_1">
+                <path android:fillColor="#0D233B" android:fillAlpha="0.72" android:pathData="M0,264.1 L15,264.5 L30,264 L45,262.3 L60,259.1 L75,255 L90,251 L105,248.1 L120,247.2 L135,248.2 L150,250.3 L165,252.5 L180,253.7 L195,253.7 L210,252.8 L225,252 L240,251.9 L255,253.1 L270,255.2 L285,257.7 L300,259.9 L315,261.5 L330,262.6 L345,263.4 L360,264.1 L375,264.5 L390,264 L405,262.3 L420,259.1 L435,255 L450,251 L465,248.1 L480,247.2 L495,248.2 L510,250.3 L525,252.5 L540,253.7 L555,253.7 L570,252.8 L585,252 L600,251.9 L615,253.1 L630,255.2 L645,257.7 L660,259.9 L675,261.5 L690,262.6 L705,263.4 L720,264.1 V540 H0 Z" />
+                <path android:strokeColor="#CFE6F7" android:strokeAlpha="0.18" android:strokeWidth="1.0" android:pathData="M0,264.1 L15,264.5 L30,264 L45,262.3 L60,259.1 L75,255 L90,251 L105,248.1 L120,247.2 L135,248.2 L150,250.3 L165,252.5 L180,253.7 L195,253.7 L210,252.8 L225,252 L240,251.9 L255,253.1 L270,255.2 L285,257.7 L300,259.9 L315,261.5 L330,262.6 L345,263.4 L360,264.1 L375,264.5 L390,264 L405,262.3 L420,259.1 L435,255 L450,251 L465,248.1 L480,247.2 L495,248.2 L510,250.3 L525,252.5 L540,253.7 L555,253.7 L570,252.8 L585,252 L600,251.9 L615,253.1 L630,255.2 L645,257.7 L660,259.9 L675,261.5 L690,262.6 L705,263.4 L720,264.1" />
+            </group>
+
+            <!-- Water glitter shimmer layer B -->
+            <group android:name="glitter_b">
+                <path android:strokeColor="#C9E1F5" android:strokeAlpha="0.18" android:strokeWidth="1.15" android:strokeLineCap="round" android:pathData="M155.5,303.5 h17.1 M515.5,303.5 h17.1 M241,273.1 h23 M601,273.1 h23 M97.3,291 h22.2 M457.3,291 h22.2 M164.6,305.1 h26.1 M524.6,305.1 h26.1 M304.3,280.5 h11.2 M664.3,280.5 h11.2 M69.6,347 h27.8 M429.6,347 h27.8 M114.5,310.6 h23 M474.5,310.6 h23 M50.4,303.5 h16.2 M410.4,303.5 h16.2 M135.6,308.7 h17.1 M495.6,308.7 h17.1 M265,340.1 h32.7 M625,340.1 h32.7 M4.4,269.7 h16.2 M364.4,269.7 h16.2 M124.9,278.2 h11.2 M484.9,278.2 h11.2 M56.6,311.4 h22.2 M416.6,311.4 h22.2 M138.7,326.2 h27.1 M498.7,326.2 h27.1 M294.1,290.5 h13.8 M654.1,290.5 h13.8 M87.2,323.7 h27.6 M447.2,323.7 h27.6" />
+            </group>
+
+            <!-- Mid-near ocean swell -->
+            <group android:name="swell_2">
+                <path android:fillColor="#071526" android:fillAlpha="0.82" android:pathData="M0,286.2 L15,281.9 L30,279.1 L45,278.3 L60,279.3 L75,281.1 L90,283.2 L105,285.2 L120,287.2 L135,289.6 L150,292.2 L165,294.9 L180,296.9 L195,297.5 L210,296.8 L225,295.1 L240,293.5 L255,292.9 L270,293.7 L285,295.4 L300,296.9 L315,297 L330,295 L345,291.1 L360,286.2 L375,281.9 L390,279.1 L405,278.3 L420,279.3 L435,281.1 L450,283.2 L465,285.2 L480,287.2 L495,289.6 L510,292.2 L525,294.9 L540,296.9 L555,297.5 L570,296.8 L585,295.1 L600,293.5 L615,292.9 L630,293.7 L645,295.4 L660,296.9 L675,297 L690,295 L705,291.1 L720,286.2 V540 H0 Z" />
+                <path android:strokeColor="#CFE6F7" android:strokeAlpha="0.14" android:strokeWidth="0.9" android:pathData="M0,286.2 L15,281.9 L30,279.1 L45,278.3 L60,279.3 L75,281.1 L90,283.2 L105,285.2 L120,287.2 L135,289.6 L150,292.2 L165,294.9 L180,296.9 L195,297.5 L210,296.8 L225,295.1 L240,293.5 L255,292.9 L270,293.7 L285,295.4 L300,296.9 L315,297 L330,295 L345,291.1 L360,286.2 L375,281.9 L390,279.1 L405,278.3 L420,279.3 L435,281.1 L450,283.2 L465,285.2 L480,287.2 L495,289.6 L510,292.2 L525,294.9 L540,296.9 L555,297.5 L570,296.8 L585,295.1 L600,293.5 L615,292.9 L630,293.7 L645,295.4 L660,296.9 L675,297 L690,295 L705,291.1 L720,286.2" />
+            </group>
+
+            <!-- Deep foreground swell -->
+            <group android:name="swell_3">
+                <path android:fillColor="#040C17" android:fillAlpha="0.90" android:pathData="M0,327.2 L15,329.5 L30,331.9 L45,333.5 L60,334 L75,333.2 L90,331.6 L105,329.6 L120,327.7 L135,325.8 L150,323.8 L165,321.4 L180,319.1 L195,317.3 L210,316.7 L225,317.8 L240,320.3 L255,323.4 L270,326.1 L285,327.6 L300,327.7 L315,326.8 L330,326 L345,326 L360,327.2 L375,329.5 L390,331.9 L405,333.5 L420,334 L435,333.2 L450,331.6 L465,329.6 L480,327.7 L495,325.8 L510,323.8 L525,321.4 L540,319.1 L555,317.3 L570,316.7 L585,317.8 L600,320.3 L615,323.4 L630,326.1 L645,327.6 L660,327.7 L675,326.8 L690,326 L705,326 L720,327.2 V540 H0 Z" />
+            </group>
+
+            <!-- Single-hue crisp atmospheric specks -->
+            <group android:name="dust_crisp">
+                <path android:fillColor="#CFE6F7" android:fillAlpha="0.48" android:pathData="M302.7,118.9 h2 v2 h-2 Z M662.7,118.9 h2 v2 h-2 Z M136.7,419 h2 v2 h-2 Z M496.7,419 h2 v2 h-2 Z M194.4,383.2 h2 v2 h-2 Z M554.4,383.2 h2 v2 h-2 Z M12.6,139.7 h2 v2 h-2 Z M372.6,139.7 h2 v2 h-2 Z M100,202.5 h2 v2 h-2 Z M460,202.5 h2 v2 h-2 Z M18.7,242.8 h2 v2 h-2 Z M378.7,242.8 h2 v2 h-2 Z M69.9,156 h2 v2 h-2 Z M429.9,156 h2 v2 h-2 Z M266.6,377.2 h2 v2 h-2 Z M626.6,377.2 h2 v2 h-2 Z M69.6,205.6 h2 v2 h-2 Z M429.6,205.6 h2 v2 h-2 Z M168.2,214.2 h2 v2 h-2 Z M528.2,214.2 h2 v2 h-2 Z M351.7,484.5 h2 v2 h-2 Z M711.7,484.5 h2 v2 h-2 Z M273.7,121.9 h2 v2 h-2 Z M633.7,121.9 h2 v2 h-2 Z M201.4,256.4 h2 v2 h-2 Z M561.4,256.4 h2 v2 h-2 Z M55.4,10.3 h2 v2 h-2 Z M415.4,10.3 h2 v2 h-2 Z M171.6,17.5 h2 v2 h-2 Z M531.6,17.5 h2 v2 h-2 Z M103.2,394.8 h2 v2 h-2 Z M463.2,394.8 h2 v2 h-2 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="swell_0">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="26000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
+                <objectAnimator android:duration="7500" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-2.5" android:valueTo="2.5" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="swell_1">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="19000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="6200" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="3.2" android:valueTo="-2.8" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="swell_2">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="14500" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
+                <objectAnimator android:duration="5100" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-3.0" android:valueTo="3.5" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="swell_3">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="11000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="4400" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="2.2" android:valueTo="-2.4" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="glitter_a">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="16000" android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="glitter_b">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="12500" android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="dust_soft">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="28000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
+                <objectAnimator android:duration="8000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-9" android:valueTo="9" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="dust_crisp">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="21000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="6800" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="11" android:valueTo="-11" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

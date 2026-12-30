@@ -7,102 +7,80 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.udvibin.wedgeit.domain.AqiCalculator
+import com.udvibin.wedgeit.domain.CelestialEngine
 import com.udvibin.wedgeit.domain.CircadianSlot
-import com.udvibin.wedgeit.domain.HourlyTemp
 import com.udvibin.wedgeit.domain.MoonPhaseCalculator
 import com.udvibin.wedgeit.domain.NewsItem
 import com.udvibin.wedgeit.domain.ResolvedMood
 import com.udvibin.wedgeit.domain.SparkItem
 import com.udvibin.wedgeit.domain.TaskBucket
 import com.udvibin.wedgeit.domain.TaskItem
+import com.udvibin.wedgeit.domain.WeatherAnimKind
 import com.udvibin.wedgeit.domain.WeatherSnapshot
 import com.udvibin.wedgeit.domain.WedgeItCacheSnapshot
 import com.udvibin.wedgeit.domain.WedgeItUiState
 import com.udvibin.wedgeit.ui.screens.OnePagerPreviewCard
 import com.udvibin.wedgeit.ui.theme.WedgeItTheme
 
-private fun sampleState(mood: ResolvedMood, slot: CircadianSlot, empty: Boolean = false): WedgeItUiState {
-    val weather = if (empty) null else WeatherSnapshot(
+private fun sampleState(mood: ResolvedMood, slot: CircadianSlot): WedgeItUiState {
+    val weather = WeatherSnapshot(
         cityName = "Gurugram",
         latitude = 28.46,
         longitude = 77.03,
-        currentTempC = 28,
-        feelsLikeC = 29,
-        highC = 31,
-        lowC = 19,
-        weatherCode = 0,
-        conditionLabel = "Clear",
+        currentTempC = 10,
+        feelsLikeC = 9,
+        highC = 19,
+        lowC = 8,
+        weatherCode = 3,
+        conditionLabel = "Overcast",
         isDay = mood != ResolvedMood.MIDNIGHT_TIDE,
         sunriseEpochMs = 0L,
         sunsetEpochMs = 0L,
-        sunriseLabel = "7:05 AM",
-        sunsetLabel = "5:38 PM",
-        goldenHourLabel = "4:53 PM",
-        nextHours = listOf(HourlyTemp("10pm", 24, 0), HourlyTemp("11pm", 22, 0), HourlyTemp("12am", 20, 0)),
-        tomorrowTempC = 23,
-        tomorrowHighC = 30,
-        tomorrowLowC = 18,
-        tomorrowCondition = "Mostly clear"
+        sunriseLabel = "7:12 AM",
+        sunsetLabel = "5:35 PM",
+        goldenHourLabel = "4:50 PM",
+        tomorrowTempC = 15,
+        tomorrowHighC = 20,
+        tomorrowLowC = 9,
+        tomorrowCondition = "Clear"
     )
-    val aqi = if (empty) null else AqiCalculator.compute(72.0, 140.0, 152)
     return WedgeItUiState(
         cache = WedgeItCacheSnapshot(
             weather = weather,
-            aqi = aqi,
-            briefItems = if (empty) emptyList() else listOf(
-                NewsItem("1", "New open-weights reasoning model launches with local mobile speed", "Hacker News", "https://example.com", "AI", isAi = true),
-                NewsItem("2", "Android Compose tooling updates add zero-device preview trees", "Android Dev", "https://example.com", "Tech", isAi = false)
+            aqi = AqiCalculator.compute(68.0, 125.0, 114),
+            briefItems = listOf(
+                NewsItem("1", "New open-weights reasoning model ships with local mobile speed", "HN", "https://example.com", "AI", isAi = true),
+                NewsItem("2", "Android Compose tooling adds zero-device preview trees", "Android", "https://example.com", "Tech", isAi = false)
             )
         ),
-        tasks = if (empty) emptyList() else listOf(
-            TaskItem("t1", "Finish afternoon interval run", TaskBucket.DAILY, false),
-            TaskItem("t2", "Book weekend Dune re-release tickets", TaskBucket.WEEKLY, true)
-        ),
-        sparks = if (empty) emptyList() else listOf(
-            SparkItem("s1", "Build a coastal sunset vinyl tracker widget", pinned = true)
-        ),
+        tasks = listOf(TaskItem("t1", "Finish afternoon interval run", TaskBucket.DAILY, false)),
+        sparks = listOf(SparkItem("s1", "Coastal vinyl tracker widget", pinned = true)),
         moon = MoonPhaseCalculator.calculate(1798632000000L),
         resolvedMood = mood,
         activeSlot = slot
     )
 }
 
-@Preview(name = "One-Pager · Summer Day", showBackground = true, widthDp = 390)
+@Preview(name = "One-Pager · Sunrise", showBackground = true, widthDp = 390)
 @Composable
-private fun PreviewSummerDay() {
-    WedgeItTheme(ResolvedMood.SUMMER_DAY) {
-        Box(Modifier.padding(16.dp)) {
-            OnePagerPreviewCard(sampleState(ResolvedMood.SUMMER_DAY, CircadianSlot.BRIEF), {}, {}, {}, {}, {})
+private fun PreviewSunrise() {
+    val st = sampleState(ResolvedMood.GOLDEN_HOUR, CircadianSlot.BRIEF)
+    val c = CelestialEngine.compute(1798632000000L, moon = st.moon, aqiValue = 114, weatherCode = 3, forcedHourFloat = 7.0f)
+    WedgeItTheme(c.waveAvdTier) {
+        Box(Modifier.padding(14.dp)) {
+            OnePagerPreviewCard(st, c, WeatherAnimKind.OVERCAST, 7.0f, {}, {}, {}, {}, {})
         }
     }
 }
 
-@Preview(name = "One-Pager · Golden Hour Tasks", showBackground = true, widthDp = 390)
+@Preview(name = "One-Pager · Midnight Rain", showBackground = true, widthDp = 390)
 @Composable
-private fun PreviewGoldenHour() {
-    WedgeItTheme(ResolvedMood.GOLDEN_HOUR) {
-        Box(Modifier.padding(16.dp)) {
-            OnePagerPreviewCard(sampleState(ResolvedMood.GOLDEN_HOUR, CircadianSlot.TASKS), {}, {}, {}, {}, {})
-        }
-    }
-}
-
-@Preview(name = "One-Pager · Midnight Tide", showBackground = true, widthDp = 390)
-@Composable
-private fun PreviewMidnightTide() {
-    WedgeItTheme(ResolvedMood.MIDNIGHT_TIDE) {
-        Box(Modifier.padding(16.dp)) {
-            OnePagerPreviewCard(sampleState(ResolvedMood.MIDNIGHT_TIDE, CircadianSlot.NIGHT), {}, {}, {}, {}, {})
-        }
-    }
-}
-
-@Preview(name = "One-Pager · Empty / Offline", showBackground = true, widthDp = 390)
-@Composable
-private fun PreviewEmpty() {
-    WedgeItTheme(ResolvedMood.SUMMER_DAY) {
-        Box(Modifier.padding(16.dp)) {
-            OnePagerPreviewCard(sampleState(ResolvedMood.SUMMER_DAY, CircadianSlot.BRIEF, empty = true), {}, {}, {}, {}, {})
+private fun PreviewMidnightRain() {
+    val st = sampleState(ResolvedMood.MIDNIGHT_TIDE, CircadianSlot.NIGHT)
+    val c = CelestialEngine.compute(1798632000000L, moon = st.moon, aqiValue = 60, weatherCode = 61, forcedHourFloat = 23.0f)
+    WedgeItTheme(c.waveAvdTier) {
+        Box(Modifier.padding(14.dp)) {
+            OnePagerPreviewCard(st, c, WeatherAnimKind.RAIN, 23.0f, {}, {}, {}, {}, {})
         }
     }
 }

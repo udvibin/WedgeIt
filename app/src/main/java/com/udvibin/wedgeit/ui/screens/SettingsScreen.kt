@@ -78,11 +78,16 @@ fun SettingsScreen(
         context, Manifest.permission.ACCESS_COARSE_LOCATION
     ) == PackageManager.PERMISSION_GRANTED
 
+    fun checkCalendar() = ContextCompat.checkSelfPermission(
+        context, Manifest.permission.READ_CALENDAR
+    ) == PackageManager.PERMISSION_GRANTED
+
     fun checkNotif() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     } else true
 
     var locationGranted by remember { mutableStateOf(checkLocation()) }
+    var calendarGranted by remember { mutableStateOf(checkCalendar()) }
     var notifGranted by remember { mutableStateOf(checkNotif()) }
     var cityQuery by remember { mutableStateOf(settings.manualCityName) }
     var cityResults by remember { mutableStateOf<List<CityOption>>(emptyList()) }
@@ -96,6 +101,7 @@ fun SettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 locationGranted = checkLocation()
+                calendarGranted = checkCalendar()
                 notifGranted = checkNotif()
             }
         }
@@ -107,6 +113,13 @@ fun SettingsScreen(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         locationGranted = granted
+        if (granted) scope.launch { container.refreshAll(force = true) }
+    }
+
+    val calendarPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        calendarGranted = granted
         if (granted) scope.launch { container.refreshAll(force = true) }
     }
 
@@ -138,6 +151,19 @@ fun SettingsScreen(
                     onClick = {
                         if (!locationGranted) {
                             locPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                        } else {
+                            openAppSettings(context)
+                        }
+                    }
+                )
+                Spacer(Modifier.height(6.dp))
+                PermissionRow(
+                    label = "Calendar (optional)",
+                    detail = if (calendarGranted) "Granted · shows next event on One-Pager" else "Optional · shows upcoming event instead of sunset",
+                    granted = calendarGranted,
+                    onClick = {
+                        if (!calendarGranted) {
+                            calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
                         } else {
                             openAppSettings(context)
                         }

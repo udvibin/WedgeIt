@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="160dp" android:height="84dp" android:viewportWidth="160" android:viewportHeight="84">
+            <group android:name="cloud_back">
+                <path android:fillColor="#FFFFFF" android:fillAlpha="0.16"
+                    android:pathData="M18,38 C18,28 28,22 39,24 C44,16 58,15 66,23 C76,22 84,29 84,38 Z" />
+            </group>
+            <group android:name="cloud_front">
+                <path android:fillColor="#FFFFFF" android:fillAlpha="0.21"
+                    android:pathData="M56,60 C56,51 65,45 75,47 C80,39 93,38 100,46 C109,45 117,52 117,60 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="cloud_back">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="12000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="-8" android:valueTo="24" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="cloud_front">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="10000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="reverse"
+                android:valueFrom="16" android:valueTo="-20" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

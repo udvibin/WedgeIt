@@ -29,7 +29,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +38,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udvibin.wedgeit.WedgeItApp
+import com.udvibin.wedgeit.domain.CelestialEngine
+import com.udvibin.wedgeit.domain.WeatherAnimKind
+import com.udvibin.wedgeit.domain.mapWeatherToAnimKind
 import com.udvibin.wedgeit.ui.components.TidalWaveBackground
 import com.udvibin.wedgeit.ui.components.WedgeIcons
 import com.udvibin.wedgeit.ui.screens.DiagnosticsScreen
@@ -53,6 +56,7 @@ import com.udvibin.wedgeit.ui.screens.WidgetsGalleryScreen
 import com.udvibin.wedgeit.ui.theme.LocalTidalPalette
 import com.udvibin.wedgeit.ui.theme.OutfitFamily
 import com.udvibin.wedgeit.ui.theme.WedgeItTheme
+import com.udvibin.wedgeit.widget.WidgetUpdater
 import kotlinx.coroutines.launch
 
 enum class RootTab(val label: String) {
@@ -67,10 +71,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-        )
+        val darkStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = darkStyle, navigationBarStyle = darkStyle)
         handleTabIntent(intent)
         val app = application as WedgeItApp
 
@@ -80,6 +82,10 @@ class MainActivity : ComponentActivity() {
             var rootTab by initialTabState
             var showDiagnostics by remember { mutableStateOf(false) }
 
+            // Interactive 24-hour Studio controls (null = Live real-time data)
+            var scrubHour by remember { mutableStateOf<Float?>(null) }
+            var previewWeather by remember { mutableStateOf<WeatherAnimKind?>(null) }
+
             LaunchedEffect(Unit) {
                 val cur = app.container.store.getCurrent().cache
                 if (cur.weather == null || cur.aqi == null || cur.briefItems.isEmpty()) {
@@ -87,18 +93,51 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            WedgeItTheme(mood = state.resolvedMood) {
+            val nowMs = remember(state.cache.weather?.fetchedAtEpochMs, scrubHour) { System.currentTimeMillis() }
+            val aqiVal = state.cache.aqi?.valueFor(state.settings.aqiScale)
+            val weatherCodeForAnim = when (previewWeather) {
+                WeatherAnimKind.CLEAR_DAY, WeatherAnimKind.CLEAR_NIGHT -> 0
+                WeatherAnimKind.PARTLY_CLOUDY -> 2
+                WeatherAnimKind.OVERCAST -> 3
+                WeatherAnimKind.RAIN -> 61
+                WeatherAnimKind.HAZE_FOG -> 45
+                null -> state.cache.weather?.weatherCode ?: 0
+            }
+            val celestial = remember(
+                nowMs,
+                state.cache.weather?.sunriseEpochMs,
+                state.cache.weather?.sunsetEpochMs,
+                state.moon.phaseFraction,
+                aqiVal,
+                weatherCodeForAnim,
+                scrubHour,
+                state.settings.tidalMood
+            ) {
+                CelestialEngine.compute(
+                    epochMs = nowMs,
+                    sunriseEpochMs = state.cache.weather?.sunriseEpochMs,
+                    sunsetEpochMs = state.cache.weather?.sunsetEpochMs,
+                    moon = state.moon,
+                    aqiValue = aqiVal,
+                    weatherCode = weatherCodeForAnim,
+                    forcedHourFloat = scrubHour,
+                    forcedMood = if (scrubHour != null) com.udvibin.wedgeit.domain.TidalMood.AUTO else state.settings.tidalMood
+                )
+            }
+            val activeWeatherKind = previewWeather ?: run {
+                val w = state.cache.weather
+                if (w != null) mapWeatherToAnimKind(w.weatherCode, celestial.isDaylight, aqiVal)
+                else if (celestial.isDaylight) WeatherAnimKind.CLEAR_DAY else WeatherAnimKind.CLEAR_NIGHT
+            }
+
+            WedgeItTheme(mood = celestial.waveAvdTier) {
                 val palette = LocalTidalPalette.current
 
-                LaunchedEffect(Unit) {
-                    val darkStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-                    enableEdgeToEdge(statusBarStyle = darkStyle, navigationBarStyle = darkStyle)
-                }
-
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Live 60fps Tidal Wave canvas with 220 drifting square spice/spray specks
+                    // Full-screen continuous 24-hour natural celestial ocean + single-hue drifting specks
                     TidalWaveBackground(
-                        mood = state.resolvedMood,
+                        celestial = celestial,
+                        weatherKind = activeWeatherKind,
                         modifier = Modifier.fillMaxSize()
                     )
 
@@ -111,7 +150,7 @@ class MainActivity : ComponentActivity() {
                             showDiagnostics -> {
                                 DiagnosticsScreen(
                                     recorder = app.container.diagnostics,
-                                    visualMood = state.resolvedMood.name,
+                                    visualMood = celestial.phaseLabel,
                                     onBack = { showDiagnostics = false }
                                 )
                             }
@@ -127,14 +166,14 @@ class MainActivity : ComponentActivity() {
                                             modifier = Modifier
                                                 .size(34.dp)
                                                 .clip(CircleShape)
-                                                .background(palette.pillBg)
+                                                .background(Color(0x2EFFFFFF))
                                                 .clickable { rootTab = RootTab.WIDGETS },
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 imageVector = WedgeIcons.Back,
                                                 contentDescription = "Back",
-                                                tint = palette.skyTextPrimary,
+                                                tint = Color(0xFFFFFBF4),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -145,7 +184,7 @@ class MainActivity : ComponentActivity() {
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 22.sp,
                                             letterSpacing = (-0.5).sp,
-                                            color = palette.skyTextPrimary
+                                            color = Color(0xFFFFFBF4)
                                         )
                                     }
                                     SettingsScreen(
@@ -157,7 +196,7 @@ class MainActivity : ComponentActivity() {
                             }
                             else -> {
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    // Streamlined single-line chrome: Wordmark + 2 pills + Refresh + Settings
+                                    // Minimal calm header
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -171,7 +210,7 @@ class MainActivity : ComponentActivity() {
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 24.sp,
                                             letterSpacing = (-0.7).sp,
-                                            color = palette.skyTextPrimary,
+                                            color = Color(0xFFFFFBF4),
                                             modifier = Modifier.weight(1f)
                                         )
 
@@ -180,15 +219,15 @@ class MainActivity : ComponentActivity() {
                                             Box(
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(999.dp))
-                                                    .background(if (selected) palette.accent else palette.pillBg)
+                                                    .background(if (selected) Color(0x40FFFFFF) else Color(0x1CFFFFFF))
                                                     .clickable { rootTab = tab }
                                                     .padding(horizontal = 13.dp, vertical = 7.dp)
                                             ) {
                                                 Text(
                                                     text = tab.label,
                                                     style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                    color = if (selected) palette.onAccent else palette.skyTextPrimary
+                                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                                    color = Color(0xFFFFFBF4)
                                                 )
                                             }
                                         }
@@ -197,7 +236,7 @@ class MainActivity : ComponentActivity() {
                                             modifier = Modifier
                                                 .size(34.dp)
                                                 .clip(CircleShape)
-                                                .background(palette.pillBg)
+                                                .background(Color(0x1CFFFFFF))
                                                 .clickable(enabled = !state.isRefreshing) {
                                                     scope.launch { app.container.refreshAll(force = true) }
                                                 },
@@ -213,7 +252,7 @@ class MainActivity : ComponentActivity() {
                                                 Icon(
                                                     imageVector = WedgeIcons.Refresh,
                                                     contentDescription = "Refresh all feeds",
-                                                    tint = palette.skyTextPrimary,
+                                                    tint = Color(0xFFFFFBF4),
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             }
@@ -223,30 +262,33 @@ class MainActivity : ComponentActivity() {
                                             modifier = Modifier
                                                 .size(34.dp)
                                                 .clip(CircleShape)
-                                                .background(palette.pillBg)
+                                                .background(Color(0x1CFFFFFF))
                                                 .clickable { rootTab = RootTab.SETTINGS },
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 imageVector = WedgeIcons.Settings,
                                                 contentDescription = "Settings",
-                                                tint = palette.skyTextPrimary,
+                                                tint = Color(0xFFFFFBF4),
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
                                     }
 
-                                    Spacer(Modifier.height(2.dp))
-
                                     when (rootTab) {
                                         RootTab.WIDGETS -> WidgetsGalleryScreen(
                                             state = state,
+                                            celestial = celestial,
+                                            activeWeatherKind = activeWeatherKind,
+                                            scrubHour = scrubHour,
+                                            previewWeather = previewWeather,
+                                            onScrubHourChange = { scrubHour = it },
+                                            onPreviewWeatherChange = { previewWeather = it },
                                             onPinWidget = { cls -> requestPinWidget(this@MainActivity, cls) },
-                                            onRefreshAll = { scope.launch { app.container.refreshAll(force = true) } },
-                                            onSelectMood = { mood ->
+                                            onRefreshAll = {
                                                 scope.launch {
-                                                    app.container.store.saveSettings(state.settings.copy(tidalMood = mood))
-                                                    com.udvibin.wedgeit.widget.WidgetUpdater.updateAll(this@MainActivity)
+                                                    app.container.refreshAll(force = true)
+                                                    WidgetUpdater.updateAll(this@MainActivity)
                                                 }
                                             },
                                             onSelectSlot = { slot -> scope.launch { app.container.setOnePagerSlot(slot) } },

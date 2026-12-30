@@ -1,10 +1,12 @@
 package com.udvibin.wedgeit.widget
 
 import android.app.PendingIntent
+import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.AlarmClock
+import android.provider.CalendarContract
 import com.udvibin.wedgeit.domain.DeepLinkBuilder
 import com.udvibin.wedgeit.domain.MovieItem
 import com.udvibin.wedgeit.domain.SparkType
@@ -48,6 +50,23 @@ object WidgetIntents {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         return PendingIntent.getActivity(context, requestCode, weatherIntent, FLAGS)
+    }
+
+    fun openCalendar(context: Context, eventId: Long?, epochMs: Long, requestCode: Int): PendingIntent {
+        val uri = if (eventId != null && eventId > 0L) {
+            ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+        } else {
+            CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(epochMs.toString()).build()
+        }
+        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        val resolved = intent.resolveActivity(context.packageManager) != null
+        val target = if (resolved) intent else Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_OPEN_TAB, "HUB")
+        }
+        return PendingIntent.getActivity(context, requestCode, target, FLAGS)
     }
 
     fun openUrl(context: Context, url: String, requestCode: Int): PendingIntent {

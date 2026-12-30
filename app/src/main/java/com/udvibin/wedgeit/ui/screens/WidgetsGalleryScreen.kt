@@ -1,5 +1,7 @@
 package com.udvibin.wedgeit.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,17 +23,27 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -39,17 +51,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.udvibin.wedgeit.domain.CelestialEngine
+import com.udvibin.wedgeit.domain.CelestialState
+import com.udvibin.wedgeit.domain.CircadianEngine
 import com.udvibin.wedgeit.domain.CircadianSlot
 import com.udvibin.wedgeit.domain.CuratedFallbackMovies
 import com.udvibin.wedgeit.domain.MoviesTab
-import com.udvibin.wedgeit.domain.ResolvedMood
 import com.udvibin.wedgeit.domain.SparkType
-import com.udvibin.wedgeit.domain.TidalMood
+import com.udvibin.wedgeit.domain.WeatherAnimKind
 import com.udvibin.wedgeit.domain.WedgeItUiState
 import com.udvibin.wedgeit.ui.components.TidalWaveMiniCanvas
 import com.udvibin.wedgeit.ui.components.WedgeIcons
 import com.udvibin.wedgeit.ui.theme.GeistFamily
-import com.udvibin.wedgeit.ui.theme.LocalTidalPalette
 import com.udvibin.wedgeit.ui.theme.OutfitFamily
 import com.udvibin.wedgeit.ui.theme.tabular
 import com.udvibin.wedgeit.widget.AiRadarWidgetProvider
@@ -61,13 +74,21 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetsGalleryScreen(
     state: WedgeItUiState,
+    celestial: CelestialState,
+    activeWeatherKind: WeatherAnimKind,
+    scrubHour: Float?,
+    previewWeather: WeatherAnimKind?,
+    onScrubHourChange: (Float?) -> Unit,
+    onPreviewWeatherChange: (WeatherAnimKind?) -> Unit,
     onPinWidget: (Class<*>) -> Unit,
     onRefreshAll: () -> Unit,
-    onSelectMood: (TidalMood) -> Unit,
     onSelectSlot: (CircadianSlot) -> Unit,
     onToggleMoviesTab: () -> Unit,
     onShuffleMovies: () -> Unit,
@@ -75,70 +96,49 @@ fun WidgetsGalleryScreen(
     onDismissRadar: () -> Unit,
     onQuickCapture: (SparkType) -> Unit
 ) {
-    val palette = LocalTidalPalette.current
+    var showMoreWidgets by remember { mutableStateOf(false) }
 
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Minimal 1-line palette mood strip with glowing color swatches
-        item(key = "mood_strip") {
+        // 1. Flagship Lindy One-Pager Hero Preview
+        item(key = "one_pager") {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val options = listOf(
-                    Triple(TidalMood.AUTO, "Auto", palette.gold),
-                    Triple(TidalMood.SUMMER_DAY, "Noon", Color(0xFF00A8A8)),
-                    Triple(TidalMood.GOLDEN_HOUR, "Sunset", Color(0xFFFF6B4A)),
-                    Triple(TidalMood.MIDNIGHT_TIDE, "Midnight", Color(0xFF56E3F5))
+                Text(
+                    text = "ONE-PAGER  ·  ${celestial.phaseLabel.uppercase(Locale.US)}",
+                    fontFamily = GeistFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 10.sp,
+                    letterSpacing = 1.6.sp,
+                    color = Color(0xD9FFFBF4),
+                    modifier = Modifier.weight(1f)
                 )
-                options.forEach { (moodOpt, label, swatch) ->
-                    val selected = state.settings.tidalMood == moodOpt
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (selected) Color(0xD9071B2B) else palette.pillBg)
-                            .border(
-                                width = 0.75.dp,
-                                color = if (selected) swatch.copy(alpha = 0.8f) else Color(0x28FFFFFF),
-                                shape = RoundedCornerShape(999.dp)
-                            )
-                            .clickable { onSelectMood(moodOpt) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(swatch)
-                        )
-                        Text(
-                            text = label,
-                            fontFamily = GeistFamily,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            fontSize = 11.sp,
-                            color = if (selected) Color(0xFFFFF8EE) else palette.skyTextPrimary
-                        )
-                    }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color(0x38FFFFFF))
+                        .clickable { onPinWidget(OnePagerWidgetProvider::class.java) }
+                        .padding(horizontal = 13.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = "Pin to Home",
+                        fontFamily = GeistFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
+                        color = Color(0xFFFFFBF4)
+                    )
                 }
             }
-        }
-
-        // 1. Flagship One-Pager
-        item(key = "one_pager") {
-            MinimalSectionHeader(
-                title = "One-Pager",
-                onPin = { onPinWidget(OnePagerWidgetProvider::class.java) }
-            )
             Spacer(Modifier.height(10.dp))
             OnePagerPreviewCard(
                 state = state,
+                celestial = celestial,
+                activeWeatherKind = activeWeatherKind,
+                scrubHour = scrubHour,
                 onRefresh = onRefreshAll,
                 onSelectSlot = onSelectSlot,
                 onToggleMoviesTab = onToggleMoviesTab,
@@ -147,72 +147,198 @@ fun WidgetsGalleryScreen(
             )
         }
 
-        // 2. AI & Release Radar
-        item(key = "ai_radar") {
-            MinimalSectionHeader(
-                title = "Radar",
-                onPin = { onPinWidget(AiRadarWidgetProvider::class.java) }
-            )
-            Spacer(Modifier.height(10.dp))
-            AiRadarPreviewCard(state = state, onDismiss = onDismissRadar, onRefresh = onRefreshAll)
+        // 2. Interactive 24-Hour Celestial Scrubber
+        item(key = "celestial_scrubber") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color(0x4504101C))
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = CelestialEngine.formatHourLabel(celestial.hourFloat),
+                        fontFamily = OutfitFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.titleMedium.tabular(),
+                        color = Color(0xFFFFFBF4)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = celestial.phaseLabel,
+                        fontFamily = GeistFamily,
+                        fontSize = 11.5.sp,
+                        color = Color(0xC2FFFBF4),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (scrubHour == null) Color(0x47FFFFFF) else Color(0x1EFFFFFF))
+                            .clickable { onScrubHourChange(null) }
+                            .padding(horizontal = 11.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = if (scrubHour == null) "Live" else "Back to Live",
+                            fontFamily = GeistFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.5.sp,
+                            color = Color(0xFFFFFBF4)
+                        )
+                    }
+                }
+
+                Slider(
+                    value = celestial.hourFloat,
+                    onValueChange = { onScrubHourChange(it) },
+                    valueRange = 0f..24f,
+                    thumb = {
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFFFFBF4))
+                        )
+                    },
+                    track = { sliderState ->
+                        SliderDefaults.Track(
+                            sliderState = sliderState,
+                            colors = SliderDefaults.colors(
+                                activeTrackColor = Color(celestial.particleColor),
+                                inactiveTrackColor = Color(0x33FFFFFF)
+                            ),
+                            thumbTrackGapSize = 4.dp,
+                            drawStopIndicator = null,
+                            modifier = Modifier.height(4.dp)
+                        )
+                    },
+                    modifier = Modifier.height(28.dp)
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "↑ ${CelestialEngine.formatHourLabel(celestial.sunriseHour)}",
+                        fontFamily = GeistFamily,
+                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        color = Color(0xB8FFE5BC)
+                    )
+                    Text(
+                        text = "↓ ${CelestialEngine.formatHourLabel(celestial.sunsetHour)}",
+                        fontFamily = GeistFamily,
+                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.labelMedium.tabular(),
+                        color = Color(0xB8FFD794)
+                    )
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                // Weather Atmosphere Preview Pills
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    val options = listOf(
+                        null to "Live",
+                        WeatherAnimKind.CLEAR_DAY to "Clear",
+                        WeatherAnimKind.OVERCAST to "Cloudy",
+                        WeatherAnimKind.RAIN to "Rain",
+                        WeatherAnimKind.HAZE_FOG to "Haze"
+                    )
+                    options.forEach { (kind, label) ->
+                        val selected = previewWeather == kind
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (selected) Color(0x47FFFFFF) else Color(0x1CFFFFFF))
+                                .clickable { onPreviewWeatherChange(kind) }
+                                .padding(horizontal = 12.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = label,
+                                fontFamily = GeistFamily,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                fontSize = 11.sp,
+                                color = Color(0xFFFFFBF4)
+                            )
+                        }
+                    }
+                }
+            }
         }
 
-        // 3. Cinema Frame & Film Palette
-        item(key = "cinema_frame") {
-            MinimalSectionHeader(
-                title = "Cinema Frame",
-                onPin = { onPinWidget(CinemaFrameWidgetProvider::class.java) }
-            )
-            Spacer(Modifier.height(10.dp))
-            CinemaFramePreviewCard(state = state, onShuffle = onShuffleCinema)
-        }
+        // 3. Quiet disclosure toggle for secondary widgets
+        item(key = "more_toggle") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showMoreWidgets = !showMoreWidgets }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (showMoreWidgets) "Hide other widgets" else "More widgets  ·  Radar, Cinema, Sparks",
+                    fontFamily = GeistFamily,
+                    fontSize = 12.sp,
+                    color = Color(0xCCFFFBF4),
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = if (showMoreWidgets) "–" else "+",
+                    fontFamily = GeistFamily,
+                    fontSize = 16.sp,
+                    color = Color(0xCCFFFBF4)
+                )
+            }
 
-        // 4. Spark Vault
-        item(key = "spark_vault") {
-            MinimalSectionHeader(
-                title = "Sparks",
-                onPin = { onPinWidget(SparkVaultWidgetProvider::class.java) }
-            )
-            Spacer(Modifier.height(10.dp))
-            SparkVaultPreviewCard(state = state, onQuickCapture = onQuickCapture)
-            Spacer(Modifier.height(28.dp))
+            AnimatedVisibility(visible = showMoreWidgets) {
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp), modifier = Modifier.padding(top = 10.dp)) {
+                    SecondaryWidgetHeader("Radar") { onPinWidget(AiRadarWidgetProvider::class.java) }
+                    AiRadarPreviewCard(state = state, celestial = celestial, onDismiss = onDismissRadar, onRefresh = onRefreshAll)
+
+                    SecondaryWidgetHeader("Cinema Frame") { onPinWidget(CinemaFrameWidgetProvider::class.java) }
+                    CinemaFramePreviewCard(state = state, onShuffle = onShuffleCinema)
+
+                    SecondaryWidgetHeader("Sparks") { onPinWidget(SparkVaultWidgetProvider::class.java) }
+                    SparkVaultPreviewCard(state = state, celestial = celestial, onQuickCapture = onQuickCapture)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
 
 @Composable
-private fun MinimalSectionHeader(
-    title: String,
-    onPin: () -> Unit
-) {
-    val palette = LocalTidalPalette.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+private fun SecondaryWidgetHeader(title: String, onPin: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = title.uppercase(Locale.US),
             fontFamily = GeistFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 10.5.sp,
+            fontWeight = FontWeight.Medium,
+            fontSize = 10.sp,
             letterSpacing = 1.6.sp,
-            color = Color(0xF0FFF8EE),
+            color = Color(0xD9FFFBF4),
             modifier = Modifier.weight(1f)
         )
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(999.dp))
-                .background(palette.accent)
+                .background(Color(0x2EFFFFFF))
                 .clickable(onClick = onPin)
-                .padding(horizontal = 13.dp, vertical = 5.dp)
+                .padding(horizontal = 12.dp, vertical = 4.dp)
         ) {
-            Text(
-                text = "Pin",
-                fontFamily = GeistFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp,
-                color = palette.onAccent
-            )
+            Text("Pin", fontFamily = GeistFamily, fontSize = 10.5.sp, color = Color(0xFFFFFBF4))
         }
     }
 }
@@ -220,68 +346,67 @@ private fun MinimalSectionHeader(
 @Composable
 fun OnePagerPreviewCard(
     state: WedgeItUiState,
+    celestial: CelestialState,
+    activeWeatherKind: WeatherAnimKind,
+    scrubHour: Float? = null,
     onRefresh: () -> Unit,
     onSelectSlot: (CircadianSlot) -> Unit,
     onToggleMoviesTab: () -> Unit,
     onShuffleMovies: () -> Unit,
     onQuickCapture: (SparkType) -> Unit
 ) {
-    val palette = LocalTidalPalette.current
-    val context = LocalContext.current
     val weather = state.cache.weather
     val aqi = state.cache.aqi
+    val aqiVal = aqi?.valueFor(state.settings.aqiScale)
     val moon = state.moon
-    val city = (weather?.cityName ?: state.settings.manualCityName).uppercase(Locale.US)
+    val city = weather?.cityName ?: state.settings.manualCityName
 
-    val aqiRingBmp = remember(aqi?.valueFor(state.settings.aqiScale)) {
-        TidalCanvasRenderer.renderAqiRing(aqi?.valueFor(state.settings.aqiScale), context, 96).asImageBitmap()
-    }
-    val moonBmp = remember(moon.phaseFraction, state.resolvedMood) {
-        TidalCanvasRenderer.renderMoonPhase(moon, state.resolvedMood, 88).asImageBitmap()
-    }
+    val aqiDotBmp = remember(aqiVal) { TidalCanvasRenderer.renderAqiDot(aqiVal, 28).asImageBitmap() }
+    val moonBmp = remember(moon.phaseFraction) { TidalCanvasRenderer.renderMoonPhase(moon, size = 48).asImageBitmap() }
 
-    val clockFmt = remember { DateTimeFormatter.ofPattern("h:mm", Locale.US) }
-    val dateFmt = remember { DateTimeFormatter.ofPattern("EEE d", Locale.US) }
     val nowZoned = remember(weather?.fetchedAtEpochMs) { Instant.now().atZone(ZoneId.systemDefault()) }
+    val timeParts = if (scrubHour != null) {
+        val lbl = CelestialEngine.formatHourLabel(scrubHour)
+        lbl.substringBefore(' ') to lbl.substringAfter(' ')
+    } else {
+        nowZoned.format(DateTimeFormatter.ofPattern("h:mm", Locale.US)) to
+            nowZoned.format(DateTimeFormatter.ofPattern("a", Locale.US)).uppercase(Locale.US)
+    }
+    val dateLabel = nowZoned.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.US))
 
-    val shortCat = aqi?.categoryFor(state.settings.aqiScale)?.let { cat ->
-        when {
-            cat.contains("Satisfactory", ignoreCase = true) -> "OK"
-            cat.contains("Moderate", ignoreCase = true) -> "MOD"
-            cat.contains("Very Poor", ignoreCase = true) -> "V.POOR"
-            cat.contains("Severe", ignoreCase = true) -> "SEVERE"
-            cat.contains("Poor", ignoreCase = true) -> "POOR"
-            cat.contains("Good", ignoreCase = true) -> "GOOD"
-            else -> cat.take(6).uppercase(Locale.US)
+    val nextEvent = state.cache.upcomingEvents.firstOrNull { it.endEpochMs >= System.currentTimeMillis() }
+    val ambientRight = nextEvent?.let { if (it.isAllDay) it.title else "${it.timeLabel} · ${it.title}" }
+        ?: when {
+            weather == null -> "Solar cycle"
+            celestial.isDaylight -> "Sunset ${weather.sunsetLabel}"
+            else -> "Sunrise ${weather.sunriseLabel}"
         }
-    } ?: "AQI"
-
-    val ghShort = weather?.goldenHourLabel?.substringBefore(' ')?.ifBlank { "--" } ?: "--"
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(352.dp)
+            .height(386.dp)
             .clip(RoundedCornerShape(28.dp))
-            .border(0.75.dp, Color(0x38FFFFFF), RoundedCornerShape(28.dp))
+            .border(0.6.dp, Color(0x28FFFFFF), RoundedCornerShape(28.dp))
     ) {
-        // Live animated coastal waves + drifting square micro-dots
+        // Live continuous 24h natural ocean + exact sun/real-phase moon + single-hue drifting specks
         TidalWaveMiniCanvas(
-            mood = state.resolvedMood,
-            waveStartFraction = 0.36f,
-            dotCount = 68,
+            celestial = celestial,
+            weatherKind = activeWeatherKind,
+            horizonFraction = 0.45f,
+            dotCount = 46,
             modifier = Modifier.fillMaxSize()
         )
 
-        // Seamless lower ocean ink wash (NO nested opaque cards!)
+        // Seamless deep-water gradient fade for calm line-free legibility
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(216.dp)
+                .height(210.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0x90061626), Color(0xD6051220))
+                        colors = listOf(Color.Transparent, Color(0x66040F1C), Color(0xC9030B14))
                     )
                 )
         )
@@ -289,285 +414,356 @@ fun OnePagerPreviewCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 16.dp)
+                .padding(horizontal = 20.dp, vertical = 18.dp)
         ) {
-            // ZONE 1: Open-air sky header
+            // TOP SKY ROW
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = weather?.let { "${it.currentTempC}°" } ?: "--°",
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 36.sp,
-                        lineHeight = 36.sp,
-                        letterSpacing = (-1.0).sp,
-                        style = MaterialTheme.typography.displaySmall.tabular(),
-                        color = palette.skyTextPrimary
+                // Left: Animated mini weather scene BEHIND temperature + High/Low + City
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(74.dp)
+                ) {
+                    BehindTempWeatherScene(
+                        kind = activeWeatherKind,
+                        modifier = Modifier
+                            .width(136.dp)
+                            .height(74.dp)
                     )
-                    val nextTemps = weather?.nextHours?.take(3)?.joinToString(" ") { "${it.tempC}°" }.orEmpty()
-                    Text(
-                        text = if (nextTemps.isNotBlank()) "$city · $nextTemps" else city,
-                        fontFamily = GeistFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 10.sp,
-                        letterSpacing = 0.9.sp,
-                        style = MaterialTheme.typography.labelMedium.tabular(),
-                        color = palette.skyTextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Column(modifier = Modifier.align(Alignment.CenterStart)) {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                text = weather?.let { "${it.currentTempC}°" } ?: "--°",
+                                fontFamily = OutfitFamily,
+                                fontWeight = FontWeight.Light,
+                                fontSize = 40.sp,
+                                lineHeight = 38.sp,
+                                letterSpacing = (-1.2).sp,
+                                style = MaterialTheme.typography.displaySmall.tabular(),
+                                color = Color(0xFFFFFBF4)
+                            )
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = weather?.let { "↑${it.highC}°\n↓${it.lowC}°" } ?: "↑--°\n↓--°",
+                                fontFamily = GeistFamily,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 10.5.sp,
+                                lineHeight = 12.sp,
+                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                color = Color(0xD9FFFBF4),
+                                modifier = Modifier.padding(bottom = 3.dp)
+                            )
+                        }
+                        Text(
+                            text = city,
+                            fontFamily = GeistFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 11.5.sp,
+                            color = Color(0xE0FFFBF4),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                Column(horizontalAlignment = Alignment.End) {
+
+                // Right: Airy clock WITH AM / PM
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    modifier = Modifier.padding(top = 6.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = timeParts.first,
+                            fontFamily = OutfitFamily,
+                            fontWeight = FontWeight.Light,
+                            fontSize = 40.sp,
+                            lineHeight = 38.sp,
+                            letterSpacing = (-1.2).sp,
+                            style = MaterialTheme.typography.displaySmall.tabular(),
+                            color = Color(0xFFFFFBF4)
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(
+                            text = timeParts.second,
+                            fontFamily = GeistFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.5.sp,
+                            letterSpacing = 0.8.sp,
+                            color = Color(0xCCFFFBF4),
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                    }
                     Text(
-                        text = nowZoned.format(clockFmt),
-                        fontFamily = OutfitFamily,
-                        fontWeight = FontWeight.Light,
-                        fontSize = 42.sp,
-                        lineHeight = 40.sp,
-                        letterSpacing = (-1.2).sp,
-                        style = MaterialTheme.typography.displaySmall.tabular(),
-                        color = palette.skyTextPrimary
-                    )
-                    Text(
-                        text = nowZoned.format(dateFmt).uppercase(Locale.US),
+                        text = dateLabel,
                         fontFamily = GeistFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.4.sp,
-                        color = palette.skyTextSecondary
+                        fontSize = 10.5.sp,
+                        color = Color(0xCCFFFBF4)
                     )
                 }
             }
 
-            // ZONE 2: Open rolling-wave horizon
+            // OPEN 24-HOUR CELESTIAL HORIZON
             Spacer(Modifier.weight(1f))
 
-            // ZONE 3: Minimal hairline telemetry bar
-            HorizontalDivider(thickness = 0.75.dp, color = Color(0x33FFFFFF))
+            // QUIET AMBIENT ROW (zero lines, zero boxes)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 7.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    bitmap = aqiRingBmp,
-                    contentDescription = "AQI",
-                    modifier = Modifier.size(30.dp)
-                )
-                Spacer(Modifier.width(7.dp))
+                Image(bitmap = aqiDotBmp, contentDescription = "AQI", modifier = Modifier.size(11.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(
-                    text = shortCat,
+                    text = aqiVal?.toString() ?: "--",
                     fontFamily = GeistFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 10.sp,
-                    letterSpacing = 1.2.sp,
-                    color = Color(0xFFFFF8EE),
-                    modifier = Modifier.weight(1f)
+                    fontSize = 11.5.sp,
+                    style = MaterialTheme.typography.labelMedium.tabular(),
+                    color = Color(0xFFEBF5FA)
                 )
-                Image(
-                    bitmap = moonBmp,
-                    contentDescription = "Moon phase",
-                    modifier = Modifier.size(21.dp)
-                )
-                Spacer(Modifier.width(5.dp))
+                Spacer(Modifier.width(12.dp))
+                Image(bitmap = moonBmp, contentDescription = "Moon", modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
                 Text(
                     text = "${moon.illuminationPct}%",
                     fontFamily = GeistFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
+                    fontSize = 11.5.sp,
                     style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = Color(0xFFFFF8EE)
+                    color = Color(0xFFEBF5FA)
                 )
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = "☀ $ghShort",
+                    text = ambientRight,
                     fontFamily = GeistFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
-                    style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = Color(0xFFFFD166)
+                    fontSize = 11.5.sp,
+                    color = Color(0xD9EBF5FA),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
-                Spacer(Modifier.width(10.dp))
-                Box(
+                Icon(
+                    imageVector = WedgeIcons.Refresh,
+                    contentDescription = "Refresh",
+                    tint = Color(0xB3FFFBF4),
                     modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onRefresh),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = WedgeIcons.Refresh,
-                        contentDescription = "Refresh",
-                        tint = Color(0xE6FFF8EE),
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
+                        .size(16.dp)
+                        .clickable(onClick = onRefresh)
+                )
             }
 
-            // ZONE 4: Hairline-separated Circadian Slot
-            HorizontalDivider(thickness = 0.75.dp, color = Color(0x28FFFFFF))
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CircadianSlot.entries.forEach { slot ->
-                            val selected = slot == state.activeSlot
+            Spacer(Modifier.height(14.dp))
+
+            // FLOATING FOCUS BLOCK (pure negative space — zero lines, zero boxes)
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${state.activeSlot.label.uppercase(Locale.US)}  ›",
+                    fontFamily = GeistFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 9.5.sp,
+                    letterSpacing = 1.6.sp,
+                    color = Color(0xB8FFE0A8),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelectSlot(CircadianEngine.nextSlot(state.activeSlot)) }
+                )
+                Text(
+                    text = "+",
+                    fontFamily = GeistFamily,
+                    fontSize = 16.sp,
+                    color = Color(0xCCFFFBF4),
+                    modifier = Modifier
+                        .clickable { onQuickCapture(SparkType.TASK) }
+                        .padding(start = 12.dp)
+                )
+            }
+            Spacer(Modifier.height(3.dp))
+            when (state.activeSlot) {
+                CircadianSlot.BRIEF -> {
+                    val items = state.cache.briefItems.take(2)
+                    if (items.isEmpty()) {
+                        Text("Tap ↻ to load today's brief.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
+                    } else {
+                        Text(items[0].title, fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        if (items.size > 1) {
+                            Spacer(Modifier.height(3.dp))
+                            Text(items[1].title, fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                CircadianSlot.TASKS -> {
+                    val items = state.tasks.sortedBy { it.completed }.take(2)
+                    if (items.isEmpty()) {
+                        Text("Clear horizon — tap + to add.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
+                    } else {
+                        items.forEachIndexed { idx, t ->
                             Text(
-                                text = slot.label.uppercase(Locale.US),
+                                text = "${if (t.completed) "☑" else "○"}  ${t.text}",
                                 fontFamily = GeistFamily,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                fontSize = 9.5.sp,
-                                letterSpacing = 1.4.sp,
-                                color = if (selected) Color(0xFFFFD166) else Color(0x88FFF8EE),
-                                modifier = Modifier.clickable { onSelectSlot(slot) }
+                                fontWeight = if (idx == 0) FontWeight.Medium else FontWeight.Normal,
+                                fontSize = if (idx == 0) 12.5.sp else 11.5.sp,
+                                color = if (idx == 0) Color(0xFFF7F6F2) else Color(0xFFB8CCD8),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color(0xFFFF5E45))
-                            .clickable { onQuickCapture(SparkType.TASK) }
-                            .padding(horizontal = 9.dp, vertical = 2.dp)
-                    ) {
-                        Text("+", color = Color(0xFFFFF8EE), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
                 }
-                Spacer(Modifier.height(6.dp))
-                when (state.activeSlot) {
-                    CircadianSlot.BRIEF -> {
-                        val items = state.cache.briefItems.take(2)
-                        if (items.isEmpty()) {
-                            Text("Tap ↻ to load today's brief.", fontFamily = GeistFamily, fontSize = 12.sp, color = Color(0xC2D5E0FF))
-                        } else {
-                            items.forEachIndexed { i, n ->
-                                Text(
-                                    text = n.title,
-                                    fontFamily = GeistFamily,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
-                                    color = if (i == 0) Color(0xFFFFF8EE) else Color(0xFFD0DFE8),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(vertical = 1.5.dp)
-                                )
-                            }
-                        }
-                    }
-                    CircadianSlot.TASKS -> {
-                        val items = state.tasks.sortedBy { it.completed }.take(2)
-                        if (items.isEmpty()) {
-                            Text("All clear — tap + to add.", fontFamily = GeistFamily, fontSize = 12.sp, color = Color(0xFFD0DFE8))
-                        } else {
-                            items.forEach { t ->
-                                Text(
-                                    text = "${if (t.completed) "☑" else "○"}  ${t.text}",
-                                    fontFamily = GeistFamily,
-                                    fontSize = 12.sp,
-                                    color = if (t.completed) Color(0x99FFF8EE) else Color(0xFFFFF8EE),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(vertical = 1.5.dp)
-                                )
-                            }
-                        }
-                    }
-                    CircadianSlot.TONIGHT -> {
-                        Text(
-                            text = weather?.let { "Sunset ${it.sunsetLabel} · Golden ${it.goldenHourLabel}" } ?: "Golden hour syncing…",
-                            fontFamily = GeistFamily, fontSize = 12.sp, color = Color(0xFFFFF8EE), maxLines = 1
-                        )
-                        Text(
-                            text = aqi?.let { "Air ${it.indianNaqi} · ${it.advice}" } ?: "Air quality syncing…",
-                            fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFD0DFE8), maxLines = 1,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
-                    CircadianSlot.NIGHT -> {
-                        Text(
-                            text = weather?.tomorrowHighC?.let { "Tomorrow · ${weather.tomorrowLowC}° / ${it}°" } ?: "Forecast syncing…",
-                            fontFamily = GeistFamily, fontSize = 12.sp, color = Color(0xFFFFF8EE), maxLines = 1
-                        )
-                        Text(
-                            text = "Full moon in ${moon.daysToFullMoon}d",
-                            fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFD0DFE8), maxLines = 1,
-                            modifier = Modifier.padding(top = 2.dp)
-                        )
-                    }
+                CircadianSlot.TONIGHT -> {
+                    Text(
+                        text = weather?.let { "Golden hour ${it.goldenHourLabel} · Sunset ${it.sunsetLabel}" } ?: "Golden hour syncing…",
+                        fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = aqi?.let { "Air ${it.valueFor(state.settings.aqiScale)} · ${it.advice}" } ?: "",
+                        fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                CircadianSlot.NIGHT -> {
+                    Text(
+                        text = weather?.tomorrowHighC?.let { "Tomorrow ${weather.tomorrowLowC}° / ${it}°" } ?: "Forecast syncing…",
+                        fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "Full moon in ${moon.daysToFullMoon}d",
+                        fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1
+                    )
                 }
             }
 
-            // ZONE 5: Hairline-separated Movies Strip
-            HorizontalDivider(thickness = 0.75.dp, color = Color(0x28FFFFFF))
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                val isWatch = state.activeMoviesTab == MoviesTab.WATCHLIST
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (isWatch) "WATCHLIST" else "THEATRES · $city",
-                        fontFamily = GeistFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 9.5.sp,
-                        letterSpacing = 1.4.sp,
-                        color = Color(0xFF56E3F5),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+            Spacer(Modifier.height(12.dp))
+
+            // QUIET MOVIE WHISPER
+            val isWatch = state.activeMoviesTab == MoviesTab.WATCHLIST
+            val combinedWatch = state.customWatchlist + state.cache.letterboxdWatchlist
+            val pool = if (isWatch) combinedWatch.ifEmpty { CuratedFallbackMovies }
+            else state.cache.theatreMovies.ifEmpty { combinedWatch.ifEmpty { CuratedFallbackMovies } }
+            val m0 = pool[state.moviesShuffleSeed.coerceAtLeast(0) % pool.size]
+            val badge = if (isWatch) "Watchlist · " else if (m0.onWatchlist && m0.inTheatres) "★ " else ""
+            val rate = m0.rating?.let { " ${String.format(Locale.US, "%.1f", it)}" }.orEmpty()
+
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "$badge${m0.title} · ${m0.language}$rate",
+                    fontFamily = GeistFamily,
+                    fontSize = 11.5.sp,
+                    color = Color(0xFFC2D5E0),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "⇄",
+                    fontSize = 11.5.sp,
+                    color = Color(0x99FFFBF4),
+                    modifier = Modifier
+                        .clickable(onClick = onToggleMoviesTab)
+                        .padding(start = 10.dp, end = 4.dp)
+                )
+                Text(
+                    text = "↻",
+                    fontSize = 11.5.sp,
+                    color = Color(0x99FFFBF4),
+                    modifier = Modifier
+                        .clickable(onClick = onShuffleMovies)
+                        .padding(start = 6.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BehindTempWeatherScene(kind: WeatherAnimKind, modifier: Modifier = Modifier) {
+    var timeSec by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val start = withFrameNanos { it }
+        while (true) {
+            withFrameNanos { now -> timeSec = (now - start) / 1_000_000_000f }
+        }
+    }
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        when (kind) {
+            WeatherAnimKind.CLEAR_DAY -> {
+                val pulse = 0.85f + 0.15f * sin(timeSec * 0.9f)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0x40FFF5CC), Color.Transparent),
+                        center = Offset(w * 0.24f, h * 0.44f),
+                        radius = h * 0.62f * pulse
+                    ),
+                    radius = h * 0.62f * pulse,
+                    center = Offset(w * 0.24f, h * 0.44f)
+                )
+            }
+            WeatherAnimKind.CLEAR_NIGHT -> {
+                listOf(0.18f to 0.22f, 0.48f to 0.16f, 0.72f to 0.36f, 0.34f to 0.72f, 0.85f to 0.62f).forEachIndexed { i, (fx, fy) ->
+                    val tw = 0.3f + 0.7f * (0.5f + 0.5f * sin(timeSec * (1.1f + i * 0.3f) + i))
+                    drawRect(
+                        color = Color(0xFFDCEBFA).copy(alpha = 0.55f * tw),
+                        topLeft = Offset(fx * w, fy * h),
+                        size = Size(2.dp.toPx(), 2.dp.toPx())
                     )
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color(0x2EFFFFFF))
-                            .clickable(onClick = onToggleMoviesTab)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text("⇄", color = Color(0xFFFFF8EE), fontSize = 10.5.sp, fontWeight = FontWeight.Medium)
-                    }
-                    Spacer(Modifier.width(5.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color(0x2EFFFFFF))
-                            .clickable(onClick = onShuffleMovies)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text("↻", color = Color(0xFFFFF8EE), fontSize = 10.5.sp, fontWeight = FontWeight.Medium)
-                    }
                 }
-                Spacer(Modifier.height(5.dp))
-                val combinedWatch = state.customWatchlist + state.cache.letterboxdWatchlist
-                val pool = if (isWatch) combinedWatch.ifEmpty { CuratedFallbackMovies }
-                else state.cache.theatreMovies.ifEmpty { combinedWatch.ifEmpty { CuratedFallbackMovies } }
-                val seed = state.moviesShuffleSeed.coerceAtLeast(0)
-                listOf(pool[seed % pool.size], pool[(seed + 1) % pool.size]).distinctBy { it.title }.forEachIndexed { i, m ->
-                    val badge = if (m.onWatchlist && m.inTheatres) "★ " else ""
-                    val rate = m.rating?.let { " · ${String.format(Locale.US, "%.1f", it)}" }.orEmpty()
-                    Text(
-                        text = "$badge${m.title} · ${m.language}$rate",
-                        fontFamily = GeistFamily,
-                        fontWeight = if (i == 0) FontWeight.Medium else FontWeight.Normal,
-                        fontSize = 11.5.sp,
-                        color = if (i == 0) Color(0xFFFFF8EE) else Color(0xFFC2D5E0),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(vertical = 1.dp)
+            }
+            WeatherAnimKind.PARTLY_CLOUDY, WeatherAnimKind.OVERCAST -> {
+                val c1x = ((timeSec * 0.045f) % 1.3f - 0.15f) * w
+                val c2x = ((timeSec * 0.065f + 0.55f) % 1.3f - 0.15f) * w
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                        center = Offset(c1x, h * 0.28f),
+                        radius = h * 0.56f
+                    ),
+                    radius = h * 0.56f,
+                    center = Offset(c1x, h * 0.28f)
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.18f), Color.Transparent),
+                        center = Offset(c2x, h * 0.62f),
+                        radius = h * 0.48f
+                    ),
+                    radius = h * 0.48f,
+                    center = Offset(c2x, h * 0.62f)
+                )
+            }
+            WeatherAnimKind.RAIN -> {
+                val cloudX = w * 0.34f + sin(timeSec * 0.5f) * 8f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFFDCEBFA).copy(alpha = 0.28f), Color.Transparent),
+                        center = Offset(cloudX, h * 0.20f),
+                        radius = h * 0.58f
+                    ),
+                    radius = h * 0.58f,
+                    center = Offset(cloudX, h * 0.20f)
+                )
+                for (i in 0 until 10) {
+                    val p = (i * 0.13f + timeSec * 0.58f) % 1f
+                    val rx = (i % 5) * (w * 0.16f) + 12f - p * 12f
+                    val ry = h * 0.28f + p * h * 0.72f
+                    drawLine(
+                        color = Color(0xFFCFE6F7).copy(alpha = 0.52f * (1f - p * 0.3f)),
+                        start = Offset(rx, ry),
+                        end = Offset(rx - 5f, ry + 13f),
+                        strokeWidth = 1.2.dp.toPx(),
+                        cap = StrokeCap.Round
                     )
                 }
+            }
+            WeatherAnimKind.HAZE_FOG -> {
+                val dx1 = cos(timeSec * 0.45f) * 10f
+                val dx2 = sin(timeSec * 0.38f) * 12f
+                drawLine(Color(0xFFF4EBD9).copy(alpha = 0.26f), Offset(6f + dx1, h * 0.30f), Offset(w * 0.72f + dx1, h * 0.30f), strokeWidth = 5.dp.toPx(), cap = StrokeCap.Round)
+                drawLine(Color(0xFFE8D7B9).copy(alpha = 0.20f), Offset(18f + dx2, h * 0.62f), Offset(w * 0.90f + dx2, h * 0.62f), strokeWidth = 4.dp.toPx(), cap = StrokeCap.Round)
             }
         }
     }
@@ -576,6 +772,7 @@ fun OnePagerPreviewCard(
 @Composable
 private fun AiRadarPreviewCard(
     state: WedgeItUiState,
+    celestial: CelestialState,
     onDismiss: () -> Unit,
     onRefresh: () -> Unit
 ) {
@@ -583,76 +780,35 @@ private fun AiRadarPreviewCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(126.dp)
+            .height(124.dp)
             .clip(RoundedCornerShape(24.dp))
-            .border(0.75.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp))
     ) {
-        TidalWaveMiniCanvas(
-            mood = state.resolvedMood,
-            waveStartFraction = 0.42f,
-            dotCount = 46,
-            showOrb = false,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color(0x22041021), Color(0x88041021), Color(0xC9041021))
-                    )
-                )
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
+        TidalWaveMiniCanvas(celestial = celestial, horizonFraction = 0.48f, dotCount = 30, modifier = Modifier.fillMaxSize())
+        Box(modifier = Modifier.fillMaxSize().background(Color(0x55040F1C)))
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = if (drops.isEmpty()) "RADAR" else "DROP · ${drops.first().tag}",
-                    fontFamily = GeistFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 9.5.sp,
-                    letterSpacing = 1.6.sp,
-                    color = Color(0xFF56E3F5),
+                    fontFamily = GeistFamily, fontSize = 9.5.sp, letterSpacing = 1.6.sp, color = Color(0xCCFFE0A8),
                     modifier = Modifier.weight(1f)
                 )
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(Color(0x2EFFFFFF))
-                        .clickable { if (drops.isEmpty()) onRefresh() else onDismiss() }
-                        .padding(horizontal = 10.dp, vertical = 3.dp)
-                ) {
-                    Text(
-                        text = if (drops.isEmpty()) "↻" else "Quiet",
-                        fontFamily = GeistFamily,
-                        color = Color(0xFFFFF8EE),
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                Text(
+                    text = if (drops.isEmpty()) "↻" else "Quiet",
+                    fontFamily = GeistFamily, fontSize = 11.sp, color = Color(0xFFFFFBF4),
+                    modifier = Modifier.clickable { if (drops.isEmpty()) onRefresh() else onDismiss() }
+                )
             }
             Spacer(Modifier.weight(1f))
             Text(
                 text = drops.firstOrNull()?.title ?: "All quiet",
                 fontFamily = OutfitFamily,
                 fontWeight = if (drops.isEmpty()) FontWeight.Light else FontWeight.Medium,
-                fontSize = if (drops.isEmpty()) 26.sp else 17.sp,
-                lineHeight = 22.sp,
-                letterSpacing = (-0.5).sp,
-                color = Color(0xFFFFF8EE),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                fontSize = if (drops.isEmpty()) 25.sp else 16.sp,
+                color = Color(0xFFFFFBF4), maxLines = 2, overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = drops.firstOrNull()?.source ?: "OpenAI · Android Dev",
-                fontFamily = GeistFamily,
-                fontSize = 10.5.sp,
-                color = Color(0xFFC2D5E0),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontFamily = GeistFamily, fontSize = 10.5.sp, color = Color(0xC2FFFBF4), maxLines = 1
             )
         }
     }
@@ -672,117 +828,52 @@ private fun CinemaFramePreviewCard(state: WedgeItUiState, onShuffle: () -> Unit)
             ?: listOf(0xFF182B54, 0xFF6D4278, 0xFF157A9E, 0xFFE85D3F, 0xFFFFE3B8)
         TidalCanvasRenderer.renderCinemaFrame(null, movie, pal, context).asImageBitmap()
     }
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(176.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .border(0.75.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp))
-    ) {
-        Image(
-            bitmap = frameBmp,
-            contentDescription = movie.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
+    Box(modifier = Modifier.fillMaxWidth().height(172.dp).clip(RoundedCornerShape(24.dp))) {
+        Image(bitmap = frameBmp, contentDescription = movie.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Text(
+            text = "↻",
+            color = Color(0xFFFFFBF4),
+            fontSize = 14.sp,
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(10.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(Color(0x55051220))
-                .border(0.75.dp, Color(0x40FFFFFF), RoundedCornerShape(999.dp))
+                .padding(12.dp)
+                .clip(CircleShape)
+                .background(Color(0x44040F1C))
                 .clickable(onClick = onShuffle)
-                .padding(horizontal = 10.dp, vertical = 4.dp)
-        ) {
-            Text("↻", color = Color(0xFFFFF8EE), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-        }
+                .padding(horizontal = 9.dp, vertical = 4.dp)
+        )
     }
 }
 
 @Composable
 private fun SparkVaultPreviewCard(
     state: WedgeItUiState,
+    celestial: CelestialState,
     onQuickCapture: (SparkType) -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(132.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .border(0.75.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp))
-    ) {
-        TidalWaveMiniCanvas(
-            mood = state.resolvedMood,
-            waveStartFraction = 0.45f,
-            dotCount = 42,
-            showOrb = false,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color(0x33041021), Color(0x88041021), Color(0xCC041021))
-                    )
-                )
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(15.dp)
-        ) {
-            Text(
-                text = "SPARKS",
-                fontFamily = GeistFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 9.5.sp,
-                letterSpacing = 1.6.sp,
-                color = Color(0xFFFFD166)
-            )
+    Box(modifier = Modifier.fillMaxWidth().height(126.dp).clip(RoundedCornerShape(24.dp))) {
+        TidalWaveMiniCanvas(celestial = celestial, horizonFraction = 0.48f, dotCount = 26, modifier = Modifier.fillMaxSize())
+        Box(modifier = Modifier.fillMaxSize().background(Color(0x55040F1C)))
+        Column(modifier = Modifier.fillMaxSize().padding(15.dp)) {
+            Text("SPARKS", fontFamily = GeistFamily, fontSize = 9.5.sp, letterSpacing = 1.6.sp, color = Color(0xCCFFE0A8))
             Spacer(Modifier.height(5.dp))
-            if (state.sparks.isEmpty()) {
-                Text(
-                    text = "Clear horizon — capture a spark",
-                    fontFamily = GeistFamily,
-                    fontSize = 12.sp,
-                    color = Color(0xFFFFF8EE)
-                )
-            } else {
-                state.sparks.take(2).forEachIndexed { idx, s ->
-                    Text(
-                        text = "${if (s.pinned) "★ " else ""}${s.text}",
-                        fontFamily = GeistFamily,
-                        fontWeight = if (idx == 0) FontWeight.Medium else FontWeight.Normal,
-                        fontSize = 12.sp,
-                        color = if (idx == 0) Color(0xFFFFF8EE) else Color(0xFFC2D5E0),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            Text(
+                text = state.sparks.firstOrNull()?.text ?: "Clear horizon — capture a spark",
+                fontFamily = GeistFamily, fontSize = 12.sp, color = Color(0xFFFFFBF4), maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.weight(1f))
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SparkType.entries.forEach { t ->
-                    val isIdea = t == SparkType.IDEA
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (isIdea) Color(0xFFFF5E45) else Color(0x2EFFFFFF))
+                            .background(Color(0x2EFFFFFF))
                             .clickable { onQuickCapture(t) }
                             .padding(vertical = 7.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "+ ${t.label}",
-                            fontFamily = GeistFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 11.sp,
-                            color = Color(0xFFFFF8EE)
-                        )
+                        Text("+ ${t.label}", fontFamily = GeistFamily, fontSize = 11.sp, color = Color(0xFFFFFBF4))
                     }
                 }
             }

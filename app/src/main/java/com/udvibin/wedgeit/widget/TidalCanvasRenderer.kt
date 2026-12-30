@@ -13,18 +13,22 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import androidx.core.content.res.ResourcesCompat
 import com.udvibin.wedgeit.R
+import com.udvibin.wedgeit.domain.CelestialEngine
+import com.udvibin.wedgeit.domain.CelestialState
+import com.udvibin.wedgeit.domain.MoonPhaseCalculator
 import com.udvibin.wedgeit.domain.MoonPhaseInfo
 import com.udvibin.wedgeit.domain.MovieItem
 import com.udvibin.wedgeit.domain.ResolvedMood
+import com.udvibin.wedgeit.domain.TidalMood
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Off-screen Canvas-to-Bitmap renderers for Tidal Wave skies (without static waves —
- * live moving waves + drifting square micro-dots are rendered by RenderThread AVDs),
- * sleek circular AQI ring, offline Moon Phase disc, and upgraded Cinema Frame.
- * Bitmaps remain compact to keep RemoteViews Binder IPC well under 1 MB.
+ * Off-screen Canvas-to-Bitmap renderers for continuous 24-hour celestial skies
+ * (exact sunrise/sunset sun arc, real-phase moon arc, AQI haze, shimmering water column),
+ * minimal AQI dot, offline Moon Phase disc, and Cinema Frame.
  */
 object TidalCanvasRenderer {
 
@@ -52,96 +56,222 @@ object TidalCanvasRenderer {
     }
 
     /**
-     * Paints ONLY the vibrant multi-stop coastal sky gradient + glowing sun/moon orb
-     * + subtle horizon warmth so full-bleed animated AVD waves roll cleanly on top.
+     * Continuous 24-hour celestial sky + exact sun/real-phase moon + AQI haze veil
+     * + delicate water light column beneath the active light source.
+     * Live natural ocean swells + single-hue drifting specks are drawn on top by RenderThread AVDs.
      */
-    fun renderTidalSky(
+    fun renderCelestialBackdrop(
+        celestial: CelestialState,
+        moon: MoonPhaseInfo,
         width: Int = 360,
-        height: Int = 500,
-        mood: ResolvedMood
+        height: Int = 500
     ): Bitmap {
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
+        val horizonY = height * 0.45f
 
-        val (colors, positions, orbXFrac, orbYFrac, orbRFrac, coreCol, glowCol) = when (mood) {
-            ResolvedMood.SUMMER_DAY -> SkySpec(
-                colors = intArrayOf(0xFF136EC7.toInt(), 0xFF4BB7EA.toInt(), 0xFFB2E8F5.toInt(), 0xFFFFF2D6.toInt()),
-                positions = floatArrayOf(0f, 0.34f, 0.56f, 0.72f),
-                orbXFrac = 0.22f,
-                orbYFrac = 0.24f,
-                orbRFrac = 0.13f,
-                coreCol = 0xFFFFB703.toInt(),
-                glowCol = 0xFFFF6B4A.toInt()
+        // 1. Continuous 4-stop sky gradient
+        val skyColors = celestial.skyStops.map { it.toInt() }.toIntArray()
+        val skyPos = floatArrayOf(0f, 0.34f, 0.68f, 1f)
+        c.drawRect(
+            0f, 0f, width.toFloat(), horizonY * 1.15f,
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = LinearGradient(0f, 0f, 0f, horizonY * 1.15f, skyColors, skyPos, Shader.TileMode.CLAMP)
+            }
+        )
+
+        // 2. Quiet night starfield when moon is up
+        if (celestial.moonAlpha > 0.1f) {
+            val rng = Random(7741)
+            val pColor = celestial.particleColor.toInt()
+            val starPaint = Paint()
+            val maxAlpha = celestial.moonAlpha * (1f - celestial.cloudCover * 0.65f)
+            for (i in 0 until 26) {
+                val sx = rng.nextFloat() * width
+                val sy = rng.nextFloat() * (horizonY * 0.85f)
+                val sz = 1.2f + rng.nextFloat() * 1.1f
+                starPaint.color = adjustAlpha(pColor, (0.20f + rng.nextFloat() * 0.50f) * maxAlpha)
+                c.drawRect(sx, sy, sx + sz, sy + sz, starPaint)
+            }
+        }
+
+        // 3. Exact-position Sun along the real solar arc
+        if (celestial.sunAlpha > 0.01f) {
+            val dim = (1f - celestial.cloudCover * 0.42f).coerceIn(0.45f, 1f)
+            val a = celestial.sunAlpha * dim
+            val sx = celestial.sunXFrac * width
+            val sy = (celestial.sunYFrac / 0.48f) * horizonY
+            val sr = width * 0.072f
+            c.drawCircle(
+                sx, sy, sr * 4.2f,
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                    shader = RadialGradient(
+                        sx, sy, sr * 4.2f,
+                        intArrayOf(adjustAlpha(celestial.sunGlow.toInt(), 0.48f * a), adjustAlpha(celestial.sunGlow.toInt(), 0.14f * a), Color.TRANSPARENT),
+                        floatArrayOf(0f, 0.42f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                }
             )
-            ResolvedMood.GOLDEN_HOUR -> SkySpec(
-                colors = intArrayOf(0xFF182B54.toInt(), 0xFF6D4278.toInt(), 0xFFE85D3F.toInt(), 0xFFF9B248.toInt(), 0xFFFFE3B8.toInt()),
-                positions = floatArrayOf(0f, 0.24f, 0.44f, 0.60f, 0.76f),
-                orbXFrac = 0.24f,
-                orbYFrac = 0.31f,
-                orbRFrac = 0.14f,
-                coreCol = 0xFFFFE28A.toInt(),
-                glowCol = 0xFFFF5E3A.toInt()
-            )
-            ResolvedMood.MIDNIGHT_TIDE -> SkySpec(
-                colors = intArrayOf(0xFF040818.toInt(), 0xFF0E1A42.toInt(), 0xFF2D1D5E.toInt(), 0xFF6B2A63.toInt()),
-                positions = floatArrayOf(0f, 0.30f, 0.56f, 0.78f),
-                orbXFrac = 0.76f,
-                orbYFrac = 0.24f,
-                orbRFrac = 0.095f,
-                coreCol = 0xFFF4F1DE.toInt(),
-                glowCol = 0xFF48CAE4.toInt()
+            c.drawCircle(
+                sx, sy, sr,
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                    shader = RadialGradient(
+                        sx, sy, sr,
+                        intArrayOf(adjustAlpha(celestial.sunCore.toInt(), 0.94f * a), adjustAlpha(celestial.sunGlow.toInt(), 0.40f * a)),
+                        floatArrayOf(0.2f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                }
             )
         }
 
-        val skyPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-            shader = LinearGradient(
-                0f, 0f, 0f, height.toFloat(),
-                colors, positions, Shader.TileMode.CLAMP
+        // 4. Real phase-accurate Moon gliding across the night sky
+        if (celestial.moonAlpha > 0.01f) {
+            val dim = (1f - celestial.cloudCover * 0.46f).coerceIn(0.42f, 1f)
+            val a = celestial.moonAlpha * dim
+            val mx = celestial.moonXFrac * width
+            val my = (celestial.moonYFrac / 0.46f) * horizonY
+            val mr = width * 0.056f
+            c.drawCircle(
+                mx, my, mr * 3.1f,
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                    shader = RadialGradient(
+                        mx, my, mr * 3.1f,
+                        intArrayOf(adjustAlpha(celestial.sunGlow.toInt(), 0.34f * a), Color.TRANSPARENT),
+                        floatArrayOf(0f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                }
+            )
+            val clip = Path().apply { addCircle(mx, my, mr, Path.Direction.CW) }
+            c.save()
+            c.clipPath(clip)
+            val dark = skyColors.first()
+            c.drawCircle(mx, my, mr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(dark, 0.65f * a) })
+            val lit = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(0xFFF4F7FA.toInt(), 0.94f * a) }
+            val rect = RectF(mx - mr, my - mr, mx + mr, my + mr)
+            if (moon.phaseFraction <= 0.5) c.drawArc(rect, -90f, 180f, true, lit)
+            else c.drawArc(rect, 90f, 180f, true, lit)
+            val cosA = cos(2.0 * Math.PI * moon.phaseFraction).toFloat()
+            val rx = abs(cosA) * mr
+            val termRect = RectF(mx - rx, my - mr, mx + rx, my + mr)
+            c.drawOval(
+                termRect,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = if (cosA > 0f) adjustAlpha(dark, 0.72f * a) else adjustAlpha(0xFFF4F7FA.toInt(), 0.94f * a)
+                }
+            )
+            c.restore()
+        }
+
+        // 5. Ocean base gradient below horizon
+        c.drawRect(
+            0f, horizonY, width.toFloat(), height.toFloat(),
+            Paint(Paint.DITHER_FLAG).apply {
+                shader = LinearGradient(
+                    0f, horizonY, 0f, height.toFloat(),
+                    intArrayOf(celestial.seaBack.toInt(), celestial.seaMid.toInt(), celestial.seaFront.toInt(), celestial.seaDeep.toInt()),
+                    floatArrayOf(0f, 0.25f, 0.58f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        // 6. Soft horizon glow + visual AQI haze veil
+        c.drawRect(
+            0f, horizonY - height * 0.08f, width.toFloat(), horizonY + height * 0.08f,
+            Paint(Paint.DITHER_FLAG).apply {
+                shader = LinearGradient(
+                    0f, horizonY - height * 0.08f, 0f, horizonY + height * 0.08f,
+                    intArrayOf(Color.TRANSPARENT, adjustAlpha(skyColors.last(), 0.48f), Color.TRANSPARENT),
+                    floatArrayOf(0f, 0.5f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        if (celestial.aqiHazeStrength > 0.02f) {
+            val hCol = celestial.aqiHazeColor.toInt()
+            c.drawRect(
+                0f, horizonY * 0.4f, width.toFloat(), horizonY + height * 0.14f,
+                Paint(Paint.DITHER_FLAG).apply {
+                    shader = LinearGradient(
+                        0f, horizonY * 0.4f, 0f, horizonY + height * 0.14f,
+                        intArrayOf(Color.TRANSPARENT, adjustAlpha(hCol, celestial.aqiHazeStrength * 0.8f), adjustAlpha(hCol, celestial.aqiHazeStrength * 0.2f)),
+                        floatArrayOf(0f, 0.6f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                }
             )
         }
-        c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), skyPaint)
 
-        // Luminous sun / moon orb with warm multi-stop atmospheric bloom
-        val ox = width * orbXFrac
-        val oy = height * orbYFrac
-        val or = width * orbRFrac
-        val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-            shader = RadialGradient(
-                ox, oy, or * 3.2f,
-                intArrayOf(adjustAlpha(glowCol, 0.52f), adjustAlpha(coreCol, 0.20f), Color.TRANSPARENT),
-                floatArrayOf(0f, 0.42f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        c.drawCircle(ox, oy, or * 3.2f, haloPaint)
+        // 7. Delicate sun/moon vertical reflection shimmer column on water
+        val lx = celestial.activeLightXFrac * width
+        c.drawCircle(
+            lx, horizonY + height * 0.08f, width * 0.24f,
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = RadialGradient(
+                    lx, horizonY + height * 0.08f, width * 0.24f,
+                    intArrayOf(adjustAlpha(celestial.glitterColor.toInt(), 0.28f), Color.TRANSPARENT),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
 
-        val orbPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-            shader = RadialGradient(
-                ox, oy, or,
-                intArrayOf(adjustAlpha(coreCol, 0.92f), adjustAlpha(glowCol, 0.45f)),
-                floatArrayOf(0.2f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        c.drawCircle(ox, oy, or, orbPaint)
-
-        // Very light deterministic square dust specks baked softly into the deep sky
-        val rng = Random(2026)
-        val dotPaint = Paint()
-        val dotPalette = intArrayOf(coreCol, glowCol, 0xFF48CAE4.toInt(), 0xFFFFF8EB.toInt())
-        for (i in 0 until 42) {
-            val x = rng.nextFloat() * width
-            val y = rng.nextFloat() * (height * 0.55f)
-            val sz = 1.6f + rng.nextFloat() * 1.4f
-            dotPaint.color = adjustAlpha(dotPalette[i % dotPalette.size], 0.18f + rng.nextFloat() * 0.22f)
-            c.drawRect(x, y, x + sz, y + sz, dotPaint)
-        }
         return bmp
     }
 
     /**
-     * Compact 360-degree circular AQI telemetry ring with crisp centered tabular numeral.
+     * Convenience wrapper for secondary 4x2 strip widgets (AI Radar / Spark Vault).
      */
+    fun renderTidalSky(
+        width: Int = 360,
+        height: Int = 180,
+        mood: ResolvedMood
+    ): Bitmap {
+        val tm = when (mood) {
+            ResolvedMood.SUMMER_DAY -> TidalMood.SUMMER_DAY
+            ResolvedMood.GOLDEN_HOUR -> TidalMood.GOLDEN_HOUR
+            ResolvedMood.MIDNIGHT_TIDE -> TidalMood.MIDNIGHT_TIDE
+        }
+        val now = System.currentTimeMillis()
+        val moon = MoonPhaseCalculator.calculate(now)
+        val celestial = CelestialEngine.compute(now, moon = moon, forcedMood = tm)
+        return renderCelestialBackdrop(celestial, moon, width, height)
+    }
+
+    /**
+     * Tiny glowing colored AQI status dot for the line-free Lindy ambient row.
+     */
+    fun renderAqiDot(aqiValue: Int?, size: Int = 28): Bitmap {
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val cx = size / 2f
+        val safeAqi = (aqiValue ?: 0).coerceIn(0, 500)
+        val col = when {
+            aqiValue == null -> 0xFF9FB8CE.toInt()
+            safeAqi <= 50 -> 0xFF4AD6B8.toInt()
+            safeAqi <= 100 -> 0xFF95E38A.toInt()
+            safeAqi <= 200 -> 0xFFFFCA62.toInt()
+            safeAqi <= 300 -> 0xFFFF8057.toInt()
+            else -> 0xFFE65353.toInt()
+        }
+        c.drawCircle(
+            cx, cx, cx,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = RadialGradient(
+                    cx, cx, cx,
+                    intArrayOf(adjustAlpha(col, 0.45f), Color.TRANSPARENT),
+                    floatArrayOf(0.45f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+        c.drawCircle(cx, cx, size * 0.28f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+        return bmp
+    }
+
     fun renderAqiRing(
         aqiValue: Int?,
         context: Context? = null,
@@ -149,32 +279,27 @@ object TidalCanvasRenderer {
     ): Bitmap {
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-
         val safeAqi = (aqiValue ?: 0).coerceIn(0, 500)
         val fraction = if (aqiValue == null) 0f else (safeAqi / 400f).coerceIn(0.06f, 1f)
         val activeColor = when {
             aqiValue == null -> 0xFF8AA1AA.toInt()
-            safeAqi <= 50 -> 0xFF2EC4B6.toInt()
-            safeAqi <= 100 -> 0xFF80ED99.toInt()
-            safeAqi <= 200 -> 0xFFFFB703.toInt()
-            safeAqi <= 300 -> 0xFFFF6B4A.toInt()
-            else -> 0xFFE63946.toInt()
+            safeAqi <= 50 -> 0xFF4AD6B8.toInt()
+            safeAqi <= 100 -> 0xFF95E38A.toInt()
+            safeAqi <= 200 -> 0xFFFFCA62.toInt()
+            safeAqi <= 300 -> 0xFFFF8057.toInt()
+            else -> 0xFFE65353.toInt()
         }
-
-        val stroke = size * 0.105f
+        val stroke = size * 0.10f
         val pad = stroke * 0.72f
         val rect = RectF(pad, pad, size - pad, size - pad)
-
-        // Subtle translucent track ring
         c.drawArc(
             rect, 0f, 360f, false,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0x38FFFFFF
+                color = 0x30FFFFFF
                 style = Paint.Style.STROKE
                 strokeWidth = stroke
             }
         )
-
         if (aqiValue != null) {
             c.drawArc(
                 rect, -90f, 360f * fraction, false,
@@ -186,7 +311,6 @@ object TidalCanvasRenderer {
                 }
             )
         }
-
         val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFFFFF8EE.toInt()
             textSize = if (safeAqi >= 100) size * 0.28f else size * 0.32f
@@ -204,34 +328,17 @@ object TidalCanvasRenderer {
      */
     fun renderMoonPhase(
         moon: MoonPhaseInfo,
-        mood: ResolvedMood,
-        size: Int = 88
+        mood: ResolvedMood = ResolvedMood.MIDNIGHT_TIDE,
+        size: Int = 56
     ): Bitmap {
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val cx = size / 2f
         val cy = size / 2f
-        val r = size * 0.36f
+        val r = size * 0.38f
 
-        val litColor = if (mood == ResolvedMood.MIDNIGHT_TIDE) 0xFFF4F7FA.toInt() else 0xFFFFF3DC.toInt()
-        val darkColor = 0xFF132C40.toInt()
-        val haloColor = when (mood) {
-            ResolvedMood.SUMMER_DAY -> 0x44FFFFFF
-            ResolvedMood.GOLDEN_HOUR -> 0x44FFB703
-            ResolvedMood.MIDNIGHT_TIDE -> 0x4456E3F5
-        }
-
-        c.drawCircle(
-            cx, cy, r * 1.46f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = RadialGradient(
-                    cx, cy, r * 1.46f,
-                    intArrayOf(haloColor, Color.TRANSPARENT),
-                    floatArrayOf(0.55f, 1f),
-                    Shader.TileMode.CLAMP
-                )
-            }
-        )
+        val litColor = 0xFFF4F7FA.toInt()
+        val darkColor = 0xFF162C42.toInt()
 
         c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = darkColor })
 
@@ -242,41 +349,28 @@ object TidalCanvasRenderer {
         val f = moon.phaseFraction
         val litPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = litColor }
         val halfRect = RectF(cx - r, cy - r, cx + r, cy + r)
-        if (f <= 0.5) {
-            c.drawArc(halfRect, -90f, 180f, true, litPaint)
-        } else {
-            c.drawArc(halfRect, 90f, 180f, true, litPaint)
-        }
+        if (f <= 0.5) c.drawArc(halfRect, -90f, 180f, true, litPaint)
+        else c.drawArc(halfRect, 90f, 180f, true, litPaint)
 
         val cosAngle = cos(2.0 * Math.PI * f).toFloat()
-        val termRx = kotlin.math.abs(cosAngle) * r
+        val termRx = abs(cosAngle) * r
         val termRect = RectF(cx - termRx, cy - r, cx + termRx, cy + r)
         c.drawOval(termRect, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = if (cosAngle > 0f) darkColor else litColor
         })
-
-        // Delicate lunar mares
-        val craterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x18132C40 }
-        c.drawCircle(cx - r * 0.22f, cy - r * 0.16f, r * 0.14f, craterPaint)
-        c.drawCircle(cx + r * 0.18f, cy + r * 0.22f, r * 0.18f, craterPaint)
-
         c.restore()
 
         c.drawCircle(
             cx, cy, r,
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0x66FFF8EE
+                color = 0x44FFFFFF
                 style = Paint.Style.STROKE
-                strokeWidth = 1.6f
+                strokeWidth = 1.1f
             }
         )
         return bmp
     }
 
-    /**
-     * Upgraded Cinema Frame with Outfit/Geist typography, rich multi-stop still art,
-     * crisp square film-grain specks, and a bold 5-color grading strip.
-     */
     fun renderCinemaFrame(
         backdrop: Bitmap?,
         movie: MovieItem,
@@ -288,7 +382,7 @@ object TidalCanvasRenderer {
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
 
-        val stripHeight = 28f
+        val stripHeight = 26f
         val artHeight = height - stripHeight
 
         if (backdrop != null && !backdrop.isRecycled) {
@@ -308,7 +402,6 @@ object TidalCanvasRenderer {
             drawProceduralFilmStill(c, width.toFloat(), artHeight, palette, movie.presetArtStyle)
         }
 
-        // Deep coastal gradient scrim for razor-sharp typography
         c.drawRect(
             0f, artHeight * 0.30f, width.toFloat(), artHeight,
             Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
@@ -342,7 +435,6 @@ object TidalCanvasRenderer {
         }
         c.drawText(ellipsize(metaParts, 46).uppercase(), 18f, artHeight - 13f, metaPaint)
 
-        // Five-color film-grading palette bar with subtle dark hairlines
         val colors = if (palette.size >= 5) palette.take(5) else listOf(
             0xFF182B54, 0xFFE85D3F, 0xFFF9B248, 0xFF157A9E, 0xFFFFE3B8
         )
@@ -372,12 +464,7 @@ object TidalCanvasRenderer {
         c.drawRect(
             0f, 0f, w, h,
             Paint(Paint.DITHER_FLAG).apply {
-                shader = LinearGradient(
-                    0f, 0f, 0f, h,
-                    intArrayOf(c0, c1, c3, c4),
-                    floatArrayOf(0f, 0.36f, 0.72f, 1f),
-                    Shader.TileMode.CLAMP
-                )
+                shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(c0, c1, c3, c4), floatArrayOf(0f, 0.36f, 0.72f, 1f), Shader.TileMode.CLAMP)
             }
         )
 
@@ -386,72 +473,38 @@ object TidalCanvasRenderer {
         c.drawCircle(
             gx, gy, h * 0.62f,
             Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-                shader = RadialGradient(gx, gy, h * 0.62f, intArrayOf(adjustAlpha(c4, 0.56f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+                shader = RadialGradient(gx, gy, h * 0.62f, intArrayOf(adjustAlpha(c4, 0.48f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
             }
         )
-        c.drawCircle(gx, gy, h * 0.16f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(c4, 0.90f) })
+        c.drawCircle(gx, gy, h * 0.14f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(c4, 0.85f) })
 
-        // Layered coastal wave silhouettes with luminous foam crests
-        drawWave(c, w.toInt(), h.toInt(), h * 0.63f, 15f, 0.009f, 0.8f, adjustAlpha(c2, 0.88f), adjustAlpha(c4, 0.60f), true)
-        drawWave(c, w.toInt(), h.toInt(), h * 0.77f, 12f, 0.012f, 2.7f, c0, adjustAlpha(c4, 0.32f), true)
+        drawSwell(c, w.toInt(), h.toInt(), h * 0.64f, 12f, 0.008f, 0.8f, adjustAlpha(c2, 0.84f))
+        drawSwell(c, w.toInt(), h.toInt(), h * 0.78f, 9f, 0.011f, 2.7f, c0)
 
-        // Sharp square spice/film-grain micro-dots
         val rng = Random(style.hashCode() + 73)
         val dotPaint = Paint()
-        val dots = intArrayOf(c4, c3, c2, 0xFFFFFFFF.toInt())
-        for (i in 0 until 64) {
+        for (i in 0 until 44) {
             val dx = rng.nextFloat() * w
             val dy = rng.nextFloat() * h
-            val sz = 1.6f + rng.nextFloat() * 1.5f
-            dotPaint.color = adjustAlpha(dots[i % dots.size], 0.26f + rng.nextFloat() * 0.35f)
+            val sz = 1.4f + rng.nextFloat() * 1.1f
+            dotPaint.color = adjustAlpha(c4, 0.18f + rng.nextFloat() * 0.28f)
             c.drawRect(dx, dy, dx + sz, dy + sz, dotPaint)
         }
     }
 
-    private fun drawWave(
-        c: Canvas,
-        w: Int,
-        h: Int,
-        baseY: Float,
-        amp: Float,
-        freq: Float,
-        phase: Float,
-        fill: Int,
-        foam: Int,
-        strokeFoam: Boolean
-    ) {
+    private fun drawSwell(c: Canvas, w: Int, h: Int, baseY: Float, amp: Float, freq: Float, phase: Float, fill: Int) {
         val path = Path().apply {
             moveTo(0f, h.toFloat())
             var x = 0f
-            while (x <= w + 8) {
-                val y = baseY + sin(x * freq + phase) * amp + cos(x * freq * 0.55f - phase) * (amp * 0.45f)
+            while (x <= w + 10) {
+                val y = baseY + 0.6f * sin(x * freq + phase) * amp + 0.3f * sin(x * freq * 2.1f - phase) * amp
                 lineTo(x, y)
-                x += 8f
+                x += 10f
             }
             lineTo(w.toFloat(), h.toFloat())
             close()
         }
         c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill })
-
-        if (strokeFoam) {
-            val crest = Path().apply {
-                var x = 0f
-                while (x <= w + 8) {
-                    val y = baseY + sin(x * freq + phase) * amp + cos(x * freq * 0.55f - phase) * (amp * 0.45f)
-                    if (x == 0f) moveTo(x, y) else lineTo(x, y)
-                    x += 8f
-                }
-            }
-            c.drawPath(
-                crest,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = foam
-                    style = Paint.Style.STROKE
-                    strokeWidth = 1.8f
-                    strokeCap = Paint.Cap.ROUND
-                }
-            )
-        }
     }
 
     private fun ellipsize(s: String, maxLen: Int): String =
@@ -461,14 +514,4 @@ object TidalCanvasRenderer {
         val a = (Color.alpha(color) * factor).toInt().coerceIn(0, 255)
         return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
     }
-
-    private data class SkySpec(
-        val colors: IntArray,
-        val positions: FloatArray,
-        val orbXFrac: Float,
-        val orbYFrac: Float,
-        val orbRFrac: Float,
-        val coreCol: Int,
-        val glowCol: Int
-    )
 }

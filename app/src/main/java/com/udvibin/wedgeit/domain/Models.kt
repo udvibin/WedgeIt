@@ -65,6 +65,26 @@ enum class WeatherKind {
 }
 
 @Serializable
+enum class WeatherAnimKind(val label: String) {
+    CLEAR_DAY("Clear"),
+    CLEAR_NIGHT("Night"),
+    PARTLY_CLOUDY("Partly Cloudy"),
+    OVERCAST("Cloudy"),
+    RAIN("Rain"),
+    HAZE_FOG("Haze")
+}
+
+@Serializable
+data class CalendarEventItem(
+    val id: Long,
+    val title: String,
+    val startEpochMs: Long,
+    val endEpochMs: Long,
+    val isAllDay: Boolean = false,
+    val timeLabel: String = ""
+)
+
+@Serializable
 data class HourlyTemp(
     val label: String,
     val tempC: Int,
@@ -216,7 +236,7 @@ data class WedgeItSettings(
     val manualLongitude: Double = 77.0266,
     val aqiScale: AqiScale = AqiScale.INDIAN_NAQI,
     val tidalMood: TidalMood = TidalMood.AUTO,
-    val refreshIntervalMinutes: Int = 30,
+    val refreshIntervalMinutes: Int = 15,
     val briefTopicsCsv: String = "AI, Technology, India, Cinema",
     val muteKeywordsCsv: String = "crypto, betting, horoscope",
     val customRssUrlsCsv: String = "",
@@ -245,6 +265,7 @@ data class WedgeItCacheSnapshot(
     val radarDrops: List<RadarDrop> = emptyList(),
     val theatreMovies: List<MovieItem> = emptyList(),
     val letterboxdWatchlist: List<MovieItem> = emptyList(),
+    val upcomingEvents: List<CalendarEventItem> = emptyList(),
     val nextAlarmEpochMs: Long? = null,
     val lastBriefFetchMs: Long = 0L,
     val lastRadarFetchMs: Long = 0L,
@@ -291,6 +312,16 @@ fun mapWeatherCodeToKind(code: Int, isDay: Boolean): WeatherKind = when {
     code in listOf(0, 1) -> if (isDay) WeatherKind.SUN else WeatherKind.NIGHT
     code in listOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99) -> WeatherKind.RAIN
     else -> WeatherKind.CLOUDS
+}
+
+fun mapWeatherToAnimKind(code: Int, isDay: Boolean, aqiVal: Int? = null): WeatherAnimKind = when {
+    code in listOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99) -> WeatherAnimKind.RAIN
+    code in listOf(45, 48) -> WeatherAnimKind.HAZE_FOG
+    code == 3 -> WeatherAnimKind.OVERCAST
+    code == 2 -> WeatherAnimKind.PARTLY_CLOUDY
+    aqiVal != null && aqiVal >= 220 -> WeatherAnimKind.HAZE_FOG
+    isDay -> WeatherAnimKind.CLEAR_DAY
+    else -> WeatherAnimKind.CLEAR_NIGHT
 }
 
 fun weatherCodeToLabel(code: Int): String = when (code) {
