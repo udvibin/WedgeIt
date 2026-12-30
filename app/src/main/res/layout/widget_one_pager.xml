@@ -4,11 +4,11 @@
     android:id="@+id/one_pager_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_tidal_card_day"
+    android:background="@drawable/bg_tidal_card_golden"
     android:clipToOutline="true"
     tools:targetApi="s">
 
-    <!-- Painted Tidal Wave coastal sky & silhouettes -->
+    <!-- 5-stop chromatic sky gradient + glowing sun/moon orb (no static waves) -->
     <ImageView
         android:id="@+id/iv_tidal_backdrop"
         android:layout_width="match_parent"
@@ -16,36 +16,71 @@
         android:contentDescription="@null"
         android:scaleType="centerCrop" />
 
-    <!-- Subtle 60fps animated surf ribbon along the lower horizon -->
+    <!-- Full-bleed 60fps RenderThread animated rolling waves + sharp square micro-dots -->
     <ProgressBar
-        android:id="@+id/pb_tidal_waves"
+        android:id="@+id/pb_living_sunset"
         android:layout_width="match_parent"
-        android:layout_height="120dp"
-        android:layout_gravity="bottom"
-        android:alpha="0.72"
+        android:layout_height="match_parent"
         android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/avd_tidal_waves"
+        android:indeterminateDrawable="@drawable/avd_tidal_living_sunset"
         android:indeterminateOnly="false"
-        android:maxHeight="200dp"
+        android:maxHeight="2000dp"
         android:maxWidth="2000dp"
-        android:minHeight="40dp"
+        android:minHeight="0dp"
         android:minWidth="0dp" />
 
-    <!-- Main 4-band Bento stack -->
+    <ProgressBar
+        android:id="@+id/pb_living_noon"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_living_noon"
+        android:indeterminateOnly="false"
+        android:maxHeight="2000dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/pb_living_midnight"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_living_midnight"
+        android:indeterminateOnly="false"
+        android:maxHeight="2000dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp"
+        android:visibility="gone" />
+
+    <!-- Seamless translucent deep-ocean wash over the lower portion for razor-crisp text -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="228dp"
+        android:layout_gravity="bottom"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_tidal_ocean_wash" />
+
+    <!-- Open-air "less is more" layout: ZERO opaque nested boxes -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="13dp">
 
-        <!-- BAND 1: Animated Weather (left) + Fancy Clock (right) -->
+        <!-- ZONE 1: Open-air sky header (animated weather left, crisp light clock right) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
+            android:gravity="top"
             android:orientation="horizontal">
 
-            <!-- Weather tile -->
             <LinearLayout
                 android:id="@+id/btn_weather"
                 android:layout_width="0dp"
@@ -61,58 +96,58 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
-                        android:layout_width="32dp"
-                        android:layout_height="32dp">
+                        android:layout_width="28dp"
+                        android:layout_height="28dp">
 
                         <ProgressBar
                             android:id="@+id/pb_weather_sun"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:indeterminate="true"
                             android:indeterminateDrawable="@drawable/avd_weather_sun"
                             android:indeterminateOnly="false"
                             android:maxHeight="36dp"
                             android:maxWidth="36dp"
-                            android:minHeight="24dp"
-                            android:minWidth="24dp" />
+                            android:minHeight="20dp"
+                            android:minWidth="20dp" />
 
                         <ProgressBar
                             android:id="@+id/pb_weather_clouds"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:indeterminate="true"
                             android:indeterminateDrawable="@drawable/avd_weather_clouds"
                             android:indeterminateOnly="false"
                             android:maxHeight="36dp"
                             android:maxWidth="36dp"
-                            android:minHeight="24dp"
-                            android:minWidth="24dp"
+                            android:minHeight="20dp"
+                            android:minWidth="20dp"
                             android:visibility="gone" />
 
                         <ProgressBar
                             android:id="@+id/pb_weather_rain"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:indeterminate="true"
                             android:indeterminateDrawable="@drawable/avd_weather_rain"
                             android:indeterminateOnly="false"
                             android:maxHeight="36dp"
                             android:maxWidth="36dp"
-                            android:minHeight="24dp"
-                            android:minWidth="24dp"
+                            android:minHeight="20dp"
+                            android:minWidth="20dp"
                             android:visibility="gone" />
 
                         <ProgressBar
                             android:id="@+id/pb_weather_night"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
                             android:indeterminate="true"
                             android:indeterminateDrawable="@drawable/avd_weather_night"
                             android:indeterminateOnly="false"
                             android:maxHeight="36dp"
                             android:maxWidth="36dp"
-                            android:minHeight="24dp"
-                            android:minWidth="24dp"
+                            android:minHeight="20dp"
+                            android:minWidth="20dp"
                             android:visibility="gone" />
                     </FrameLayout>
 
@@ -120,40 +155,30 @@
                         android:id="@+id/tv_temp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="sans-serif-medium"
                         android:fontFeatureSettings="tnum"
+                        android:letterSpacing="-0.03"
                         android:text="--°"
-                        android:textColor="#162933"
-                        android:textSize="30sp"
-                        android:textStyle="bold" />
+                        android:textColor="#FFF8EE"
+                        android:textSize="32sp" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tv_city_condition"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Gurugram · Clear"
-                    android:textColor="#3A525C"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_next_hours"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
+                    android:letterSpacing="0.08"
                     android:maxLines="1"
-                    android:text="Syncing forecast…"
-                    android:textColor="#4A626D"
-                    android:textSize="10.5sp" />
+                    android:text="GURUGRAM"
+                    android:textColor="#D9FFE3C8"
+                    android:textSize="9.5sp" />
             </LinearLayout>
 
-            <!-- Clock tile -->
             <LinearLayout
                 android:id="@+id/btn_clock"
                 android:layout_width="wrap_content"
@@ -165,138 +190,127 @@
                     android:id="@+id/tc_clock"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="serif"
+                    android:fontFamily="sans-serif-light"
                     android:fontFeatureSettings="tnum"
                     android:format12Hour="h:mm"
                     android:format24Hour="HH:mm"
-                    android:textColor="#162933"
-                    android:textSize="38sp"
-                    android:textStyle="italic" />
+                    android:includeFontPadding="false"
+                    android:letterSpacing="-0.03"
+                    android:textColor="#FFF8EE"
+                    android:textSize="40sp" />
 
                 <TextClock
                     android:id="@+id/tc_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:format12Hour="EEE · d MMM"
-                    android:format24Hour="EEE · d MMM"
-                    android:letterSpacing="0.06"
-                    android:textColor="#4A626D"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:format12Hour="EEE d"
+                    android:format24Hour="EEE d"
+                    android:letterSpacing="0.14"
+                    android:textAllCaps="true"
+                    android:textColor="#D9FFE3C8"
+                    android:textSize="9.5sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- BAND 2: AQI Gauge + Moon Phase + Golden Hour + Refresh -->
+        <!-- ZONE 2: Open wave horizon so rolling crests & drifting square specks shine right through -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp"
+            android:text="" />
+
+        <!-- ZONE 3: Minimal open telemetry strip (hairline borders, NO box background) -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="0.75dp"
+            android:background="#30FFFFFF" />
+
         <LinearLayout
             android:id="@+id/row_status_strip"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_tidal_subcard_light"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingTop="7dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="7dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
 
             <ImageView
-                android:id="@+id/iv_aqi_gauge"
-                android:layout_width="54dp"
-                android:layout_height="34dp"
-                android:contentDescription="AQI gauge"
+                android:id="@+id/iv_aqi_ring"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="AQI"
                 android:scaleType="fitCenter" />
 
-            <LinearLayout
-                android:id="@+id/btn_aqi"
+            <TextView
+                android:id="@+id/tv_aqi_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_aqi_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFeatureSettings="tnum"
-                    android:maxLines="1"
-                    android:text="AQI --"
-                    android:textColor="#162933"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_golden_hour"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Golden hr --"
-                    android:textColor="#4A626D"
-                    android:textSize="10sp" />
-            </LinearLayout>
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.12"
+                android:maxLines="1"
+                android:text="AQI"
+                android:textAllCaps="true"
+                android:textColor="#FFF8EE"
+                android:textSize="9.5sp" />
 
             <ImageView
                 android:id="@+id/iv_moon_phase"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:contentDescription="Moon phase"
                 android:scaleType="fitCenter" />
 
-            <LinearLayout
-                android:id="@+id/btn_moon"
+            <TextView
+                android:id="@+id/tv_moon_pct"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:orientation="vertical">
+                android:layout_marginStart="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:text="--%"
+                android:textColor="#FFF8EE"
+                android:textSize="10.5sp" />
 
-                <TextView
-                    android:id="@+id/tv_moon_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="Moon"
-                    android:textColor="#162933"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_moon_pct"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:text="--%"
-                    android:textColor="#4A626D"
-                    android:textSize="9.5sp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/tv_golden_hour"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:text="☀ --"
+                android:textColor="#FFD166"
+                android:textSize="10.5sp" />
 
             <ImageView
                 android:id="@+id/btn_refresh_one_pager"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_tidal_pill_light"
                 android:contentDescription="Refresh"
-                android:padding="5dp"
+                android:padding="3dp"
                 android:src="@drawable/ic_widget_refresh" />
         </LinearLayout>
 
-        <!-- BAND 3: Circadian Flippable Middle Slot (Brief / Tasks / Tonight / Night) -->
+        <!-- ZONE 4: Hairline-separated Circadian Slot -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="0.75dp"
+            android:background="#28FFFFFF" />
+
         <LinearLayout
             android:id="@+id/card_middle_slot"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="9dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_tidal_subcard_light"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingTop="9dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="9dp">
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -309,26 +323,26 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:letterSpacing="0.08"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.16"
                     android:maxLines="1"
-                    android:text="DAILY BRIEF"
-                    android:textColor="#162933"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
+                    android:text="BRIEF"
+                    android:textColor="#FFD166"
+                    android:textSize="9.5sp" />
 
                 <TextView
                     android:id="@+id/btn_cycle_slot"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_tidal_pill_light"
+                    android:background="@drawable/bg_tidal_pill_subtle"
+                    android:fontFamily="sans-serif-medium"
                     android:paddingStart="9dp"
-                    android:paddingTop="3dp"
+                    android:paddingTop="2dp"
                     android:paddingEnd="9dp"
-                    android:paddingBottom="3dp"
-                    android:text="Brief ›"
-                    android:textColor="#162933"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:paddingBottom="2dp"
+                    android:text="›"
+                    android:textColor="#FFF8EE"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/btn_middle_add"
@@ -336,62 +350,55 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_tidal_pill_coral"
+                    android:fontFamily="sans-serif-medium"
                     android:paddingStart="8dp"
-                    android:paddingTop="2dp"
+                    android:paddingTop="1dp"
                     android:paddingEnd="8dp"
-                    android:paddingBottom="2dp"
+                    android:paddingBottom="1dp"
                     android:text="+"
                     android:textColor="#FFF8EE"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tv_mid_row_0"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
+                android:layout_marginTop="5dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:lineSpacingExtra="1dp"
                 android:maxLines="2"
-                android:text="Tap refresh to load your morning AI &amp; news brief."
-                android:textColor="#162933"
+                android:text="Tap refresh to load your brief."
+                android:textColor="#FFF8EE"
                 android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tv_mid_row_1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif"
+                android:lineSpacingExtra="1dp"
                 android:maxLines="2"
                 android:text=""
-                android:textColor="#162933"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tv_mid_row_2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text=""
-                android:textColor="#162933"
-                android:textSize="12sp" />
+                android:textColor="#D4E2EA"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
-        <!-- BAND 4: Flippable Movies Card (In Theatres HI/EN <-> Letterboxd Watchlist) -->
+        <!-- ZONE 5: Hairline-separated Movies Strip -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="0.75dp"
+            android:background="#28FFFFFF" />
+
         <LinearLayout
             android:id="@+id/card_movies"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:background="@drawable/bg_tidal_subcard_light"
             android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="9dp">
+            android:paddingTop="7dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -405,64 +412,67 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:letterSpacing="0.06"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.16"
                     android:maxLines="1"
-                    android:text="MOVIES · HI / EN"
-                    android:textColor="#162933"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
+                    android:text="THEATRES"
+                    android:textAllCaps="true"
+                    android:textColor="#56E3F5"
+                    android:textSize="9.5sp" />
 
                 <TextView
                     android:id="@+id/btn_toggle_movies_tab"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_tidal_pill_light"
+                    android:background="@drawable/bg_tidal_pill_subtle"
+                    android:fontFamily="sans-serif-medium"
                     android:paddingStart="8dp"
-                    android:paddingTop="3dp"
+                    android:paddingTop="2dp"
                     android:paddingEnd="8dp"
-                    android:paddingBottom="3dp"
-                    android:text="Theatres ⇄"
-                    android:textColor="#162933"
-                    android:textSize="9.5sp"
-                    android:textStyle="bold" />
+                    android:paddingBottom="2dp"
+                    android:text="⇄"
+                    android:textColor="#FFF8EE"
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/btn_shuffle_movies"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:background="@drawable/bg_tidal_pill_light"
-                    android:paddingStart="7dp"
-                    android:paddingTop="3dp"
-                    android:paddingEnd="7dp"
-                    android:paddingBottom="3dp"
+                    android:background="@drawable/bg_tidal_pill_subtle"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
                     android:text="↻"
-                    android:textColor="#162933"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+                    android:textColor="#FFF8EE"
+                    android:textSize="10.5sp" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tv_movie_0"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="• Add TMDB key or Letterboxd in Settings"
-                android:textColor="#162933"
+                android:text="Syncing films…"
+                android:textColor="#FFF8EE"
                 android:textSize="11.5sp" />
 
             <TextView
                 android:id="@+id/tv_movie_1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif"
                 android:maxLines="1"
                 android:text=""
-                android:textColor="#4A626D"
-                android:textSize="11.5sp" />
+                android:textColor="#C2D5E0"
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

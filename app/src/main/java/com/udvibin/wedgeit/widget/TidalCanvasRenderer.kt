@@ -1,5 +1,6 @@
 package com.udvibin.wedgeit.widget
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -10,6 +11,8 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import androidx.core.content.res.ResourcesCompat
+import com.udvibin.wedgeit.R
 import com.udvibin.wedgeit.domain.MoonPhaseInfo
 import com.udvibin.wedgeit.domain.MovieItem
 import com.udvibin.wedgeit.domain.ResolvedMood
@@ -18,95 +21,391 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Off-screen Canvas-to-Bitmap renderers for Tidal Wave coastal visuals,
- * CPCB/US AQI arc gauge, offline Moon Phase disc, and Cinema Frame + 5-color strip.
- * Bitmaps are deliberately compact to keep RemoteViews Binder IPC well under 1 MB.
+ * Off-screen Canvas-to-Bitmap renderers for Tidal Wave skies (without static waves —
+ * live moving waves + drifting square micro-dots are rendered by RenderThread AVDs),
+ * sleek circular AQI ring, offline Moon Phase disc, and upgraded Cinema Frame.
+ * Bitmaps remain compact to keep RemoteViews Binder IPC well under 1 MB.
  */
 object TidalCanvasRenderer {
 
-    fun renderTidalBackdrop(
-        width: Int = 340,
-        height: Int = 460,
+    private var cachedOutfit: Typeface? = null
+    private var cachedGeistMedium: Typeface? = null
+
+    private fun outfitTypeface(context: Context?): Typeface {
+        cachedOutfit?.let { return it }
+        val loaded = context?.let {
+            runCatching { ResourcesCompat.getFont(it, R.font.outfit_variable) }.getOrNull()
+        }
+        return (loaded ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)).also {
+            if (loaded != null) cachedOutfit = loaded
+        }
+    }
+
+    private fun geistMediumTypeface(context: Context?): Typeface {
+        cachedGeistMedium?.let { return it }
+        val loaded = context?.let {
+            runCatching { ResourcesCompat.getFont(it, R.font.geist_medium) }.getOrNull()
+        }
+        return (loaded ?: Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)).also {
+            if (loaded != null) cachedGeistMedium = loaded
+        }
+    }
+
+    /**
+     * Paints ONLY the vibrant multi-stop coastal sky gradient + glowing sun/moon orb
+     * + subtle horizon warmth so full-bleed animated AVD waves roll cleanly on top.
+     */
+    fun renderTidalSky(
+        width: Int = 360,
+        height: Int = 500,
         mood: ResolvedMood
     ): Bitmap {
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
 
-        val (skyTop, skyMid, skyBot, sunCol, wave1, wave2, wave3, foamCol) = when (mood) {
-            ResolvedMood.SUMMER_DAY -> MoodStops(
-                skyTop = 0xFFF7EDE0.toInt(),
-                skyMid = 0xFFF4DFC7.toInt(),
-                skyBot = 0xFFEFCEAE.toInt(),
-                sunCol = 0xFFFFF5E0.toInt(),
-                wave1 = 0xFF69B7B2.toInt(),
-                wave2 = 0xFF2A8C8D.toInt(),
-                wave3 = 0xFF195E68.toInt(),
-                foamCol = 0x99FFF7EB.toInt()
+        val (colors, positions, orbXFrac, orbYFrac, orbRFrac, coreCol, glowCol) = when (mood) {
+            ResolvedMood.SUMMER_DAY -> SkySpec(
+                colors = intArrayOf(0xFF136EC7.toInt(), 0xFF4BB7EA.toInt(), 0xFFB2E8F5.toInt(), 0xFFFFF2D6.toInt()),
+                positions = floatArrayOf(0f, 0.34f, 0.56f, 0.72f),
+                orbXFrac = 0.22f,
+                orbYFrac = 0.24f,
+                orbRFrac = 0.13f,
+                coreCol = 0xFFFFB703.toInt(),
+                glowCol = 0xFFFF6B4A.toInt()
             )
-            ResolvedMood.GOLDEN_HOUR -> MoodStops(
-                skyTop = 0xFFF6D2B2.toInt(),
-                skyMid = 0xFFEA9C75.toInt(),
-                skyBot = 0xFFD96B48.toInt(),
-                sunCol = 0xFFFFE1A3.toInt(),
-                wave1 = 0xFF8E5E63.toInt(),
-                wave2 = 0xFF2E5C69.toInt(),
-                wave3 = 0xFF183642.toInt(),
-                foamCol = 0x99FFE7C7.toInt()
+            ResolvedMood.GOLDEN_HOUR -> SkySpec(
+                colors = intArrayOf(0xFF182B54.toInt(), 0xFF6D4278.toInt(), 0xFFE85D3F.toInt(), 0xFFF9B248.toInt(), 0xFFFFE3B8.toInt()),
+                positions = floatArrayOf(0f, 0.24f, 0.44f, 0.60f, 0.76f),
+                orbXFrac = 0.24f,
+                orbYFrac = 0.31f,
+                orbRFrac = 0.14f,
+                coreCol = 0xFFFFE28A.toInt(),
+                glowCol = 0xFFFF5E3A.toInt()
             )
-            ResolvedMood.MIDNIGHT_TIDE -> MoodStops(
-                skyTop = 0xFF07131C.toInt(),
-                skyMid = 0xFF0C202C.toInt(),
-                skyBot = 0xFF143545.toInt(),
-                sunCol = 0xFFE6B66B.toInt(),
-                wave1 = 0xFF184552.toInt(),
-                wave2 = 0xFF10313E.toInt(),
-                wave3 = 0xFF091B24.toInt(),
-                foamCol = 0x7776C5C4
+            ResolvedMood.MIDNIGHT_TIDE -> SkySpec(
+                colors = intArrayOf(0xFF040818.toInt(), 0xFF0E1A42.toInt(), 0xFF2D1D5E.toInt(), 0xFF6B2A63.toInt()),
+                positions = floatArrayOf(0f, 0.30f, 0.56f, 0.78f),
+                orbXFrac = 0.76f,
+                orbYFrac = 0.24f,
+                orbRFrac = 0.095f,
+                coreCol = 0xFFF4F1DE.toInt(),
+                glowCol = 0xFF48CAE4.toInt()
             )
         }
 
         val skyPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
             shader = LinearGradient(
                 0f, 0f, 0f, height.toFloat(),
-                intArrayOf(skyTop, skyMid, skyBot),
-                floatArrayOf(0f, 0.56f, 1f),
-                Shader.TileMode.CLAMP
+                colors, positions, Shader.TileMode.CLAMP
             )
         }
         c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), skyPaint)
 
-        // Low coastal sun / golden moon glow (kept subtle behind clock numerals)
-        val orbX = width * if (mood == ResolvedMood.MIDNIGHT_TIDE) 0.78f else 0.24f
-        val orbY = height * 0.25f
-        val orbR = width * if (mood == ResolvedMood.MIDNIGHT_TIDE) 0.08f else 0.14f
-        val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+        // Luminous sun / moon orb with warm multi-stop atmospheric bloom
+        val ox = width * orbXFrac
+        val oy = height * orbYFrac
+        val or = width * orbRFrac
+        val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
             shader = RadialGradient(
-                orbX, orbY, orbR * 3.1f,
-                intArrayOf(adjustAlpha(sunCol, 0.28f), adjustAlpha(sunCol, 0.06f), Color.TRANSPARENT),
-                floatArrayOf(0f, 0.45f, 1f),
+                ox, oy, or * 3.2f,
+                intArrayOf(adjustAlpha(glowCol, 0.52f), adjustAlpha(coreCol, 0.20f), Color.TRANSPARENT),
+                floatArrayOf(0f, 0.42f, 1f),
                 Shader.TileMode.CLAMP
             )
         }
-        c.drawCircle(orbX, orbY, orbR * 3.1f, glowPaint)
+        c.drawCircle(ox, oy, or * 3.2f, haloPaint)
 
-        val orbPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply { color = adjustAlpha(sunCol, 0.32f) }
-        c.drawCircle(orbX, orbY, orbR, orbPaint)
+        val orbPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+            shader = RadialGradient(
+                ox, oy, or,
+                intArrayOf(adjustAlpha(coreCol, 0.92f), adjustAlpha(glowCol, 0.45f)),
+                floatArrayOf(0.2f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        c.drawCircle(ox, oy, or, orbPaint)
 
-        // Three painterly coastal rolling waves in the bottom quarter
-        drawWave(c, width, height, height * 0.74f, 22f, 0.011f, 0.4f, wave1, foamCol, false)
-        drawWave(c, width, height, height * 0.83f, 20f, 0.013f, 2.2f, wave2, foamCol, true)
-        drawWave(c, width, height, height * 0.91f, 16f, 0.015f, 4.1f, wave3, foamCol, true)
-
-        // Subtle painterly film grain dots (very light so bitmap compresses neatly)
-        val rng = Random(4207)
-        val grainPaint = Paint().apply { strokeWidth = 1f }
-        for (i in 0 until 450) {
-            val gx = rng.nextFloat() * width
-            val gy = rng.nextFloat() * height
-            grainPaint.color = if (rng.nextBoolean()) 0x0AFFFFFF else 0x0A000000
-            c.drawPoint(gx, gy, grainPaint)
+        // Very light deterministic square dust specks baked softly into the deep sky
+        val rng = Random(2026)
+        val dotPaint = Paint()
+        val dotPalette = intArrayOf(coreCol, glowCol, 0xFF48CAE4.toInt(), 0xFFFFF8EB.toInt())
+        for (i in 0 until 42) {
+            val x = rng.nextFloat() * width
+            val y = rng.nextFloat() * (height * 0.55f)
+            val sz = 1.6f + rng.nextFloat() * 1.4f
+            dotPaint.color = adjustAlpha(dotPalette[i % dotPalette.size], 0.18f + rng.nextFloat() * 0.22f)
+            c.drawRect(x, y, x + sz, y + sz, dotPaint)
         }
         return bmp
+    }
+
+    /**
+     * Compact 360-degree circular AQI telemetry ring with crisp centered tabular numeral.
+     */
+    fun renderAqiRing(
+        aqiValue: Int?,
+        context: Context? = null,
+        size: Int = 96
+    ): Bitmap {
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+
+        val safeAqi = (aqiValue ?: 0).coerceIn(0, 500)
+        val fraction = if (aqiValue == null) 0f else (safeAqi / 400f).coerceIn(0.06f, 1f)
+        val activeColor = when {
+            aqiValue == null -> 0xFF8AA1AA.toInt()
+            safeAqi <= 50 -> 0xFF2EC4B6.toInt()
+            safeAqi <= 100 -> 0xFF80ED99.toInt()
+            safeAqi <= 200 -> 0xFFFFB703.toInt()
+            safeAqi <= 300 -> 0xFFFF6B4A.toInt()
+            else -> 0xFFE63946.toInt()
+        }
+
+        val stroke = size * 0.105f
+        val pad = stroke * 0.72f
+        val rect = RectF(pad, pad, size - pad, size - pad)
+
+        // Subtle translucent track ring
+        c.drawArc(
+            rect, 0f, 360f, false,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0x38FFFFFF
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+            }
+        )
+
+        if (aqiValue != null) {
+            c.drawArc(
+                rect, -90f, 360f * fraction, false,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = activeColor
+                    style = Paint.Style.STROKE
+                    strokeWidth = stroke
+                    strokeCap = Paint.Cap.ROUND
+                }
+            )
+        }
+
+        val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFFFF8EE.toInt()
+            textSize = if (safeAqi >= 100) size * 0.28f else size * 0.32f
+            typeface = Typeface.create(outfitTypeface(context), Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+            fontFeatureSettings = "tnum"
+        }
+        val textY = size / 2f - (labelPaint.descent() + labelPaint.ascent()) / 2f
+        c.drawText(aqiValue?.toString() ?: "--", size / 2f, textY, labelPaint)
+        return bmp
+    }
+
+    /**
+     * Luminous offline lunar disc clipped with exact phase terminator.
+     */
+    fun renderMoonPhase(
+        moon: MoonPhaseInfo,
+        mood: ResolvedMood,
+        size: Int = 88
+    ): Bitmap {
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val cx = size / 2f
+        val cy = size / 2f
+        val r = size * 0.36f
+
+        val litColor = if (mood == ResolvedMood.MIDNIGHT_TIDE) 0xFFF4F7FA.toInt() else 0xFFFFF3DC.toInt()
+        val darkColor = 0xFF132C40.toInt()
+        val haloColor = when (mood) {
+            ResolvedMood.SUMMER_DAY -> 0x44FFFFFF
+            ResolvedMood.GOLDEN_HOUR -> 0x44FFB703
+            ResolvedMood.MIDNIGHT_TIDE -> 0x4456E3F5
+        }
+
+        c.drawCircle(
+            cx, cy, r * 1.46f,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = RadialGradient(
+                    cx, cy, r * 1.46f,
+                    intArrayOf(haloColor, Color.TRANSPARENT),
+                    floatArrayOf(0.55f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = darkColor })
+
+        val clipPath = Path().apply { addCircle(cx, cy, r, Path.Direction.CW) }
+        c.save()
+        c.clipPath(clipPath)
+
+        val f = moon.phaseFraction
+        val litPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = litColor }
+        val halfRect = RectF(cx - r, cy - r, cx + r, cy + r)
+        if (f <= 0.5) {
+            c.drawArc(halfRect, -90f, 180f, true, litPaint)
+        } else {
+            c.drawArc(halfRect, 90f, 180f, true, litPaint)
+        }
+
+        val cosAngle = cos(2.0 * Math.PI * f).toFloat()
+        val termRx = kotlin.math.abs(cosAngle) * r
+        val termRect = RectF(cx - termRx, cy - r, cx + termRx, cy + r)
+        c.drawOval(termRect, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (cosAngle > 0f) darkColor else litColor
+        })
+
+        // Delicate lunar mares
+        val craterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x18132C40 }
+        c.drawCircle(cx - r * 0.22f, cy - r * 0.16f, r * 0.14f, craterPaint)
+        c.drawCircle(cx + r * 0.18f, cy + r * 0.22f, r * 0.18f, craterPaint)
+
+        c.restore()
+
+        c.drawCircle(
+            cx, cy, r,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0x66FFF8EE
+                style = Paint.Style.STROKE
+                strokeWidth = 1.6f
+            }
+        )
+        return bmp
+    }
+
+    /**
+     * Upgraded Cinema Frame with Outfit/Geist typography, rich multi-stop still art,
+     * crisp square film-grain specks, and a bold 5-color grading strip.
+     */
+    fun renderCinemaFrame(
+        backdrop: Bitmap?,
+        movie: MovieItem,
+        palette: List<Long>,
+        context: Context? = null,
+        width: Int = 460,
+        height: Int = 248
+    ): Bitmap {
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+
+        val stripHeight = 28f
+        val artHeight = height - stripHeight
+
+        if (backdrop != null && !backdrop.isRecycled) {
+            val srcRatio = backdrop.width.toFloat() / backdrop.height.toFloat()
+            val dstRatio = width / artHeight
+            val srcRect = if (srcRatio > dstRatio) {
+                val newW = (backdrop.height * dstRatio).toInt()
+                val left = (backdrop.width - newW) / 2
+                android.graphics.Rect(left, 0, left + newW, backdrop.height)
+            } else {
+                val newH = (backdrop.width / dstRatio).toInt()
+                val top = (backdrop.height - newH) / 2
+                android.graphics.Rect(0, top, backdrop.width, top + newH)
+            }
+            c.drawBitmap(backdrop, srcRect, RectF(0f, 0f, width.toFloat(), artHeight), Paint(Paint.FILTER_BITMAP_FLAG))
+        } else {
+            drawProceduralFilmStill(c, width.toFloat(), artHeight, palette, movie.presetArtStyle)
+        }
+
+        // Deep coastal gradient scrim for razor-sharp typography
+        c.drawRect(
+            0f, artHeight * 0.30f, width.toFloat(), artHeight,
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = LinearGradient(
+                    0f, artHeight * 0.30f, 0f, artHeight,
+                    intArrayOf(Color.TRANSPARENT, 0xD9051220.toInt()),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFFFF8EE.toInt()
+            textSize = 26f
+            typeface = Typeface.create(outfitTypeface(context), Typeface.BOLD)
+            letterSpacing = -0.02f
+        }
+        c.drawText(ellipsize(movie.title, 26), 18f, artHeight - 33f, titlePaint)
+
+        val metaParts = buildList {
+            if (movie.director.isNotBlank()) add(movie.director)
+            if (movie.year.isNotBlank()) add(movie.year)
+            add(movie.language)
+        }.joinToString(" · ")
+        val metaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xD4FFF8EE.toInt()
+            textSize = 12.5f
+            typeface = geistMediumTypeface(context)
+            letterSpacing = 0.04f
+        }
+        c.drawText(ellipsize(metaParts, 46).uppercase(), 18f, artHeight - 13f, metaPaint)
+
+        // Five-color film-grading palette bar with subtle dark hairlines
+        val colors = if (palette.size >= 5) palette.take(5) else listOf(
+            0xFF182B54, 0xFFE85D3F, 0xFFF9B248, 0xFF157A9E, 0xFFFFE3B8
+        )
+        val segW = width / colors.size.toFloat()
+        val sepPaint = Paint().apply { color = 0x44000000; strokeWidth = 1f }
+        colors.forEachIndexed { idx, col ->
+            val left = idx * segW
+            c.drawRect(left, artHeight, left + segW + 1f, height.toFloat(), Paint().apply { color = col.toInt() })
+            if (idx > 0) c.drawLine(left, artHeight, left, height.toFloat(), sepPaint)
+        }
+        return bmp
+    }
+
+    private fun drawProceduralFilmStill(
+        c: Canvas,
+        w: Float,
+        h: Float,
+        palette: List<Long>,
+        style: String
+    ) {
+        val c0 = (palette.getOrNull(0) ?: 0xFF182B54).toInt()
+        val c1 = (palette.getOrNull(1) ?: 0xFF6D4278).toInt()
+        val c2 = (palette.getOrNull(2) ?: 0xFF157A9E).toInt()
+        val c3 = (palette.getOrNull(3) ?: 0xFFE85D3F).toInt()
+        val c4 = (palette.getOrNull(4) ?: 0xFFFFE3B8).toInt()
+
+        c.drawRect(
+            0f, 0f, w, h,
+            Paint(Paint.DITHER_FLAG).apply {
+                shader = LinearGradient(
+                    0f, 0f, 0f, h,
+                    intArrayOf(c0, c1, c3, c4),
+                    floatArrayOf(0f, 0.36f, 0.72f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        val gx = if (style == "MONSOON" || style == "TWILIGHT") w * 0.72f else w * 0.28f
+        val gy = h * 0.42f
+        c.drawCircle(
+            gx, gy, h * 0.62f,
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = RadialGradient(gx, gy, h * 0.62f, intArrayOf(adjustAlpha(c4, 0.56f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            }
+        )
+        c.drawCircle(gx, gy, h * 0.16f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(c4, 0.90f) })
+
+        // Layered coastal wave silhouettes with luminous foam crests
+        drawWave(c, w.toInt(), h.toInt(), h * 0.63f, 15f, 0.009f, 0.8f, adjustAlpha(c2, 0.88f), adjustAlpha(c4, 0.60f), true)
+        drawWave(c, w.toInt(), h.toInt(), h * 0.77f, 12f, 0.012f, 2.7f, c0, adjustAlpha(c4, 0.32f), true)
+
+        // Sharp square spice/film-grain micro-dots
+        val rng = Random(style.hashCode() + 73)
+        val dotPaint = Paint()
+        val dots = intArrayOf(c4, c3, c2, 0xFFFFFFFF.toInt())
+        for (i in 0 until 64) {
+            val dx = rng.nextFloat() * w
+            val dy = rng.nextFloat() * h
+            val sz = 1.6f + rng.nextFloat() * 1.5f
+            dotPaint.color = adjustAlpha(dots[i % dots.size], 0.26f + rng.nextFloat() * 0.35f)
+            c.drawRect(dx, dy, dx + sz, dy + sz, dotPaint)
+        }
     }
 
     private fun drawWave(
@@ -148,257 +447,11 @@ object TidalCanvasRenderer {
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     color = foam
                     style = Paint.Style.STROKE
-                    strokeWidth = 2.0f
+                    strokeWidth = 1.8f
                     strokeCap = Paint.Cap.ROUND
                 }
             )
         }
-    }
-
-    fun renderAqiGauge(
-        aqiValue: Int?,
-        mood: ResolvedMood,
-        width: Int = 180,
-        height: Int = 112
-    ): Bitmap {
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val isDark = mood == ResolvedMood.MIDNIGHT_TIDE
-        val trackColor = if (isDark) 0x33F4EFE6 else 0x29162933
-        val textColor = if (isDark) 0xFFF4EFE6.toInt() else 0xFF162933.toInt()
-
-        val safeAqi = (aqiValue ?: 0).coerceIn(0, 500)
-        val fraction = if (aqiValue == null) 0f else (safeAqi / 400f).coerceIn(0.03f, 1f)
-        val activeColor = when {
-            aqiValue == null -> 0xFF8AA1AA.toInt()
-            safeAqi <= 50 -> 0xFF2A9D8F.toInt()
-            safeAqi <= 100 -> 0xFF7CB342.toInt()
-            safeAqi <= 200 -> 0xFFE6B66B.toInt()
-            safeAqi <= 300 -> 0xFFE06D4B.toInt()
-            else -> 0xFFC0392B.toInt()
-        }
-
-        val stroke = 15f
-        val rect = RectF(stroke, stroke, width - stroke, height * 1.55f)
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = trackColor
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            strokeCap = Paint.Cap.ROUND
-        }
-        c.drawArc(rect, 180f, 180f, false, trackPaint)
-
-        if (aqiValue != null) {
-            val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = activeColor
-                style = Paint.Style.STROKE
-                strokeWidth = stroke
-                strokeCap = Paint.Cap.ROUND
-            }
-            c.drawArc(rect, 180f, 180f * fraction, false, activePaint)
-        }
-
-        val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = textColor
-            textSize = 40f
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
-            fontFeatureSettings = "tnum"
-        }
-        c.drawText(aqiValue?.toString() ?: "--", width / 2f, height - 10f, labelPaint)
-        return bmp
-    }
-
-    fun renderMoonPhase(
-        moon: MoonPhaseInfo,
-        mood: ResolvedMood,
-        size: Int = 112
-    ): Bitmap {
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        val cx = size / 2f
-        val cy = size / 2f
-        val r = size * 0.36f
-        val isDark = mood == ResolvedMood.MIDNIGHT_TIDE
-
-        val litColor = if (isDark) 0xFFF4EFE6.toInt() else 0xFFFFF4DE.toInt()
-        val darkColor = if (isDark) 0xFF1A3544.toInt() else 0xFF334C58.toInt()
-        val haloColor = if (isDark) 0x33E6B66B else 0x26E06D4B
-
-        // Subtle atmospheric halo
-        val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = RadialGradient(
-                cx, cy, r * 1.48f,
-                intArrayOf(haloColor, Color.TRANSPARENT),
-                floatArrayOf(0.55f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        c.drawCircle(cx, cy, r * 1.48f, halo)
-
-        // Unlit lunar disc
-        c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = darkColor })
-
-        // Accurate illuminated terminator clipped to circle
-        val clipPath = Path().apply { addCircle(cx, cy, r, Path.Direction.CW) }
-        c.save()
-        c.clipPath(clipPath)
-
-        val f = moon.phaseFraction // 0=new, 0.25=firstQ, 0.5=full, 0.75=lastQ
-        val litPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = litColor }
-
-        // Draw illuminated semicircle (right half for waxing, left half for waning)
-        val halfRect = RectF(cx - r, cy - r, cx + r, cy + r)
-        if (f <= 0.5) {
-            c.drawArc(halfRect, -90f, 180f, true, litPaint)
-        } else {
-            c.drawArc(halfRect, 90f, 180f, true, litPaint)
-        }
-
-        // Terminator ellipse carving shadow (crescent) or adding light (gibbous)
-        val cosAngle = cos(2.0 * Math.PI * f).toFloat() // +1 new, 0 quarter, -1 full
-        val termRx = kotlin.math.abs(cosAngle) * r
-        val termRect = RectF(cx - termRx, cy - r, cx + termRx, cy + r)
-        val terminatorColor = if (cosAngle > 0f) darkColor else litColor
-        c.drawOval(termRect, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = terminatorColor })
-
-        // Subtle delicate craters
-        val craterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x16162933 }
-        c.drawCircle(cx - r * 0.24f, cy - r * 0.18f, r * 0.14f, craterPaint)
-        c.drawCircle(cx + r * 0.18f, cy + r * 0.22f, r * 0.18f, craterPaint)
-        c.drawCircle(cx + r * 0.28f, cy - r * 0.30f, r * 0.09f, craterPaint)
-
-        c.restore()
-
-        // Crisp hairline rim
-        c.drawCircle(
-            cx, cy, r,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = if (isDark) 0x55F4EFE6 else 0x55162933
-                style = Paint.Style.STROKE
-                strokeWidth = 2f
-            }
-        )
-        return bmp
-    }
-
-    fun renderCinemaFrame(
-        backdrop: Bitmap?,
-        movie: MovieItem,
-        palette: List<Long>,
-        width: Int = 460,
-        height: Int = 248
-    ): Bitmap {
-        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-
-        val stripHeight = 32f
-        val artHeight = height - stripHeight
-
-        // 1. Widescreen still (real TMDB backdrop if downloaded, else bespoke procedural art print)
-        if (backdrop != null && !backdrop.isRecycled) {
-            val srcRatio = backdrop.width.toFloat() / backdrop.height.toFloat()
-            val dstRatio = width / artHeight
-            val srcRect = if (srcRatio > dstRatio) {
-                val newW = (backdrop.height * dstRatio).toInt()
-                val left = (backdrop.width - newW) / 2
-                android.graphics.Rect(left, 0, left + newW, backdrop.height)
-            } else {
-                val newH = (backdrop.width / dstRatio).toInt()
-                val top = (backdrop.height - newH) / 2
-                android.graphics.Rect(0, top, backdrop.width, top + newH)
-            }
-            c.drawBitmap(backdrop, srcRect, RectF(0f, 0f, width.toFloat(), artHeight), Paint(Paint.FILTER_BITMAP_FLAG))
-        } else {
-            drawProceduralFilmStill(c, width.toFloat(), artHeight, palette, movie.presetArtStyle)
-        }
-
-        // Bottom gradient scrim for crisp serif typography
-        val scrimPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-            shader = LinearGradient(
-                0f, artHeight * 0.35f, 0f, artHeight,
-                intArrayOf(Color.TRANSPARENT, 0xCC071218.toInt()),
-                floatArrayOf(0f, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
-        c.drawRect(0f, artHeight * 0.35f, width.toFloat(), artHeight, scrimPaint)
-
-        // Film title & meta
-        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFF7F2EA.toInt()
-            textSize = 27f
-            typeface = Typeface.create(Typeface.SERIF, Typeface.ITALIC)
-        }
-        c.drawText(ellipsize(movie.title, 28), 18f, artHeight - 34f, titlePaint)
-
-        val metaParts = buildList {
-            if (movie.director.isNotBlank()) add(movie.director)
-            if (movie.year.isNotBlank()) add(movie.year)
-            if (movie.runtimeMin != null) add("${movie.runtimeMin}m")
-            add(movie.language)
-        }.joinToString(" · ")
-        val metaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xD9F7F2EA.toInt()
-            textSize = 13.5f
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        }
-        c.drawText(ellipsize(metaParts, 46), 18f, artHeight - 13f, metaPaint)
-
-        // 2. Five-color film-grading palette swatch strip
-        val colors = if (palette.size >= 5) palette.take(5) else listOf(
-            0xFF102430, 0xFF24757B, 0xFF7BB8B4, 0xFFE8B788, 0xFFF7E9D7
-        )
-        val segW = width / colors.size.toFloat()
-        colors.forEachIndexed { idx, col ->
-            c.drawRect(
-                idx * segW,
-                artHeight,
-                (idx + 1) * segW + 1f,
-                height.toFloat(),
-                Paint().apply { color = col.toInt() }
-            )
-        }
-        return bmp
-    }
-
-    private fun drawProceduralFilmStill(
-        c: Canvas,
-        w: Float,
-        h: Float,
-        palette: List<Long>,
-        style: String
-    ) {
-        val c0 = (palette.getOrNull(0) ?: 0xFF102430).toInt()
-        val c1 = (palette.getOrNull(1) ?: 0xFF24757B).toInt()
-        val c2 = (palette.getOrNull(2) ?: 0xFF7BB8B4).toInt()
-        val c3 = (palette.getOrNull(3) ?: 0xFFE8B788).toInt()
-        val c4 = (palette.getOrNull(4) ?: 0xFFF7E9D7).toInt()
-
-        c.drawRect(
-            0f, 0f, w, h,
-            Paint(Paint.DITHER_FLAG).apply {
-                shader = LinearGradient(0f, 0f, 0f, h, intArrayOf(c0, c1, c3), floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP)
-            }
-        )
-
-        // Cinematic sun / lantern glow
-        val gx = if (style == "MONSOON" || style == "TWILIGHT") w * 0.72f else w * 0.30f
-        val gy = h * 0.44f
-        c.drawCircle(
-            gx, gy, h * 0.55f,
-            Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-                shader = RadialGradient(gx, gy, h * 0.55f, intArrayOf(adjustAlpha(c4, 0.48f), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
-            }
-        )
-        c.drawCircle(gx, gy, h * 0.14f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(c4, 0.85f) })
-
-        // Layered silhouette horizon
-        drawWave(c, w.toInt(), h.toInt(), h * 0.66f, 16f, 0.008f, 1.1f, adjustAlpha(c2, 0.85f), adjustAlpha(c4, 0.35f), true)
-        drawWave(c, w.toInt(), h.toInt(), h * 0.79f, 14f, 0.011f, 3.0f, c0, adjustAlpha(c4, 0.25f), false)
-
-        // Subtle widescreen letterbox hairline at top
-        c.drawRect(0f, 0f, w, 3f, Paint().apply { color = adjustAlpha(c4, 0.28f) })
     }
 
     private fun ellipsize(s: String, maxLen: Int): String =
@@ -409,14 +462,13 @@ object TidalCanvasRenderer {
         return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
     }
 
-    private data class MoodStops(
-        val skyTop: Int,
-        val skyMid: Int,
-        val skyBot: Int,
-        val sunCol: Int,
-        val wave1: Int,
-        val wave2: Int,
-        val wave3: Int,
-        val foamCol: Int
+    private data class SkySpec(
+        val colors: IntArray,
+        val positions: FloatArray,
+        val orbXFrac: Float,
+        val orbYFrac: Float,
+        val orbRFrac: Float,
+        val coreCol: Int,
+        val glowCol: Int
     )
 }

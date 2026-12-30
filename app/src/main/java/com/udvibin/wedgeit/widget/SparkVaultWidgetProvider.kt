@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.view.View
 import android.widget.RemoteViews
 import com.udvibin.wedgeit.R
 import com.udvibin.wedgeit.WedgeItApp
@@ -42,33 +43,31 @@ class SparkVaultWidgetProvider : AppWidgetProvider() {
         private suspend fun updateWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val app = context.applicationContext as? WedgeItApp ?: return
             val persisted = app.container.store.getCurrent()
-            val sparks = SparkRouter.pruneExpiredSparks(persisted.sparks, System.currentTimeMillis()).take(3)
-            val isDark = app.container.uiState.value.resolvedMood == ResolvedMood.MIDNIGHT_TIDE
+            val sparks = SparkRouter.pruneExpiredSparks(persisted.sparks, System.currentTimeMillis()).take(2)
+            val mood = app.container.uiState.value.resolvedMood
 
-            val cardBg = if (isDark) R.drawable.bg_tidal_card_midnight else R.drawable.bg_tidal_card_day
-            val primary = if (isDark) 0xFFF4EFE6.toInt() else 0xFF162933.toInt()
-            val secondary = if (isDark) 0xFFA9BEC6.toInt() else 0xFF4A626D.toInt()
-            val pillBg = if (isDark) R.drawable.bg_tidal_pill_dark else R.drawable.bg_tidal_pill_light
+            val cardBg = when (mood) {
+                ResolvedMood.SUMMER_DAY -> R.drawable.bg_tidal_card_day
+                ResolvedMood.GOLDEN_HOUR -> R.drawable.bg_tidal_card_golden
+                ResolvedMood.MIDNIGHT_TIDE -> R.drawable.bg_tidal_card_midnight
+            }
+            val skyBmp = TidalCanvasRenderer.renderTidalSky(360, 180, mood)
 
             val rv = RemoteViews(context.packageName, R.layout.widget_spark_vault)
             rv.setInt(R.id.spark_root, "setBackgroundResource", cardBg)
-            rv.setTextColor(R.id.tv_spark_header, secondary)
-            rv.setInt(R.id.btn_spark_watch, "setBackgroundResource", pillBg)
-            rv.setInt(R.id.btn_spark_task, "setBackgroundResource", pillBg)
-            rv.setTextColor(R.id.btn_spark_watch, primary)
-            rv.setTextColor(R.id.btn_spark_task, primary)
+            rv.setImageViewBitmap(R.id.iv_spark_backdrop, skyBmp)
+            rv.setViewVisibility(R.id.pb_spark_sunset, if (mood == ResolvedMood.GOLDEN_HOUR) View.VISIBLE else View.GONE)
+            rv.setViewVisibility(R.id.pb_spark_noon, if (mood == ResolvedMood.SUMMER_DAY) View.VISIBLE else View.GONE)
+            rv.setViewVisibility(R.id.pb_spark_midnight, if (mood == ResolvedMood.MIDNIGHT_TIDE) View.VISIBLE else View.GONE)
 
-            val rowIds = intArrayOf(R.id.tv_spark_0, R.id.tv_spark_1, R.id.tv_spark_2)
-            rowIds.forEach {
-                rv.setTextViewText(it, "")
-                rv.setTextColor(it, primary)
-            }
+            rv.setTextViewText(R.id.tv_spark_0, "")
+            rv.setTextViewText(R.id.tv_spark_1, "")
             if (sparks.isEmpty()) {
-                rv.setTextViewText(R.id.tv_spark_0, "• Clear horizon — capture a spark below")
+                rv.setTextViewText(R.id.tv_spark_0, "Clear horizon — capture a spark")
             } else {
                 sparks.forEachIndexed { idx, s ->
-                    val prefix = if (s.pinned) "★ " else "• "
-                    rv.setTextViewText(rowIds[idx], "$prefix${s.text}")
+                    val prefix = if (s.pinned) "★ " else ""
+                    rv.setTextViewText(if (idx == 0) R.id.tv_spark_0 else R.id.tv_spark_1, "$prefix${s.text}")
                 }
             }
 

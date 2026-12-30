@@ -8,24 +8,63 @@
     android:clipToOutline="true"
     tools:targetApi="s">
 
-    <ProgressBar
-        android:id="@+id/pb_radar_waves"
+    <ImageView
+        android:id="@+id/iv_radar_backdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0.82"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <ProgressBar
+        android:id="@+id/pb_radar_sunset"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/avd_tidal_waves"
+        android:indeterminateDrawable="@drawable/avd_tidal_strip_sunset"
         android:indeterminateOnly="false"
-        android:maxHeight="600dp"
+        android:maxHeight="800dp"
         android:maxWidth="2000dp"
-        android:minHeight="40dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/pb_radar_noon"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_strip_noon"
+        android:indeterminateOnly="false"
+        android:maxHeight="800dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/pb_radar_midnight"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_strip_midnight"
+        android:indeterminateOnly="false"
+        android:maxHeight="800dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
         android:minWidth="0dp" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_tidal_ocean_wash" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="15dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -38,25 +77,25 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:letterSpacing="0.12"
-                android:text="AI &amp; RELEASE RADAR"
-                android:textColor="#A9BEC6"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.16"
+                android:text="RADAR"
+                android:textColor="#56E3F5"
+                android:textSize="9.5sp" />
 
             <TextView
                 android:id="@+id/btn_radar_action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_tidal_pill_dark"
+                android:background="@drawable/bg_tidal_pill_subtle"
+                android:fontFamily="sans-serif-medium"
                 android:paddingStart="9dp"
-                android:paddingTop="3dp"
+                android:paddingTop="2dp"
                 android:paddingEnd="9dp"
-                android:paddingBottom="3dp"
+                android:paddingBottom="2dp"
                 android:text="↻"
-                android:textColor="#F4EFE6"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textColor="#FFF8EE"
+                android:textSize="10.5sp" />
         </LinearLayout>
 
         <TextView
@@ -65,22 +104,23 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="serif"
+            android:fontFamily="sans-serif-light"
             android:gravity="center_vertical"
+            android:letterSpacing="-0.02"
             android:maxLines="2"
             android:text="All quiet"
-            android:textColor="#F4EFE6"
-            android:textSize="26sp"
-            android:textStyle="italic" />
+            android:textColor="#FFF8EE"
+            android:textSize="26sp" />
 
         <TextView
             android:id="@+id/tv_radar_sub"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
+            android:fontFamily="sans-serif"
             android:maxLines="1"
-            android:text="Watching OpenAI, Android Dev &amp; AI feeds"
-            android:textColor="#A9BEC6"
-            android:textSize="11sp" />
+            android:text="OpenAI · Android Dev"
+            android:textColor="#C2D5E0"
+            android:textSize="10.5sp" />
     </LinearLayout>
 </FrameLayout>

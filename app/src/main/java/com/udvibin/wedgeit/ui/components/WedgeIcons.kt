@@ -99,6 +99,46 @@ object WedgeIcons {
         }
     }
 
+    val Back: ImageVector = vec("back") {
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        ) {
+            moveTo(15f, 6f); lineTo(9f, 12f); lineTo(15f, 18f)
+        }
+    }
+
+    val Settings: ImageVector = vec("settings") {
+        path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.8f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        ) {
+            moveTo(4f, 6f); horizontalLineTo(20f)
+            moveTo(4f, 12f); horizontalLineTo(20f)
+            moveTo(4f, 18f); horizontalLineTo(20f)
+        }
+        path(
+            fill = SolidColor(Color.Black),
+            stroke = null
+        ) {
+            moveTo(9f, 6f)
+            arcTo(2.1f, 2.1f, 0f, true, true, 9f, 5.99f)
+            close()
+            moveTo(15f, 12f)
+            arcTo(2.1f, 2.1f, 0f, true, true, 15f, 11.99f)
+            close()
+            moveTo(10f, 18f)
+            arcTo(2.1f, 2.1f, 0f, true, true, 10f, 17.99f)
+            close()
+        }
+    }
+
     val Wave: ImageVector = vec("wave") {
         path(
             fill = null,

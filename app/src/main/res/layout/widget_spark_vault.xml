@@ -4,25 +4,77 @@
     android:id="@+id/spark_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_tidal_card_day"
+    android:background="@drawable/bg_tidal_card_golden"
     android:clipToOutline="true"
     tools:targetApi="s">
+
+    <ImageView
+        android:id="@+id/iv_spark_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <ProgressBar
+        android:id="@+id/pb_spark_sunset"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_strip_sunset"
+        android:indeterminateOnly="false"
+        android:maxHeight="800dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp" />
+
+    <ProgressBar
+        android:id="@+id/pb_spark_noon"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_strip_noon"
+        android:indeterminateOnly="false"
+        android:maxHeight="800dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/pb_spark_midnight"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/avd_tidal_strip_midnight"
+        android:indeterminateOnly="false"
+        android:maxHeight="800dp"
+        android:maxWidth="2000dp"
+        android:minHeight="0dp"
+        android:minWidth="0dp"
+        android:visibility="gone" />
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_tidal_ocean_wash" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="13dp">
+        android:padding="14dp">
 
         <TextView
             android:id="@+id/tv_spark_header"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.10"
-            android:text="SPARK VAULT"
-            android:textColor="#4A626D"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.16"
+            android:text="SPARKS"
+            android:textColor="#FFD166"
+            android:textSize="9.5sp" />
 
         <LinearLayout
             android:id="@+id/spark_list_box"
@@ -37,9 +89,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="• Tap + Idea to capture in 2 seconds"
-                android:textColor="#162933"
+                android:text="Clear horizon"
+                android:textColor="#FFF8EE"
                 android:textSize="12sp" />
 
             <TextView
@@ -48,21 +101,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif"
                 android:maxLines="1"
                 android:text=""
-                android:textColor="#162933"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/tv_spark_2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text=""
-                android:textColor="#162933"
-                android:textSize="12sp" />
+                android:textColor="#D4E2EA"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -77,13 +120,13 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tidal_pill_coral"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:text="+ Idea"
                 android:textColor="#FFF8EE"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/btn_spark_watch"
@@ -91,14 +134,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_tidal_pill_light"
+                android:background="@drawable/bg_tidal_pill_subtle"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:text="+ Watch"
-                android:textColor="#162933"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
+                android:textColor="#FFF8EE"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/btn_spark_task"
@@ -106,14 +149,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_tidal_pill_light"
+                android:background="@drawable/bg_tidal_pill_subtle"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:text="+ Task"
-                android:textColor="#162933"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
+                android:textColor="#FFF8EE"
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

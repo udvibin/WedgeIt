@@ -12,33 +12,48 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.udvibin.wedgeit.R
 import com.udvibin.wedgeit.domain.ResolvedMood
 
-val InstrumentSerifFamily = FontFamily(
-    Font(R.font.instrument_serif_regular, FontWeight.Normal, FontStyle.Normal),
-    Font(R.font.instrument_serif_italic, FontWeight.Normal, FontStyle.Italic)
+val OutfitFamily = FontFamily(
+    Font(R.font.outfit_variable, FontWeight.Light),
+    Font(R.font.outfit_variable, FontWeight.Normal),
+    Font(R.font.outfit_variable, FontWeight.Medium),
+    Font(R.font.outfit_variable, FontWeight.SemiBold),
+    Font(R.font.outfit_variable, FontWeight.Bold)
 )
 
-val JakartaSansFamily = FontFamily(
-    Font(R.font.plus_jakarta_sans_variable, FontWeight.Normal),
-    Font(R.font.plus_jakarta_sans_variable, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans_variable, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans_variable, FontWeight.Bold)
+val GeistFamily = FontFamily(
+    Font(R.font.geist_regular, FontWeight.Normal),
+    Font(R.font.geist_medium, FontWeight.Medium),
+    Font(R.font.geist_semibold, FontWeight.SemiBold),
+    Font(R.font.geist_bold, FontWeight.Bold)
 )
 
 @Immutable
 data class TidalPalette(
     val mood: ResolvedMood,
     val isDark: Boolean,
+    val skyStops: List<Color>,
+    val sunCore: Color,
+    val sunGlow: Color,
+    val waveBack: Color,
+    val waveMid: Color,
+    val waveFront: Color,
+    val foam: Color,
+    val dotColors: List<Color>,
     val background: Color,
     val backgroundMid: Color,
     val backgroundBottom: Color,
     val card: Color,
     val cardElevated: Color,
+    val widgetInk: Color,
+    val widgetTextPrimary: Color,
+    val widgetTextSecondary: Color,
+    val skyTextPrimary: Color,
+    val skyTextSecondary: Color,
     val border: Color,
     val textPrimary: Color,
     val textSecondary: Color,
@@ -46,68 +61,151 @@ data class TidalPalette(
     val onAccent: Color,
     val surf: Color,
     val gold: Color,
+    val orchid: Color,
     val danger: Color,
     val pillBg: Color
 )
 
+/**
+ * High Noon Cove — vivid azure sky, turquoise reef waves, coral & mango spray specks.
+ */
 val SummerDayPalette = TidalPalette(
     mood = ResolvedMood.SUMMER_DAY,
     isDark = false,
-    background = Color(0xFFF7EDE0),
-    backgroundMid = Color(0xFFF4DFC7),
-    backgroundBottom = Color(0xFFEBD0B4),
-    card = Color(0xEBFFF9F1),
-    cardElevated = Color(0xFFFDF2E4),
-    border = Color(0x26162933),
-    textPrimary = Color(0xFF162933),
-    textSecondary = Color(0xFF4A626D),
-    accent = Color(0xFFD96443),
-    onAccent = Color(0xFFFFF8EE),
-    surf = Color(0xFF2A8C8D),
-    gold = Color(0xFFC98D36),
-    danger = Color(0xFFC0392B),
-    pillBg = Color(0x1C162933)
+    skyStops = listOf(
+        Color(0xFF136EC7),
+        Color(0xFF4BB7EA),
+        Color(0xFFB2E8F5),
+        Color(0xFFFFF2D6)
+    ),
+    sunCore = Color(0xFFFFB703),
+    sunGlow = Color(0xFFFF6B4A),
+    waveBack = Color(0xFF00A8A8),
+    waveMid = Color(0xFF00779E),
+    waveFront = Color(0xFF063B59),
+    foam = Color(0xFFFFFFFF),
+    dotColors = listOf(
+        Color(0xFFFFB703),
+        Color(0xFFFF5942),
+        Color(0xFF48CAE4),
+        Color(0xFFFFF8EB)
+    ),
+    background = Color(0xFF136EC7),
+    backgroundMid = Color(0xFF4BB7EA),
+    backgroundBottom = Color(0xFF063B59),
+    card = Color(0xD9F5FCFF),
+    cardElevated = Color(0xE8FFFFFF),
+    widgetInk = Color(0xCC072438),
+    widgetTextPrimary = Color(0xFFFFF9F0),
+    widgetTextSecondary = Color(0xFFB8DBE6),
+    skyTextPrimary = Color(0xFFFFFBF4),
+    skyTextSecondary = Color(0xE6E8F7FF),
+    border = Color(0x30072133),
+    textPrimary = Color(0xFF072133),
+    textSecondary = Color(0xFF284F63),
+    accent = Color(0xFFFF5942),
+    onAccent = Color(0xFFFFFBF5),
+    surf = Color(0xFF0096B4),
+    gold = Color(0xFFF4A261),
+    orchid = Color(0xFFE76F51),
+    danger = Color(0xFFD62828),
+    pillBg = Color(0x2EFFFFFF)
 )
 
+/**
+ * Sunset Surf — Tidal Wave hero story: cobalt twilight -> plum -> tangerine -> mango gold -> cerulean/abyssal surf.
+ */
 val GoldenHourPalette = TidalPalette(
     mood = ResolvedMood.GOLDEN_HOUR,
-    isDark = false,
-    background = Color(0xFFF6D2B2),
-    backgroundMid = Color(0xFFEA9C75),
-    backgroundBottom = Color(0xFFD96B48),
-    card = Color(0xECFFF4EA),
-    cardElevated = Color(0xFFFBE6D6),
-    border = Color(0x2B23140E),
-    textPrimary = Color(0xFF23140E),
-    textSecondary = Color(0xFF633C2C),
-    accent = Color(0xFFB8492A),
-    onAccent = Color(0xFFFFF8EE),
-    surf = Color(0xFF285F6B),
-    gold = Color(0xFFD48935),
-    danger = Color(0xFF9F2318),
-    pillBg = Color(0x1F23140E)
+    isDark = true,
+    skyStops = listOf(
+        Color(0xFF182B54),
+        Color(0xFF6D4278),
+        Color(0xFFE85D3F),
+        Color(0xFFF9B248),
+        Color(0xFFFFE3B8)
+    ),
+    sunCore = Color(0xFFFFE28A),
+    sunGlow = Color(0xFFFF5E3A),
+    waveBack = Color(0xFF157A9E),
+    waveMid = Color(0xFF0C4F66),
+    waveFront = Color(0xFF071D33),
+    foam = Color(0xFFFFF3D6),
+    dotColors = listOf(
+        Color(0xFFFFD166),
+        Color(0xFFFF6B4A),
+        Color(0xFF48CAE4),
+        Color(0xFFFFE8C2)
+    ),
+    background = Color(0xFF182B54),
+    backgroundMid = Color(0xFFE85D3F),
+    backgroundBottom = Color(0xFF071D33),
+    card = Color(0xB80A192B),
+    cardElevated = Color(0xCC10263F),
+    widgetInk = Color(0xBA061626),
+    widgetTextPrimary = Color(0xFFFFF8EE),
+    widgetTextSecondary = Color(0xFFD6C8C4),
+    skyTextPrimary = Color(0xFFFFF8EE),
+    skyTextSecondary = Color(0xD9FFE3C8),
+    border = Color(0x33FFE3B8),
+    textPrimary = Color(0xFFFFF8EE),
+    textSecondary = Color(0xFFD6C8C4),
+    accent = Color(0xFFFF6B4A),
+    onAccent = Color(0xFFFFF9F2),
+    surf = Color(0xFF38D9D6),
+    gold = Color(0xFFFFB703),
+    orchid = Color(0xFFE086B8),
+    danger = Color(0xFFFF5E5B),
+    pillBg = Color(0x2EFFF3D6)
 )
 
+/**
+ * Midnight Bioluminescence — ultramarine dusk -> violet-magenta horizon -> glowing cyan crests & neon specks.
+ */
 val MidnightTidePalette = TidalPalette(
     mood = ResolvedMood.MIDNIGHT_TIDE,
     isDark = true,
-    background = Color(0xFF07131C),
-    backgroundMid = Color(0xFF0D2330),
-    backgroundBottom = Color(0xFF143545),
-    card = Color(0xE8102633),
-    cardElevated = Color(0xFF173545),
-    border = Color(0x2EF4EFE6),
-    textPrimary = Color(0xFFF4EFE6),
-    textSecondary = Color(0xFFA9BEC6),
-    accent = Color(0xFFE06D4B),
-    onAccent = Color(0xFFFFF8EE),
-    surf = Color(0xFF4CB5B6),
-    gold = Color(0xFFE6B66B),
-    danger = Color(0xFFFF6B57),
-    pillBg = Color(0x2E4CB5B6)
+    skyStops = listOf(
+        Color(0xFF040818),
+        Color(0xFF0E1A42),
+        Color(0xFF2D1D5E),
+        Color(0xFF6B2A63)
+    ),
+    sunCore = Color(0xFFF4F1DE),
+    sunGlow = Color(0xFF48CAE4),
+    waveBack = Color(0xFF0A284A),
+    waveMid = Color(0xFF0C668E),
+    waveFront = Color(0xFF051629),
+    foam = Color(0xFF56E3F5),
+    dotColors = listOf(
+        Color(0xFF56E3F5),
+        Color(0xFFFFD166),
+        Color(0xFFFF6B8B),
+        Color(0xFFC77DFF)
+    ),
+    background = Color(0xFF040818),
+    backgroundMid = Color(0xFF2D1D5E),
+    backgroundBottom = Color(0xFF051629),
+    card = Color(0xB8081428),
+    cardElevated = Color(0xCC0F223D),
+    widgetInk = Color(0xC2041021),
+    widgetTextPrimary = Color(0xFFF4F7FA),
+    widgetTextSecondary = Color(0xFF9FB8CE),
+    skyTextPrimary = Color(0xFFF4F7FA),
+    skyTextSecondary = Color(0xC9B4CDE3),
+    border = Color(0x3056E3F5),
+    textPrimary = Color(0xFFF4F7FA),
+    textSecondary = Color(0xFF9FB8CE),
+    accent = Color(0xFFFF6B6B),
+    onAccent = Color(0xFFFFF8F6),
+    surf = Color(0xFF48CAE4),
+    gold = Color(0xFFFFD166),
+    orchid = Color(0xFFC77DFF),
+    danger = Color(0xFFFF5C77),
+    pillBg = Color(0x2948CAE4)
 )
 
-val LocalTidalPalette = staticCompositionLocalOf { MidnightTidePalette }
+val LocalTidalPalette = staticCompositionLocalOf { GoldenHourPalette }
 
 fun paletteFor(mood: ResolvedMood): TidalPalette = when (mood) {
     ResolvedMood.SUMMER_DAY -> SummerDayPalette
@@ -119,34 +217,37 @@ fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")
 
 private val WedgeTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = InstrumentSerifFamily,
-        fontStyle = FontStyle.Italic,
-        fontSize = 34.sp,
-        lineHeight = 36.sp
+        fontFamily = OutfitFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 30.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.8).sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = InstrumentSerifFamily,
-        fontStyle = FontStyle.Italic,
-        fontSize = 24.sp,
-        lineHeight = 28.sp
+        fontFamily = OutfitFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 22.sp,
+        letterSpacing = (-0.3).sp
     ),
     titleMedium = TextStyle(
-        fontFamily = JakartaSansFamily,
+        fontFamily = GeistFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = JakartaSansFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.5.sp,
+        fontSize = 14.5.sp,
         lineHeight = 19.sp
     ),
+    bodyMedium = TextStyle(
+        fontFamily = GeistFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    ),
     labelMedium = TextStyle(
-        fontFamily = JakartaSansFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.5.sp,
-        letterSpacing = 0.4.sp
+        fontFamily = GeistFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.6.sp
     )
 )
 

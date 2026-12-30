@@ -166,7 +166,13 @@ fun SettingsScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TidalMood.entries.forEach { m ->
+                    val moodChips = listOf(
+                        TidalMood.AUTO to "Auto",
+                        TidalMood.SUMMER_DAY to "Noon",
+                        TidalMood.GOLDEN_HOUR to "Sunset",
+                        TidalMood.MIDNIGHT_TIDE to "Midnight"
+                    )
+                    moodChips.forEach { (m, shortLabel) ->
                         val sel = settings.tidalMood == m
                         Box(
                             modifier = Modifier
@@ -179,7 +185,7 @@ fun SettingsScreen(
                                 }
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text(m.label, style = MaterialTheme.typography.labelMedium, color = if (sel) palette.onAccent else palette.textPrimary)
+                            Text(shortLabel, style = MaterialTheme.typography.labelMedium, color = if (sel) palette.onAccent else palette.textPrimary)
                         }
                     }
                 }
@@ -401,17 +407,21 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
     val palette = LocalTidalPalette.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         color = palette.card,
-        border = BorderStroke(1.dp, palette.border)
+        border = BorderStroke(0.75.dp, palette.border)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp),
-                color = palette.textPrimary
+                text = title.uppercase(java.util.Locale.US),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 10.sp,
+                    letterSpacing = 1.4.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = palette.accent
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             content()
         }
     }

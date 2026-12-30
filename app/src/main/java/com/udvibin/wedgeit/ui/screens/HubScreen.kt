@@ -127,16 +127,17 @@ fun HubScreen(
         ) {
             HubSection.entries.forEach { s ->
                 val sel = s == section
-                Box(
-                    modifier = Modifier
-                        .background(if (sel) palette.surf else palette.pillBg, RoundedCornerShape(999.dp))
-                        .clickable { section = s; copiedBanner = null }
-                        .padding(horizontal = 13.dp, vertical = 6.dp)
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = if (sel) palette.accent else palette.card,
+                    border = BorderStroke(0.75.dp, if (sel) palette.accent else palette.border),
+                    modifier = Modifier.clickable { section = s; copiedBanner = null }
                 ) {
                     Text(
                         text = s.label,
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (sel) palette.onAccent else palette.textPrimary
+                        color = if (sel) palette.onAccent else palette.textPrimary,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp)
                     )
                 }
             }
@@ -528,17 +529,18 @@ private fun HubQuickAddBar(
 @Composable
 fun ActionChip(label: String, onClick: () -> Unit) {
     val palette = LocalTidalPalette.current
-    Box(
-        modifier = Modifier
-            .background(palette.pillBg, RoundedCornerShape(999.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 5.dp)
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = palette.card,
+        border = BorderStroke(0.75.dp, palette.border),
+        modifier = Modifier.clickable(onClick = onClick)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
             color = palette.textPrimary,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
         )
     }
 }

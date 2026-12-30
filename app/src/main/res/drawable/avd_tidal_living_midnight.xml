@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="360dp"
+            android:height="540dp"
+            android:viewportWidth="360"
+            android:viewportHeight="540">
+
+            <!-- Layer 1: Far drifting sharp square specks -->
+            <group android:name="dots_far">
+                <path android:fillColor="#56E3F5" android:pathData="M96.5,437.8 h1.8 v1.8 h-1.8 Z M276.5,437.8 h1.8 v1.8 h-1.8 Z M333.8,354.3 h1.8 v1.8 h-1.8 Z M513.8,354.3 h1.8 v1.8 h-1.8 Z M336.9,349 h1.8 v1.8 h-1.8 Z M516.9,349 h1.8 v1.8 h-1.8 Z M20.4,236.1 h1.8 v1.8 h-1.8 Z M200.4,236.1 h1.8 v1.8 h-1.8 Z M226.9,467.5 h1.8 v1.8 h-1.8 Z M406.9,467.5 h1.8 v1.8 h-1.8 Z M244.1,275.1 h1.8 v1.8 h-1.8 Z M424.1,275.1 h1.8 v1.8 h-1.8 Z M332.9,240.9 h1.8 v1.8 h-1.8 Z M512.9,240.9 h1.8 v1.8 h-1.8 Z M161.2,77.4 h1.8 v1.8 h-1.8 Z M341.2,77.4 h1.8 v1.8 h-1.8 Z M38.2,204.4 h1.8 v1.8 h-1.8 Z M218.2,204.4 h1.8 v1.8 h-1.8 Z M224.1,471.8 h1.8 v1.8 h-1.8 Z M404.1,471.8 h1.8 v1.8 h-1.8 Z M126.3,418.1 h1.8 v1.8 h-1.8 Z M306.3,418.1 h1.8 v1.8 h-1.8 Z M255.9,366 h1.8 v1.8 h-1.8 Z M435.9,366 h1.8 v1.8 h-1.8 Z M357.6,186.8 h1.8 v1.8 h-1.8 Z M537.6,186.8 h1.8 v1.8 h-1.8 Z M314,407.2 h1.8 v1.8 h-1.8 Z M494,407.2 h1.8 v1.8 h-1.8 Z M110.8,350.4 h1.8 v1.8 h-1.8 Z M290.8,350.4 h1.8 v1.8 h-1.8 Z" />
+            </group>
+
+            <!-- Layer 2: Mid drifting sharp square specks -->
+            <group android:name="dots_mid">
+                <path android:fillColor="#FFD166" android:pathData="M2.7,36.1 h2.2 v2.2 h-2.2 Z M182.7,36.1 h2.2 v2.2 h-2.2 Z M8.1,65.4 h2.2 v2.2 h-2.2 Z M188.1,65.4 h2.2 v2.2 h-2.2 Z M290.4,367.1 h2.2 v2.2 h-2.2 Z M470.4,367.1 h2.2 v2.2 h-2.2 Z M252.5,175.7 h2.2 v2.2 h-2.2 Z M432.5,175.7 h2.2 v2.2 h-2.2 Z M68.9,252 h2.2 v2.2 h-2.2 Z M248.9,252 h2.2 v2.2 h-2.2 Z M158.9,60.4 h2.2 v2.2 h-2.2 Z M338.9,60.4 h2.2 v2.2 h-2.2 Z M343,503.3 h2.2 v2.2 h-2.2 Z M523,503.3 h2.2 v2.2 h-2.2 Z M74.9,231.3 h2.2 v2.2 h-2.2 Z M254.9,231.3 h2.2 v2.2 h-2.2 Z M307.7,361.1 h2.2 v2.2 h-2.2 Z M487.7,361.1 h2.2 v2.2 h-2.2 Z M30.1,288.4 h2.2 v2.2 h-2.2 Z M210.1,288.4 h2.2 v2.2 h-2.2 Z M298.4,89.5 h2.2 v2.2 h-2.2 Z M478.4,89.5 h2.2 v2.2 h-2.2 Z M211.3,390 h2.2 v2.2 h-2.2 Z M391.3,390 h2.2 v2.2 h-2.2 Z M311.5,495.3 h2.2 v2.2 h-2.2 Z M491.5,495.3 h2.2 v2.2 h-2.2 Z M96.8,70 h2.2 v2.2 h-2.2 Z M276.8,70 h2.2 v2.2 h-2.2 Z M312,498.1 h2.2 v2.2 h-2.2 Z M492,498.1 h2.2 v2.2 h-2.2 Z" />
+            </group>
+
+            <!-- Wave Back -->
+            <group android:name="wave_back">
+                <path android:fillColor="#CC0A284A" android:pathData="M0,206 Q45,184 90,206 T180,206 T270,206 T360,206 T450,206 T540,206 T630,206 T720,206 V540 H0 Z" />
+                <path android:strokeColor="#56E3F5" android:strokeAlpha="0.48" android:strokeWidth="1.4" android:pathData="M0,206 Q45,184 90,206 T180,206 T270,206 T360,206 T450,206 T540,206 T630,206 T720,206" />
+            </group>
+
+            <!-- Wave Mid -->
+            <group android:name="wave_mid">
+                <path android:fillColor="#DD0C668E" android:pathData="M0,250 Q45,230 90,250 T180,250 T270,250 T360,250 T450,250 T540,250 T630,250 T720,250 V540 H0 Z" />
+                <path android:strokeColor="#56E3F5" android:strokeAlpha="0.62" android:strokeWidth="1.6" android:pathData="M0,250 Q45,230 90,250 T180,250 T270,250 T360,250 T450,250 T540,250 T630,250 T720,250" />
+            </group>
+
+            <!-- Wave Front -->
+            <group android:name="wave_front">
+                <path android:fillColor="#EB051629" android:pathData="M0,302 Q45,286 90,302 T180,302 T270,302 T360,302 T450,302 T540,302 T630,302 T720,302 V540 H0 Z" />
+                <path android:strokeColor="#56E3F5" android:strokeAlpha="0.82" android:strokeWidth="1.9" android:pathData="M0,302 Q45,286 90,302 T180,302 T270,302 T360,302 T450,302 T540,302 T630,302 T720,302" />
+            </group>
+
+            <!-- Layer 3: Near vibrant square spray specks -->
+            <group android:name="dots_near">
+                <path android:fillColor="#FF6B8B" android:pathData="M265.7,236 h2.5 v2.5 h-2.5 Z M445.7,236 h2.5 v2.5 h-2.5 Z M280.6,368.7 h2.5 v2.5 h-2.5 Z M460.6,368.7 h2.5 v2.5 h-2.5 Z M155.2,126.9 h2.5 v2.5 h-2.5 Z M335.2,126.9 h2.5 v2.5 h-2.5 Z M138.9,423.6 h2.5 v2.5 h-2.5 Z M318.9,423.6 h2.5 v2.5 h-2.5 Z M41.8,79.2 h2.5 v2.5 h-2.5 Z M221.8,79.2 h2.5 v2.5 h-2.5 Z M203.4,347.4 h2.5 v2.5 h-2.5 Z M383.4,347.4 h2.5 v2.5 h-2.5 Z M91.2,137.8 h2.5 v2.5 h-2.5 Z M271.2,137.8 h2.5 v2.5 h-2.5 Z M138.5,41.3 h2.5 v2.5 h-2.5 Z M318.5,41.3 h2.5 v2.5 h-2.5 Z M253.2,495 h2.5 v2.5 h-2.5 Z M433.2,495 h2.5 v2.5 h-2.5 Z M184.5,255.2 h2.5 v2.5 h-2.5 Z M364.5,255.2 h2.5 v2.5 h-2.5 Z M21.6,505.4 h2.5 v2.5 h-2.5 Z M201.6,505.4 h2.5 v2.5 h-2.5 Z M166.6,469.3 h2.5 v2.5 h-2.5 Z M346.6,469.3 h2.5 v2.5 h-2.5 Z M333.5,444.8 h2.5 v2.5 h-2.5 Z M513.5,444.8 h2.5 v2.5 h-2.5 Z" />
+                <path android:fillColor="#C77DFF" android:pathData="M18.3,320.2 h2 v2 h-2 Z M198.3,320.2 h2 v2 h-2 Z M77.7,149.6 h2 v2 h-2 Z M257.7,149.6 h2 v2 h-2 Z M65.6,449.2 h2 v2 h-2 Z M245.6,449.2 h2 v2 h-2 Z M338.1,249.3 h2 v2 h-2 Z M518.1,249.3 h2 v2 h-2 Z M125,159.4 h2 v2 h-2 Z M305,159.4 h2 v2 h-2 Z M218.6,342.3 h2 v2 h-2 Z M398.6,342.3 h2 v2 h-2 Z M138.2,150.9 h2 v2 h-2 Z M318.2,150.9 h2 v2 h-2 Z M160.5,98 h2 v2 h-2 Z M340.5,98 h2 v2 h-2 Z M254.6,259.7 h2 v2 h-2 Z M434.6,259.7 h2 v2 h-2 Z M265.4,270.7 h2 v2 h-2 Z M445.4,270.7 h2 v2 h-2 Z M182.5,80.9 h2 v2 h-2 Z M362.5,80.9 h2 v2 h-2 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="wave_back">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="14000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-180" android:valueType="floatType" />
+                <objectAnimator android:duration="5200" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-4" android:valueTo="4" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_mid">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="9500" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="-180" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="4100" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="3.5" android:valueTo="-3.5" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_front">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="7000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-180" android:valueType="floatType" />
+                <objectAnimator android:duration="3400" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-3" android:valueTo="3.5" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="dots_far">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="18000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-180" android:valueType="floatType" />
+                <objectAnimator android:duration="6500" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-8" android:valueTo="8" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="dots_mid">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="13000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="-180" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="5100" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="10" android:valueTo="-10" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="dots_near">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="10500" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-180" android:valueType="floatType" />
+                <objectAnimator android:duration="4300" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="-12" android:valueTo="12" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -36,17 +38,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udvibin.wedgeit.WedgeItApp
+import com.udvibin.wedgeit.ui.components.TidalWaveBackground
 import com.udvibin.wedgeit.ui.components.WedgeIcons
 import com.udvibin.wedgeit.ui.screens.DiagnosticsScreen
 import com.udvibin.wedgeit.ui.screens.HubScreen
 import com.udvibin.wedgeit.ui.screens.SettingsScreen
 import com.udvibin.wedgeit.ui.screens.WidgetsGalleryScreen
 import com.udvibin.wedgeit.ui.theme.LocalTidalPalette
+import com.udvibin.wedgeit.ui.theme.OutfitFamily
 import com.udvibin.wedgeit.ui.theme.WedgeItTheme
 import kotlinx.coroutines.launch
 
@@ -63,8 +68,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         handleTabIntent(intent)
         val app = application as WedgeItApp
@@ -75,7 +80,6 @@ class MainActivity : ComponentActivity() {
             var rootTab by initialTabState
             var showDiagnostics by remember { mutableStateOf(false) }
 
-            // Auto-sync live Weather, AQI, Daily Brief & AI Radar on cold start if empty
             LaunchedEffect(Unit) {
                 val cur = app.container.store.getCurrent().cache
                 if (cur.weather == null || cur.aqi == null || cur.briefItems.isEmpty()) {
@@ -85,120 +89,186 @@ class MainActivity : ComponentActivity() {
 
             WedgeItTheme(mood = state.resolvedMood) {
                 val palette = LocalTidalPalette.current
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(palette.background, palette.backgroundMid, palette.backgroundBottom)
-                            )
-                        )
-                        .safeDrawingPadding()
-                ) {
-                    if (showDiagnostics) {
-                        DiagnosticsScreen(
-                            recorder = app.container.diagnostics,
-                            visualMood = state.resolvedMood.name,
-                            onBack = { showDiagnostics = false }
-                        )
-                    } else {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            // Minimal editorial header (no bottom nav bar)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "WedgeIt",
-                                    style = MaterialTheme.typography.displaySmall,
-                                    color = palette.textPrimary,
-                                    modifier = Modifier.weight(1f)
+
+                LaunchedEffect(Unit) {
+                    val darkStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    enableEdgeToEdge(statusBarStyle = darkStyle, navigationBarStyle = darkStyle)
+                }
+
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Live 60fps Tidal Wave canvas with 220 drifting square spice/spray specks
+                    TidalWaveBackground(
+                        mood = state.resolvedMood,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .safeDrawingPadding()
+                    ) {
+                        when {
+                            showDiagnostics -> {
+                                DiagnosticsScreen(
+                                    recorder = app.container.diagnostics,
+                                    visualMood = state.resolvedMood.name,
+                                    onBack = { showDiagnostics = false }
                                 )
-                                Box(
-                                    modifier = Modifier
-                                        .background(palette.pillBg, RoundedCornerShape(999.dp))
-                                        .clickable(enabled = !state.isRefreshing) {
-                                            scope.launch { app.container.refreshAll(force = true) }
+                            }
+                            rootTab == RootTab.SETTINGS -> {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.pillBg)
+                                                .clickable { rootTab = RootTab.WIDGETS },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = WedgeIcons.Back,
+                                                contentDescription = "Back",
+                                                tint = palette.skyTextPrimary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
                                         }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (state.isRefreshing) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(16.dp),
-                                            strokeWidth = 2.dp,
-                                            color = palette.accent
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = WedgeIcons.Refresh,
-                                            contentDescription = "Refresh all feeds",
-                                            tint = palette.textPrimary,
-                                            modifier = Modifier.size(16.dp)
+                                        Spacer(Modifier.width(12.dp))
+                                        Text(
+                                            text = "Settings",
+                                            fontFamily = OutfitFamily,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 22.sp,
+                                            letterSpacing = (-0.5).sp,
+                                            color = palette.skyTextPrimary
                                         )
                                     }
+                                    SettingsScreen(
+                                        state = state,
+                                        container = app.container,
+                                        onOpenDiagnostics = { showDiagnostics = true }
+                                    )
                                 }
                             }
-
-                            // 3-pill sleek navigation switcher
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                RootTab.entries.forEach { tab ->
-                                    val selected = tab == rootTab
-                                    Box(
+                            else -> {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    // Streamlined single-line chrome: Wordmark + 2 pills + Refresh + Settings
+                                    Row(
                                         modifier = Modifier
-                                            .background(
-                                                color = if (selected) palette.accent else palette.pillBg,
-                                                shape = RoundedCornerShape(999.dp)
-                                            )
-                                            .clickable { rootTab = tab }
-                                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 20.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Text(
-                                            text = tab.label,
-                                            style = MaterialTheme.typography.labelMedium,
+                                            text = "WedgeIt",
+                                            fontFamily = OutfitFamily,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = if (selected) palette.onAccent else palette.textPrimary
+                                            fontSize = 24.sp,
+                                            letterSpacing = (-0.7).sp,
+                                            color = palette.skyTextPrimary,
+                                            modifier = Modifier.weight(1f)
                                         )
+
+                                        listOf(RootTab.WIDGETS, RootTab.HUB).forEach { tab ->
+                                            val selected = tab == rootTab
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(999.dp))
+                                                    .background(if (selected) palette.accent else palette.pillBg)
+                                                    .clickable { rootTab = tab }
+                                                    .padding(horizontal = 13.dp, vertical = 7.dp)
+                                            ) {
+                                                Text(
+                                                    text = tab.label,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (selected) palette.onAccent else palette.skyTextPrimary
+                                                )
+                                            }
+                                        }
+
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.pillBg)
+                                                .clickable(enabled = !state.isRefreshing) {
+                                                    scope.launch { app.container.refreshAll(force = true) }
+                                                },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (state.isRefreshing) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(15.dp),
+                                                    strokeWidth = 1.8.dp,
+                                                    color = palette.accent
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = WedgeIcons.Refresh,
+                                                    contentDescription = "Refresh all feeds",
+                                                    tint = palette.skyTextPrimary,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        }
+
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(CircleShape)
+                                                .background(palette.pillBg)
+                                                .clickable { rootTab = RootTab.SETTINGS },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = WedgeIcons.Settings,
+                                                contentDescription = "Settings",
+                                                tint = palette.skyTextPrimary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
                                     }
-                                }
-                            }
 
-                            Spacer(Modifier.height(10.dp))
+                                    Spacer(Modifier.height(2.dp))
 
-                            when (rootTab) {
-                                RootTab.WIDGETS -> WidgetsGalleryScreen(
-                                    state = state,
-                                    onPinWidget = { cls -> requestPinWidget(this@MainActivity, cls) },
-                                    onRefreshAll = { scope.launch { app.container.refreshAll(force = true) } },
-                                    onSelectSlot = { slot -> scope.launch { app.container.setOnePagerSlot(slot) } },
-                                    onToggleMoviesTab = { scope.launch { app.container.toggleMoviesTab() } },
-                                    onShuffleMovies = { scope.launch { app.container.shuffleMovies() } },
-                                    onShuffleCinema = { scope.launch { app.container.shuffleCinemaFrame() } },
-                                    onDismissRadar = { scope.launch { app.container.dismissCurrentRadarDrops() } },
-                                    onQuickCapture = { type ->
-                                        startActivity(
-                                            Intent(this@MainActivity, QuickCaptureActivity::class.java).apply {
-                                                putExtra(QuickCaptureActivity.EXTRA_SPARK_TYPE, type.name)
+                                    when (rootTab) {
+                                        RootTab.WIDGETS -> WidgetsGalleryScreen(
+                                            state = state,
+                                            onPinWidget = { cls -> requestPinWidget(this@MainActivity, cls) },
+                                            onRefreshAll = { scope.launch { app.container.refreshAll(force = true) } },
+                                            onSelectMood = { mood ->
+                                                scope.launch {
+                                                    app.container.store.saveSettings(state.settings.copy(tidalMood = mood))
+                                                    com.udvibin.wedgeit.widget.WidgetUpdater.updateAll(this@MainActivity)
+                                                }
+                                            },
+                                            onSelectSlot = { slot -> scope.launch { app.container.setOnePagerSlot(slot) } },
+                                            onToggleMoviesTab = { scope.launch { app.container.toggleMoviesTab() } },
+                                            onShuffleMovies = { scope.launch { app.container.shuffleMovies() } },
+                                            onShuffleCinema = { scope.launch { app.container.shuffleCinemaFrame() } },
+                                            onDismissRadar = { scope.launch { app.container.dismissCurrentRadarDrops() } },
+                                            onQuickCapture = { type ->
+                                                startActivity(
+                                                    Intent(this@MainActivity, QuickCaptureActivity::class.java).apply {
+                                                        putExtra(QuickCaptureActivity.EXTRA_SPARK_TYPE, type.name)
+                                                    }
+                                                )
                                             }
                                         )
+                                        RootTab.HUB -> HubScreen(
+                                            state = state,
+                                            container = app.container
+                                        )
+                                        RootTab.SETTINGS -> Unit
                                     }
-                                )
-                                RootTab.HUB -> HubScreen(
-                                    state = state,
-                                    container = app.container
-                                )
-                                RootTab.SETTINGS -> SettingsScreen(
-                                    state = state,
-                                    container = app.container,
-                                    onOpenDiagnostics = { showDiagnostics = true }
-                                )
+                                }
                             }
                         }
                     }

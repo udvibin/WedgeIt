@@ -74,7 +74,7 @@ class CinemaFrameWidgetProvider : AppWidgetProvider() {
                 ?: movie.presetPaletteHex.takeIf { it.size >= 5 }
                 ?: listOf(0xFF102430, 0xFF24757B, 0xFF7BB8B4, 0xFFE8B788, 0xFFF7E9D7)
 
-            val rendered = TidalCanvasRenderer.renderCinemaFrame(backdropBmp, movie, extractedPalette)
+            val rendered = TidalCanvasRenderer.renderCinemaFrame(backdropBmp, movie, extractedPalette, context)
             backdropBmp?.recycle()
 
             val rv = RemoteViews(context.packageName, R.layout.widget_cinema_frame)

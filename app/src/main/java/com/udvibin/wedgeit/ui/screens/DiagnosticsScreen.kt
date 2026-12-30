@@ -114,10 +114,10 @@ fun DiagnosticsScreen(
                     .clickable(onClick = onBack)
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text("‹ Back", style = MaterialTheme.typography.labelMedium, color = palette.textPrimary)
+                Text("‹ Back", style = MaterialTheme.typography.labelMedium, color = palette.skyTextPrimary)
             }
             Spacer(Modifier.weight(1f))
-            Text("Diagnostics", style = MaterialTheme.typography.headlineSmall, color = palette.textPrimary)
+            Text("Diagnostics", style = MaterialTheme.typography.headlineSmall, color = palette.skyTextPrimary)
         }
 
         LazyColumn(
