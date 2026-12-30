@@ -1,0 +1,71 @@
+# Baseline Version Catalog — pinned for compileSdk = 35 (verified on local Windows host)
+#
+# Profile A (Default — Lightweight Local App, PaceBlock-verified):
+#   Gradle wrapper: 9.1.0 | AGP: 9.0.1 | Kotlin: 2.3.20 (built-in Kotlin support)
+#
+# Profile B (Relational DB — Cadence-verified, Room + KSP):
+#   Gradle wrapper: 8.12 | AGP: 8.7.3 | Kotlin: 2.0.21 | KSP: 2.0.21-1.0.28 | Room: 2.6.1
+#   Compose BOM: 2024.12.01 | kotlinx-serialization-json: 1.7.3 (optional)
+
+[versions]
+androidGradlePlugin = "9.0.1"
+kotlin = "2.3.20"
+# Pinned for compileSdk = 35 compatibility (avoid android-36 bumps until SDK 36 is installed)
+androidxCore = "1.16.0"
+androidxLifecycle = "2.9.0"
+androidxActivity = "1.10.1"
+androidxComposeBom = "2025.05.01"
+androidxDatastore = "1.1.7"
+kotlinxSerializationJson = "1.8.1"
+coroutines = "1.10.2"
+junit = "4.13.2"
+androidxTest = "1.6.1"
+androidxTestExt = "1.2.1"
+androidxTestRunner = "1.6.2"
+androidxTestEspresso = "3.6.1"
+
+# Profile B optional versions (uncomment when using Room + KSP on AGP 8.7.3 / Kotlin 2.0.21)
+# ksp = "2.0.21-1.0.28"
+# room = "2.6.1"
+# sqlcipher = "4.6.1"
+# androidxSqlite = "2.4.0"
+
+[libraries]
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+# Note: Prefer compact inline ImageVector icons over material-icons-extended to keep release APKs < 5 MB.
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidxLifecycle" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidxLifecycle" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidxLifecycle" }
+androidx-lifecycle-process = { module = "androidx.lifecycle:lifecycle-process", version.ref = "androidxLifecycle" }
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidxDatastore" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+junit = { module = "junit:junit", version.ref = "junit" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTest" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExt" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
+androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidxTestEspresso" }
+
+# Profile B optional libraries
+# androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+# androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+# androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+# sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
+# androidx-sqlite = { module = "androidx.sqlite:sqlite", version.ref = "androidxSqlite" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+# Profile B optional plugins
+# kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+# ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
