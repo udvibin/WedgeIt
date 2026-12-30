@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="32dp"
+            android:height="32dp"
+            android:viewportWidth="32"
+            android:viewportHeight="32">
+            <path
+                android:fillColor="#E6B66B"
+                android:pathData="M21,7 A4.5,4.5 0 1,0 21,16 A4.5,4.5 0 1,0 21,7 Z" />
+            <group android:name="cloud">
+                <path
+                    android:fillColor="#D9EEF0"
+                    android:strokeColor="#2A8C8D"
+                    android:strokeWidth="1.0"
+                    android:pathData="M8,23 H22 A4,4 0 0,0 22,15 A5.5,5.5 0 0,0 11.4,13.6 A4.5,4.5 0 0,0 8,23 Z" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="cloud">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="4500"
+                android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="-1.6"
+                android:valueTo="1.8"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

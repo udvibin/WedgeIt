@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WedgeIt</string>
+    <string name="widget_one_pager_label">WedgeIt One-Pager</string>
+    <string name="widget_one_pager_desc">Full-page Tidal Wave dashboard: weather, clock, AQI, moon phase, circadian Brief/Tasks, and HI/EN movies.</string>
+    <string name="widget_cinema_frame_label">Cinema Frame</string>
+    <string name="widget_cinema_frame_desc">Widescreen film still with 5-color grading palette strip from your watchlist.</string>
+    <string name="widget_ai_radar_label">AI &amp; Release Radar</string>
+    <string name="widget_ai_radar_desc">Serene animated Tidal Wave horizon showing All quiet until major AI or dev releases drop.</string>
+    <string name="widget_spark_vault_label">Spark Vault</string>
+    <string name="widget_spark_vault_desc">Last 3 ideas plus instant 2-second + Idea, + Watch, and + Task capture.</string>
+</resources>

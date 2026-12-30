@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Low warm summer sun inside safe mask [18..90] -->
+    <path
+        android:fillColor="#FFF5E0"
+        android:pathData="M54,28 A18,18 0 1,0 54,64 A18,18 0 1,0 54,28 Z" />
+    <!-- Back cresting turquoise wave -->
+    <path
+        android:fillColor="#2A8C8D"
+        android:pathData="M10,64 Q30,44 54,58 T98,52 V108 H10 Z" />
+    <!-- Deep midnight ocean swell -->
+    <path
+        android:fillColor="#0B1C26"
+        android:pathData="M10,74 Q36,58 62,72 T98,66 V108 H10 Z" />
+    <!-- Crisp cream foam crest line -->
+    <path
+        android:strokeColor="#F7EDE0"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4"
+        android:pathData="M22,68 Q40,58 58,69 T86,65" />
+    <!-- Subtle horizon sun reflection -->
+    <path
+        android:strokeColor="#E6B66B"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2"
+        android:pathData="M43,78 H65 M48,84 H60" />
+</vector>

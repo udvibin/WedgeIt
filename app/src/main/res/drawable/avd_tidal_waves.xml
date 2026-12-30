@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="360dp"
+            android:height="120dp"
+            android:viewportWidth="360"
+            android:viewportHeight="120">
+
+            <!-- Back rolling wave (seamlessly tiled 360px horizontally) -->
+            <group android:name="wave_back">
+                <path
+                    android:fillColor="#442A8C8D"
+                    android:pathData="M0,58 Q45,38 90,58 T180,58 T270,58 T360,58 T450,58 T540,58 T630,58 T720,58 V120 H0 Z" />
+            </group>
+
+            <!-- Mid coastal swell -->
+            <group android:name="wave_mid">
+                <path
+                    android:fillColor="#5922777B"
+                    android:pathData="M0,74 Q45,56 90,74 T180,74 T270,74 T360,74 T450,74 T540,74 T630,74 T720,74 V120 H0 Z" />
+            </group>
+
+            <!-- Foreground crest foam ribbon -->
+            <group android:name="wave_front">
+                <path
+                    android:fillColor="#66132E3B"
+                    android:pathData="M0,90 Q45,78 90,90 T180,90 T270,90 T360,90 T450,90 T540,90 T630,90 T720,90 V120 H0 Z" />
+                <path
+                    android:strokeColor="#66F4EFE6"
+                    android:strokeWidth="1.2"
+                    android:pathData="M0,90 Q45,78 90,90 T180,90 T270,90 T360,90 T450,90 T540,90 T630,90 T720,90" />
+            </group>
+
+            <!-- Drifting warm sea-spray glints -->
+            <group android:name="spray_glints">
+                <path android:fillColor="#80F0B96B" android:pathData="M40,42 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0" />
+                <path android:fillColor="#70F7EDE0" android:pathData="M142,30 m-1.3,0 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0" />
+                <path android:fillColor="#78E06D4B" android:pathData="M238,48 m-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" />
+                <path android:fillColor="#80F0B96B" android:pathData="M312,36 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0" />
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <target android:name="wave_back">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="16000"
+                android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="restart"
+                android:valueFrom="0"
+                android:valueTo="-180"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_mid">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="11000"
+                android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="restart"
+                android:valueFrom="-180"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="wave_front">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="8500"
+                    android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX"
+                    android:repeatCount="infinite"
+                    android:repeatMode="restart"
+                    android:valueFrom="0"
+                    android:valueTo="-180"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="4200"
+                    android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY"
+                    android:repeatCount="infinite"
+                    android:repeatMode="reverse"
+                    android:valueFrom="-2.5"
+                    android:valueTo="2.5"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="spray_glints">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="5000"
+                android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                android:propertyName="translateX"
+                android:repeatCount="infinite"
+                android:repeatMode="reverse"
+                android:valueFrom="-10"
+                android:valueTo="12"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

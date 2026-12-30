@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_one_pager_desc"
+    android:initialLayout="@layout/widget_one_pager"
+    android:minWidth="260dp"
+    android:minHeight="320dp"
+    android:minResizeWidth="220dp"
+    android:minResizeHeight="240dp"
+    android:previewLayout="@layout/widget_one_pager"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="5"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    tools:targetApi="s" />

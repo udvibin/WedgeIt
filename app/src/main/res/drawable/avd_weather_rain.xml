@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="32dp"
+            android:height="32dp"
+            android:viewportWidth="32"
+            android:viewportHeight="32">
+            <path
+                android:fillColor="#BDD7DC"
+                android:pathData="M8,18 H23 A4,4 0 0,0 23,10 A5.2,5.2 0 0,0 13,8.5 A4.2,4.2 0 0,0 8,18 Z" />
+            <group android:name="drops">
+                <path
+                    android:strokeColor="#4CB5B6"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="1.6"
+                    android:pathData="M11,21 L9.5,24.5 M16.5,21 L15,24.5 M22,21 L20.5,24.5 M13,26 L11.5,29 M19,26 L17.5,29" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="drops">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="1200"
+                    android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateY"
+                    android:repeatCount="infinite"
+                    android:repeatMode="restart"
+                    android:valueFrom="-2.5"
+                    android:valueTo="3.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1200"
+                    android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX"
+                    android:repeatCount="infinite"
+                    android:repeatMode="restart"
+                    android:valueFrom="1.0"
+                    android:valueTo="-1.0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

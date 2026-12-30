@@ -1,102 +1,92 @@
 # WedgeIt — Product & Technical Specification
 
-> **Status:** Draft v0.1 (Pending visual theme, news topics, TMDB & repo visibility lock-in)  
-> **Platform:** Android (Native — Kotlin, Jetpack Compose, Material 3, Native `RemoteViews` + `Canvas` Bitmaps)  
+> **Status:** v1.0 (Scope Locked)  
+> **Platform:** Android (Native — Kotlin, Jetpack Compose, Material 3, Native `RemoteViews` + `Canvas` Bitmaps + 60fps AVDs)  
 > **Distribution:** Personal sideload (`adb install -r` / GitHub Actions APK)  
 > **Package ID:** `com.udvibin.wedgeit`  
 > **Profile:** Profile A — Lightweight Local App (`DataStore` + `Kotlinx Serialization` + `WorkManager`)
 
 ---
 
-## 1. Vision & Core Promise
-- **What WedgeIt is:** A single personal hub app built to host hyper-personalized native Android Home Screen widgets — one drawer icon, one tiny APK, shared caching, settings, and diagnostics, with zero subscription caps, zero 30 queries/day limits, and zero 7-day inactivity pauses.
-- **Flagship Widget #1 — "The One-Pager":** A full-page resizable (`4×6` / `5×6` on Samsung One UI) personalized dashboard combining a fancy clock, weather, AQI meter, dedicated moon phase indicator, curated daily brief news, and location-aware Hindi/English movies now playing — with every section tappable to jump straight into the right app.
-- **Explicit Non-Goals (Out of Scope for v1):**
-  - No accounts, login, cloud backend, analytics, or ads.
-  - No live cinema showtime/seat scraping from District or BookMyShow (both lack public APIs and sit behind strict anti-bot WAFs).
-  - No inline `EditText` or embedded `WebView` inside widgets (blocked or fragile on standard Android `RemoteViews`).
-  - No in-app AI widget generator yet (reserved for optional Phase 2 JSON-DSL tab).
+## 1. Visual World — *Tidal Wave* Edition
 
----
+Inspired by Tom Misch & Yussef Dayes — *Tidal Wave* (Jack Brown / Jeff Östberg coastal summer art): warm sandy cream, dusty sunset peach, terracotta, muted gold, coastal turquoise, and deep midnight ocean — shifting organically by local sunrise/sunset times:
 
-## 2. Host App Shell (Minimal Novelty Hub)
-The app itself stays intentionally minimal — it exists to configure, preview, pin, and diagnose widgets:
-1. **Widgets Gallery (Home):** Live preview of *The One-Pager*, last-updated timestamp, 1-tap **Refresh Now**, and 1-tap **Add to Home Screen** (`AppWidgetManager.requestPinAppWidget`).
-2. **Configure Sheet / Screen:**
-   - **Location:** Toggle GPS coarse location vs. manual city search/fallback (Open-Meteo geocoding).
-   - **AQI Scale:** `Indian NAQI (CPCB)` *(default)* or `US AQI`.
-   - **Daily Brief Topics:** Editable list of interest topics + mute/block keywords + optional custom RSS/Atom feed URLs.
-   - **Movies:** Language filter (`Hindi` / `English`, both ON by default), preferred ticketing app (**District** `com.application.zomato.district` vs **BookMyShow** `com.bt.bms`), optional free **TMDB API key** stored locally in DataStore.
-   - **Appearance:** Theme polarity (`Dark` / `Light` / `System`) + accent/world palette (to be locked before coding).
-3. **Settings & Diagnostics:**
-   - Live **Permission Health** panel (`ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS` optional) refreshing on `onResume` with 1-tap Android Settings deep links.
-   - Refresh interval selector (`15m`, `30m`, `60m`, `Manual only`).
-   - Built-in **Diagnostics** section (live health, fetch latencies, parse/ISP errors, crash log, 1-tap **Copy JSON / Share / Clear**).
-
----
-
-## 3. Widget #1 — "The One-Pager" (`4×6` / `5×6` Resizable)
-
-All elements fit cleanly on one full Home Screen page (and stay well under Android's **~1 MB Binder IPC payload cap**).
-
-| Section | Data Source & Cost | Visual Rendering | Tap Action (Deep Link) |
+| Token | Summer Day | Golden Hour | Midnight Tide |
 | :--- | :--- | :--- | :--- |
-| **1. Fancy Clock & Date** | Device clock (0 API calls, 0 battery) | Native `TextClock` with custom editorial typography & `tnum` feel | `AlarmClock.ACTION_SHOW_ALARMS` (opens Clock → Alarms directly) |
-| **2. Weather** | **Open-Meteo Weather API** (100% free, zero API key) + `ACCESS_COARSE_LOCATION` / manual city | Crisp current temp, condition, High/Low, feels-like, city label | Launches installed Weather app (Samsung Weather / system weather intent) with WedgeIt fallback sheet |
-| **3. AQI Meter** | **Open-Meteo Air Quality API** (100% free, zero API key) | Custom `Canvas`-to-`Bitmap` arc gauge computing **Indian NAQI (CPCB)** from PM2.5/PM10 (or US AQI) + severity band | Opens WedgeIt AQI detail card (PM2.5, PM10, advice, trend) |
-| **4. Moon Phase Indicator** | **100% offline** pure-Kotlin synodic phase math | Custom `Canvas`-to-`Bitmap` accurate illuminated crescent/gibbous silhouette + phase name + illumination % + next Full/New Moon | Opens WedgeIt Moon detail card (age, rise/phase calendar) |
-| **5. Daily Brief (Curated News)** | **Google News India RSS** (`hl=en-IN&gl=IN`) + optional custom RSS/Atom feeds | Top 3–5 curated headlines (or vertically scrollable `ListView` inside the widget) filtered by your interest topics & mute keywords | Opens article URL in browser + 1-tap refresh/cycle control |
-| **6. Movies Now Playing (HI / EN)** | **TMDB API** (`/discover/movie?region=IN&with_original_language=hi\|en&with_release_type=2\|3`, free key) + graceful fallback/ISP-error state | Current Hindi & English theatrical releases tagged with your detected city (language badge + rating/title) | Opens **District** (`com.application.zomato.district`) or **BookMyShow** (`com.bt.bms`) with browser fallback for instant booking |
+| Sky / Backdrop Top | `#F7EDE0` (Sandy Cream) | `#F3C6A5` (Dusty Peach) | `#0B1C26` (Deep Ocean) |
+| Mid / Horizon | `#F2D8BC` | `#E69973` (Terracotta Mist) | `#132E3B` (Teal Abyss) |
+| Surf / Wave Accent | `#2A8C8D` (Coastal Turquoise) | `#D96B48` (Sunset Coral) | `#4CB5B6` (Moonlit Seafoam) |
+| Warm Highlight | `#E6B66B` (Muted Gold) | `#F0B96B` | `#E6B66B` |
+| Ink Primary | `#162933` | `#23140E` | `#F4EFE6` |
+| Ink Secondary | `#4A626D` | `#633C2C` | `#A9BEC6` |
 
-> **Honest Feasibility Note on Movies & Booking:**  
-> Exact cinema showtimes and seat maps live exclusively inside District and BookMyShow behind private APIs and anti-bot WAFs, so scraping them in a widget would break constantly. WedgeIt solves this cleanly: **TMDB** reliably tracks Hindi & English theatrical releases in India (with optional note/fallback if an Indian ISP throttles TMDB), and **tapping a movie or the Movies header jumps straight into District or BookMyShow** to book tickets in 1 tap.
+- **Typography:** `Instrument Serif` (Regular/Italic) for display titles, wordmark, and editorial movie names; `Plus Jakarta Sans` variable font with mandatory `tnum` tabular lining numerals for all clocks, temps, AQI metrics, and counters.
+- **Anti-Regression Taste Log:**
+  - *Approved:* Illustrated *Tidal Wave* coastal silhouettes, smooth subtle AVD waves/weather, crisp film palette strips, single-canvas minimalist host app.
+  - *Rejected:* Neon/purple/cyan SaaS gradients, frosted glassmorphism, clunky bottom nav bars, unbacked text over bright waves.
 
-### Refresh & Offline Resilience
-- **Periodic background sync:** `WorkManager` (`NetworkType.CONNECTED`), default `30–60 min` (OS minimum floor is `15 min`).
-- **Instant manual sync:** Dedicated refresh icon directly on the widget header.
-- **Offline disk cache:** Stores the last valid serialized snapshot per section (Weather, AQI, News, Movies) with staleness timestamps so the widget never flashes blank on flaky networks.
-- **Pure-Kotlin engines (zero `android.*` imports):**
-  - `MoonPhaseCalculator` (synodic month math, illumination %, phase label, next new/full moon).
-  - `AqiCalculator` (CPCB Indian NAQI breakpoints + US EPA AQI breakpoints from PM2.5/PM10).
-  - `RssBriefParser` (RSS/Atom parsing, topic matching, mute-keyword filtering, deduplication).
-  - `TmdbMovieParser` (strict `hi`/`en` theatrical filter + graceful error classification).
-  - `DeepLinkBuilder` (Clock alarms, Weather, District, BookMyShow, browser URLs).
+---
+
+## 2. Four Shipped Native Home Screen Widgets
+
+### Widget 1 — **The One-Pager** (`4×5` / `4×6` resizable)
+Full-page personal dashboard with living *Tidal Wave* ocean backdrop + 60fps `ProgressBar` AVD coastal surf:
+1. **Top-Left — Animated Weather:** Weather AVD (`sun`, `clouds`, `rain`, `night`), current temperature, detected city (`ACCESS_COARSE_LOCATION` or manual fallback), and compact next-3-hours forecast strip. Tap → Weather app (with WedgeIt fallback).
+2. **Top-Right — Fancy Clock & Date:** Native `TextClock` in editorial typography + date. Tap → `AlarmClock.ACTION_SHOW_ALARMS`.
+3. **Middle Status Strip:**
+   - Custom `Canvas`-to-`Bitmap` **AQI arc gauge** (**Indian NAQI / CPCB** default, or **US AQI** toggle) from Open-Meteo Air Quality.
+   - 100% offline **Moon Phase Indicator** (`Canvas`-to-`Bitmap` illuminated disc + phase name + illumination %).
+   - Quiet **Golden Hour / Sunset** cue + 1-tap `↻` Refresh button.
+4. **Circadian Flippable Middle Slot:** Automatically switches default view by time of day (always 1-tap flippable between tabs):
+   - **Morning (`6 AM – 12 PM`) → Daily Brief:** Top curated AI/tech & general stories from free Hacker News JSON API + Google News India RSS.
+   - **Afternoon (`12 PM – 6 PM`) → Daily & Weekly Tasks:** Checkable tasks directly on Home Screen + `+` instant capture bar (`QuickCaptureActivity`).
+   - **Evening (`6 PM – 10 PM`) → Tonight's Window:** Golden Hour / sunset countdown, evening AQI readiness, and top movie/watchlist pick.
+   - **Late Night (`10 PM – 6 AM`) → Night Tide:** Tomorrow morning weather & AQI preview, Moon Phase, and next Samsung Clock alarm via `AlarmManager.getNextAlarmClock()`.
+5. **Bottom Flippable Movies Card (`In Theatres • Watchlist`):**
+   - **In Theatres:** Current **Hindi & English** releases in India (via free optional TMDB key; helpful setup card when key not yet entered), tagged with your detected city. Tap → **District** (`com.application.zomato.district`) or **BookMyShow** (`com.bt.bms`) with browser fallback.
+   - **Watchlist:** Public **Letterboxd Watchlist** (`letterboxd.com/<username>/watchlist/` or `watchlist.csv` import) + local `+ Watch` items + `↻` Shuffle.
+   - **Crossover Badge:** Any watchlist film currently playing in Indian theatres automatically displays **`★ WATCHLIST · IN THEATRES`**.
+
+### Widget 2 — **Cinema Frame & Film Palette** (`4×2` / `4×3` resizable)
+- Displays a **16:9 widescreen film frame** (cached TMDB backdrop for a Letterboxd watchlist film, or stylized atmospheric *Tidal Wave* / *Dune* / *Noir* fallback art before a TMDB key is added).
+- Directly underneath: an on-device extracted **5-color film grading swatch strip** (`ColorPaletteExtractor`).
+- Editorial title, director, year, runtime + `↻` Shuffle + tap → Letterboxd.
+
+### Widget 3 — **AI & Release Radar — "All Quiet / Big Drop"** (`4×2` resizable, Animated)
+- Watches free official Atom/RSS release feeds (Google DeepMind, OpenAI News, Android Developers, Simon Willison, HN AI launches).
+- Shows a serene animated *Tidal Wave* ocean horizon reading **`"All quiet"`** when nothing major dropped (or after tapping `"Quiet"`).
+- Surfaces only **1–2 major drops** (model releases, launches, major version announcements) with direct tap-to-open links.
+
+### Widget 4 — **2-Second Spark Vault** (`4×2` resizable, Anti-Silo Routing)
+- Displays your last 3 floating ideas (with 7-day soft expiry unless pinned so it never becomes a graveyard).
+- Three instant 1-tap triggers launching transparent floating `QuickCaptureActivity`:
+  - **`+ Task`** → routes directly into **Daily / Weekly Tasks** (shown in *The One-Pager* Afternoon slot).
+  - **`+ Watch`** → routes directly into **Movies / Watchlist** (with 1-tap Letterboxd search).
+  - **`+ Idea`** → saves to **Spark Vault** (1-tap **Promote to Task**, **Copy Markdown**, **Share**, or **Export `.md`** via SAF).
+
+---
+
+## 3. Host App Shell (Minimal Hub)
+Clean editorial wordmark (`WedgeIt` in `Instrument Serif` italic) + 3-pill header switcher (`Widgets` · `Hub` · `Settings`, no bottom nav bar):
+- **Widgets:** Live interactive previews of all 4 widgets (with circadian preview pills for *The One-Pager*), **Pin to Home**, and **Refresh All**.
+- **Hub:** `Tasks` (Daily/Weekly), `Sparks` (anti-silo Idea Vault + Markdown export), `Brief & Radar`, and `Movies` (In Theatres / Watchlist + CSV import).
+- **Settings & Diagnostics:** Live Permission Health panel, GPS/manual city search (Open-Meteo Geocoding), AQI scale, Brief topics & mute keywords, Default ticketing app (District / BookMyShow), Letterboxd username, optional TMDB API key, Theme Mood (`Auto by Sun` / `Summer Day` / `Golden Hour` / `Midnight Tide`), refresh interval, JSON backup/restore, and full local **Diagnostics** (telemetry, fetch latencies, anomaly counts, crash log, **Copy JSON / Share / Clear**).
 
 ---
 
 ## 4. Permissions Budget (Banking-Safe)
-- `INTERNET` & `ACCESS_NETWORK_STATE`: **YES** *(Weather, AQI, RSS News, optional TMDB Movies)*
-- `ACCESS_COARSE_LOCATION`: **YES** *(city-level Weather, AQI, and city tag for Movies; manual city fallback works with permission denied)*
-- `BIND_ACCESSIBILITY_SERVICE`: **NO** *(banking & UPI safe)*
-- `QUERY_ALL_PACKAGES`: **NO** *(scoped `<queries>` only for Clock alarms, Weather, District `com.application.zomato.district`, BookMyShow `com.bt.bms`, and `https` browser intents)*
+- `INTERNET` & `ACCESS_NETWORK_STATE`: **YES** (Open-Meteo, HN JSON, Google News/AI RSS, Letterboxd, optional TMDB).
+- `ACCESS_COARSE_LOCATION`: **YES** (local Weather/AQI/city label; manual city fallback works without it).
+- `POST_NOTIFICATIONS`: **Optional** (graceful if denied).
+- `VIBRATE`, `RECEIVE_BOOT_COMPLETED`: install-time permissions.
+- `BIND_ACCESSIBILITY_SERVICE`: **NO** (banking & UPI safe).
+- `QUERY_ALL_PACKAGES`: **NO** (scoped `<queries>` only for Alarms, Weather, District, BookMyShow, `https`).
 
 ---
 
-## 5. Visual Identity & Design Taste Log
-- **Theme / World:** *TBD — pick in lock-in step (Editorial Dark / Nothing-style, Dune Edition from `PaceBlock/THEMES.md`, Warm Sand / Midnight, or Material You wallpaper-tinted).*
-- **Typography:** Crisp display/editorial font for the clock + clean sans for brief/movies + `tnum` tabular numerals on all metrics.
-- **Adaptive Launcher Icon:** Bold silhouette filling the `72dp` mask (`[18..90]` in `108dp` canvas) + Android 13+ `<monochrome>` layer.
-- **Notification Small Icon:** Monochrome vector (`ic_stat_wedgeit.xml`).
-
-| Category | Locked & Approved | Explicitly Rejected (Do Not Reintroduce) |
-| :--- | :--- | :--- |
-| Widget Tech | Native `RemoteViews` + crisp `Canvas`-to-`Bitmap` gauges & moon | Heavy WebView widgets, fake 30/day caps |
-| Contrast | High-contrast text readable over varied wallpapers & in Dark mode | Unbacked thin text over transparent clutter |
-| Movies | Clean `hi`/`en` list + 1-tap District/BookMyShow launch | Fragile anti-bot showtime scrapers |
-
----
-
-## 6. Built-In Diagnostics Plan
-- **Categories:** `LIFECYCLE`, `PERF`, `CRASH`, `SYSTEM`, `NETWORK`, `WEATHER`, `AQI`, `NEWS`, `MOVIES`, `LOCATION`, `WIDGET`.
-- **Tracked metrics & anomalies:** Last refresh duration per source (ms), HTTP status / timeout / ISP-block counts, RSS parse errors, widget bitmap payload size (bytes), location fallback usage, crashes.
-- **Export:** 1-tap **Copy JSON**, **Share**, and **Clear** in Diagnostics section.
-
----
-
-## 7. Verification Criteria
-- [ ] Pure-Kotlin unit tests pass (`./gradlew testDebugUnitTest`), covering `MoonPhaseCalculator`, `AqiCalculator`, `RssBriefParser`, `TmdbMovieParser`, `DeepLinkBuilder`, and `DiagnosticsLogicTest`.
-- [ ] `@Preview` functions exist for host screens **and** rendered One-Pager preview composables across Light, Dark, Empty/No-Key, Active/Populated, and Offline/Error states.
-- [ ] Visual inspection completed (cloud: `android preview render` PNGs + component tree; local: Preview sidecar / emulator `4×6` Home Screen placement).
-- [ ] Contrast verified in Light mode, Dark mode, widget surfaces, and notifications.
-- [ ] Release APK built with R8 Full Mode (`./gradlew assembleRelease`) — target `< 5 MB`.
-- [ ] All widget tap targets verified (Clock → Alarms, Weather, AQI detail, Moon detail, News link, Movies → District / BookMyShow).
+## 5. Verification Criteria
+- [ ] Pure-Kotlin JVM unit tests pass (`MoonPhaseCalculator`, `AqiCalculator`, `CircadianEngine`, `RssBriefParser`, `MovieParsers`, `SparkRouter`, `ColorPaletteExtractor`, `DiagnosticsLogic`).
+- [ ] Release R8 build succeeds (`assembleRelease`) and stays `< 5 MB`.
+- [ ] All screens, live sync feeds, `QuickCaptureActivity` anti-silo routing, Diagnostics, and real Home Screen widget placement visually verified on `Medium_Phone` emulator.
+- [ ] Release APK verified crash-free on emulator.
