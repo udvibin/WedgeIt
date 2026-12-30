@@ -68,7 +68,7 @@ private fun PreviewSunrise() {
     val c = CelestialEngine.compute(1798632000000L, moon = st.moon, aqiValue = 114, weatherCode = 3, forcedHourFloat = 7.0f)
     WedgeItTheme(c.waveAvdTier) {
         Box(Modifier.padding(14.dp)) {
-            OnePagerPreviewCard(st, c, WeatherAnimKind.OVERCAST, 7.0f, {}, {}, {}, {}, {})
+            OnePagerPreviewCard(st, c, WeatherAnimKind.OVERCAST, 7.0f, {}, {}, {}, {}, {}, {})
         }
     }
 }
@@ -80,7 +80,7 @@ private fun PreviewMidnightRain() {
     val c = CelestialEngine.compute(1798632000000L, moon = st.moon, aqiValue = 60, weatherCode = 61, forcedHourFloat = 23.0f)
     WedgeItTheme(c.waveAvdTier) {
         Box(Modifier.padding(14.dp)) {
-            OnePagerPreviewCard(st, c, WeatherAnimKind.RAIN, 23.0f, {}, {}, {}, {}, {})
+            OnePagerPreviewCard(st, c, WeatherAnimKind.RAIN, 23.0f, {}, {}, {}, {}, {}, {})
         }
     }
 }

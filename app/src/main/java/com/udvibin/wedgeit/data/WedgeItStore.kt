@@ -1,9 +1,11 @@
 package com.udvibin.wedgeit.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.udvibin.wedgeit.domain.TidalMood
 import androidx.datastore.preferences.preferencesDataStore
 import com.udvibin.wedgeit.domain.MoviesTab
 import com.udvibin.wedgeit.domain.MovieItem
@@ -32,7 +34,8 @@ data class PersistedState(
     val slotOverride: SlotOverride? = null,
     val activeMoviesTab: MoviesTab = MoviesTab.THEATRES,
     val moviesShuffleSeed: Int = 0,
-    val cinemaFrameIndex: Int = 0
+    val cinemaFrameIndex: Int = 0,
+    val movieExpanded: Boolean = false
 )
 
 private fun defaultStarterTasks(): List<TaskItem> = listOf(
@@ -84,6 +87,8 @@ class WedgeItStore(private val context: Context) {
     private val keyMoviesTab = stringPreferencesKey("active_movies_tab")
     private val keyShuffleSeed = intPreferencesKey("movies_shuffle_seed")
     private val keyCinemaIndex = intPreferencesKey("cinema_frame_index")
+    private val keyMovieExpanded = booleanPreferencesKey("movie_expanded")
+    private val keyCelestialV2Migrated = booleanPreferencesKey("celestial_v2_auto_migrated")
 
     val stateFlow: Flow<PersistedState> = context.wedgeItDataStore.data.map { prefs ->
         val settings = prefs[keySettings]?.let {
@@ -121,7 +126,8 @@ class WedgeItStore(private val context: Context) {
             slotOverride = override,
             activeMoviesTab = moviesTab,
             moviesShuffleSeed = prefs[keyShuffleSeed] ?: 0,
-            cinemaFrameIndex = prefs[keyCinemaIndex] ?: 0
+            cinemaFrameIndex = prefs[keyCinemaIndex] ?: 0,
+            movieExpanded = prefs[keyMovieExpanded] ?: false
         )
     }
 
@@ -168,6 +174,28 @@ class WedgeItStore(private val context: Context) {
 
     suspend fun saveCinemaIndex(index: Int) {
         context.wedgeItDataStore.edit { it[keyCinemaIndex] = index }
+    }
+
+    suspend fun saveMovieExpanded(expanded: Boolean) {
+        context.wedgeItDataStore.edit { it[keyMovieExpanded] = expanded }
+    }
+
+    /**
+     * One-time migration clearing any stale v1.1 GOLDEN_HOUR lock so the real
+     * 24-hour solar/lunar sky runs immediately on upgrade.
+     */
+    suspend fun ensureV2AutoCelestialDefault() {
+        context.wedgeItDataStore.edit { prefs ->
+            if (prefs[keyCelestialV2Migrated] != true) {
+                val cur = prefs[keySettings]?.let {
+                    runCatching { json.decodeFromString<WedgeItSettings>(it) }.getOrNull()
+                } ?: WedgeItSettings()
+                if (cur.tidalMood != TidalMood.AUTO) {
+                    prefs[keySettings] = json.encodeToString(cur.copy(tidalMood = TidalMood.AUTO))
+                }
+                prefs[keyCelestialV2Migrated] = true
+            }
+        }
     }
 
     suspend fun exportBackupJson(): String {

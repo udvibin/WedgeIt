@@ -42,6 +42,7 @@ class WedgeItContainer(private val context: Context) {
 
     init {
         scope.launch {
+            store.ensureV2AutoCelestialDefault()
             store.stateFlow.collectLatest { persisted ->
                 val now = System.currentTimeMillis()
                 val prunedSparks = SparkRouter.pruneExpiredSparks(persisted.sparks, now)
@@ -70,6 +71,7 @@ class WedgeItContainer(private val context: Context) {
                     activeMoviesTab = persisted.activeMoviesTab,
                     moviesShuffleSeed = persisted.moviesShuffleSeed,
                     cinemaFrameIndex = persisted.cinemaFrameIndex,
+                    movieExpanded = persisted.movieExpanded,
                     isRefreshing = _uiState.value.isRefreshing,
                     moon = MoonPhaseCalculator.calculate(now),
                     resolvedMood = mood,
@@ -186,6 +188,12 @@ class WedgeItContainer(private val context: Context) {
     suspend fun shuffleCinemaFrame() {
         val current = store.getCurrent()
         store.saveCinemaIndex(current.cinemaFrameIndex + 1)
+        WidgetUpdater.updateAll(context)
+    }
+
+    suspend fun toggleMovieExpanded() {
+        val current = store.getCurrent()
+        store.saveMovieExpanded(!current.movieExpanded)
         WidgetUpdater.updateAll(context)
     }
 

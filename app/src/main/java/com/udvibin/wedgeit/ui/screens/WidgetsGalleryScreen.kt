@@ -60,6 +60,7 @@ import com.udvibin.wedgeit.domain.MoviesTab
 import com.udvibin.wedgeit.domain.SparkType
 import com.udvibin.wedgeit.domain.WeatherAnimKind
 import com.udvibin.wedgeit.domain.WedgeItUiState
+import com.udvibin.wedgeit.domain.weatherCodeToShortWord
 import com.udvibin.wedgeit.ui.components.TidalWaveMiniCanvas
 import com.udvibin.wedgeit.ui.components.WedgeIcons
 import com.udvibin.wedgeit.ui.theme.GeistFamily
@@ -92,6 +93,7 @@ fun WidgetsGalleryScreen(
     onSelectSlot: (CircadianSlot) -> Unit,
     onToggleMoviesTab: () -> Unit,
     onShuffleMovies: () -> Unit,
+    onToggleMovieExpanded: () -> Unit,
     onShuffleCinema: () -> Unit,
     onDismissRadar: () -> Unit,
     onQuickCapture: (SparkType) -> Unit
@@ -143,6 +145,7 @@ fun WidgetsGalleryScreen(
                 onSelectSlot = onSelectSlot,
                 onToggleMoviesTab = onToggleMoviesTab,
                 onShuffleMovies = onShuffleMovies,
+                onToggleMovieExpanded = onToggleMovieExpanded,
                 onQuickCapture = onQuickCapture
             )
         }
@@ -353,6 +356,7 @@ fun OnePagerPreviewCard(
     onSelectSlot: (CircadianSlot) -> Unit,
     onToggleMoviesTab: () -> Unit,
     onShuffleMovies: () -> Unit,
+    onToggleMovieExpanded: () -> Unit = {},
     onQuickCapture: (SparkType) -> Unit
 ) {
     val weather = state.cache.weather
@@ -360,9 +364,10 @@ fun OnePagerPreviewCard(
     val aqiVal = aqi?.valueFor(state.settings.aqiScale)
     val moon = state.moon
     val city = weather?.cityName ?: state.settings.manualCityName
+    val condWord = weather?.let { weatherCodeToShortWord(it.weatherCode) } ?: "Syncing"
 
-    val aqiDotBmp = remember(aqiVal) { TidalCanvasRenderer.renderAqiDot(aqiVal, 28).asImageBitmap() }
-    val moonBmp = remember(moon.phaseFraction) { TidalCanvasRenderer.renderMoonPhase(moon, size = 48).asImageBitmap() }
+    val aqiDotBmp = remember(aqiVal) { TidalCanvasRenderer.renderAqiDot(aqiVal, 24).asImageBitmap() }
+    val moonBmp = remember(moon.phaseFraction) { TidalCanvasRenderer.renderMoonPhase(moon, size = 44).asImageBitmap() }
 
     val nowZoned = remember(weather?.fetchedAtEpochMs) { Instant.now().atZone(ZoneId.systemDefault()) }
     val timeParts = if (scrubHour != null) {
@@ -382,31 +387,45 @@ fun OnePagerPreviewCard(
             else -> "Sunrise ${weather.sunriseLabel}"
         }
 
+    val isWatch = state.activeMoviesTab == MoviesTab.WATCHLIST
+    val combinedWatch = state.customWatchlist + state.cache.letterboxdWatchlist
+    val pool = if (isWatch) combinedWatch.ifEmpty { CuratedFallbackMovies }
+    else state.cache.theatreMovies.ifEmpty { combinedWatch.ifEmpty { CuratedFallbackMovies } }
+    val movie = pool[state.moviesShuffleSeed.coerceAtLeast(0) % pool.size]
+    val stillBmp = remember(movie.id, movie.presetPaletteHex, state.movieExpanded) {
+        if (!state.movieExpanded) null
+        else {
+            val pal = movie.presetPaletteHex.takeIf { it.size >= 5 }
+                ?: listOf(0xFF182B54, 0xFF6D4278, 0xFF157A9E, 0xFFE85D3F, 0xFFFFE3B8)
+            TidalCanvasRenderer.renderCinemaStillOnly(null, movie, pal, 420, 140).asImageBitmap()
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(386.dp)
+            .height(if (state.movieExpanded) 432.dp else 396.dp)
             .clip(RoundedCornerShape(28.dp))
             .border(0.6.dp, Color(0x28FFFFFF), RoundedCornerShape(28.dp))
     ) {
-        // Live continuous 24h natural ocean + exact sun/real-phase moon + single-hue drifting specks
+        // Live continuous 24h curling foam Tidal Wave ocean + larger real-phase moon + single-hue specks
         TidalWaveMiniCanvas(
             celestial = celestial,
             weatherKind = activeWeatherKind,
-            horizonFraction = 0.45f,
-            dotCount = 46,
+            horizonFraction = 0.44f,
+            dotCount = 44,
             modifier = Modifier.fillMaxSize()
         )
 
-        // Seamless deep-water gradient fade for calm line-free legibility
+        // Seamless deep-water gradient fade
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(210.dp)
+                .height(228.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0x66040F1C), Color(0xC9030B14))
+                        colors = listOf(Color.Transparent, Color(0x66040F1C), Color(0xCC030B14))
                     )
                 )
         )
@@ -414,27 +433,26 @@ fun OnePagerPreviewCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 18.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
-            // TOP SKY ROW
+            // ROW 1: Top Sky Header — Weather (centered behind-temp symbol + condition word) & Clock (AM/PM)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top
             ) {
-                // Left: Animated mini weather scene BEHIND temperature + High/Low + City
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(74.dp)
+                        .height(72.dp)
                 ) {
                     BehindTempWeatherScene(
                         kind = activeWeatherKind,
                         modifier = Modifier
-                            .width(136.dp)
-                            .height(74.dp)
+                            .width(120.dp)
+                            .height(72.dp)
                     )
-                    Column(modifier = Modifier.align(Alignment.CenterStart)) {
-                        Row(verticalAlignment = Alignment.Bottom) {
+                    Column(modifier = Modifier.align(Alignment.TopStart).padding(top = 2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = weather?.let { "${it.currentTempC}°" } ?: "--°",
                                 fontFamily = OutfitFamily,
@@ -453,26 +471,24 @@ fun OnePagerPreviewCard(
                                 fontSize = 10.5.sp,
                                 lineHeight = 12.sp,
                                 style = MaterialTheme.typography.labelMedium.tabular(),
-                                color = Color(0xD9FFFBF4),
-                                modifier = Modifier.padding(bottom = 3.dp)
+                                color = Color(0xE0FFFBF4)
                             )
                         }
                         Text(
-                            text = city,
+                            text = "$condWord · $city",
                             fontFamily = GeistFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 11.5.sp,
-                            color = Color(0xE0FFFBF4),
+                            color = Color(0xE8FFFBF4),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                // Right: Airy clock WITH AM / PM
                 Column(
                     horizontalAlignment = Alignment.End,
-                    modifier = Modifier.padding(top = 6.dp)
+                    modifier = Modifier.padding(top = 2.dp)
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
@@ -492,54 +508,52 @@ fun OnePagerPreviewCard(
                             fontWeight = FontWeight.Medium,
                             fontSize = 10.5.sp,
                             letterSpacing = 0.8.sp,
-                            color = Color(0xCCFFFBF4),
-                            modifier = Modifier.padding(bottom = 4.dp)
+                            color = Color(0xD9FFFBF4),
+                            modifier = Modifier.padding(bottom = 5.dp)
                         )
                     }
                     Text(
                         text = dateLabel,
                         fontFamily = GeistFamily,
                         fontSize = 10.5.sp,
-                        color = Color(0xCCFFFBF4)
+                        color = Color(0xD4FFFBF4)
                     )
                 }
             }
 
-            // OPEN 24-HOUR CELESTIAL HORIZON
-            Spacer(Modifier.weight(1f))
-
-            // QUIET AMBIENT ROW (zero lines, zero boxes)
+            // ROW 2: Quiet Ambient Bar moved directly underneath Top Header
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(bitmap = aqiDotBmp, contentDescription = "AQI", modifier = Modifier.size(11.dp))
+                Image(bitmap = aqiDotBmp, contentDescription = "AQI", modifier = Modifier.size(10.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = aqiVal?.toString() ?: "--",
                     fontFamily = GeistFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.5.sp,
+                    fontSize = 11.sp,
                     style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = Color(0xFFEBF5FA)
+                    color = Color(0xFFF0F7FC)
                 )
-                Spacer(Modifier.width(12.dp))
-                Image(bitmap = moonBmp, contentDescription = "Moon", modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(11.dp))
+                Image(bitmap = moonBmp, contentDescription = "Moon", modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = "${moon.illuminationPct}%",
                     fontFamily = GeistFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.5.sp,
+                    fontSize = 11.sp,
                     style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = Color(0xFFEBF5FA)
+                    color = Color(0xFFF0F7FC)
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(11.dp))
                 Text(
                     text = ambientRight,
                     fontFamily = GeistFamily,
-                    fontSize = 11.5.sp,
-                    color = Color(0xD9EBF5FA),
+                    fontSize = 11.sp,
+                    color = Color(0xD9F0F7FC),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -549,128 +563,198 @@ fun OnePagerPreviewCard(
                     contentDescription = "Refresh",
                     tint = Color(0xB3FFFBF4),
                     modifier = Modifier
-                        .size(16.dp)
+                        .size(15.dp)
                         .clickable(onClick = onRefresh)
                 )
             }
 
-            Spacer(Modifier.height(14.dp))
+            // UNINTERRUPTED PANORAMIC 24H CELESTIAL OCEAN WINDOW
+            Spacer(Modifier.weight(1f))
 
-            // FLOATING FOCUS BLOCK (pure negative space — zero lines, zero boxes)
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (!state.movieExpanded) {
+                // Collapsed Focus Block + Expandable Movie Row
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "${state.activeSlot.label.uppercase(Locale.US)}  ›",
+                        fontFamily = GeistFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 9.5.sp,
+                        letterSpacing = 1.6.sp,
+                        color = Color(0xB8FFE0A8),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onSelectSlot(CircadianEngine.nextSlot(state.activeSlot)) }
+                    )
+                    Text(
+                        text = "+",
+                        fontFamily = GeistFamily,
+                        fontSize = 16.sp,
+                        color = Color(0xCCFFFBF4),
+                        modifier = Modifier
+                            .clickable { onQuickCapture(SparkType.TASK) }
+                            .padding(start = 12.dp)
+                    )
+                }
+                Spacer(Modifier.height(3.dp))
+                when (state.activeSlot) {
+                    CircadianSlot.BRIEF -> {
+                        val items = state.cache.briefItems.take(2)
+                        if (items.isEmpty()) {
+                            Text("Tap ↻ to load today's brief.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
+                        } else {
+                            Text(items[0].title, fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            if (items.size > 1) {
+                                Spacer(Modifier.height(3.dp))
+                                Text(items[1].title, fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    CircadianSlot.TASKS -> {
+                        val items = state.tasks.sortedBy { it.completed }.take(2)
+                        if (items.isEmpty()) {
+                            Text("Clear horizon — tap + to add.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
+                        } else {
+                            items.forEachIndexed { idx, t ->
+                                Text(
+                                    text = "${if (t.completed) "☑" else "○"}  ${t.text}",
+                                    fontFamily = GeistFamily,
+                                    fontWeight = if (idx == 0) FontWeight.Medium else FontWeight.Normal,
+                                    fontSize = if (idx == 0) 12.5.sp else 11.5.sp,
+                                    color = if (idx == 0) Color(0xFFF7F6F2) else Color(0xFFB8CCD8),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                    CircadianSlot.TONIGHT -> {
+                        Text(
+                            text = weather?.let { "Golden hour ${it.goldenHourLabel} · Sunset ${it.sunsetLabel}" } ?: "Golden hour syncing…",
+                            fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = aqi?.let { "Air ${it.valueFor(state.settings.aqiScale)} · ${it.advice}" } ?: "",
+                            fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    CircadianSlot.NIGHT -> {
+                        Text(
+                            text = weather?.tomorrowHighC?.let { "Tomorrow ${weather.tomorrowLowC}° / ${it}°" } ?: "Forecast syncing…",
+                            fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = "Full moon in ${moon.daysToFullMoon}d",
+                            fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                val badge = if (isWatch) "Watchlist · " else if (movie.onWatchlist && movie.inTheatres) "★ " else ""
+                val rate = movie.rating?.let { " ${String.format(Locale.US, "%.1f", it)}" }.orEmpty()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onToggleMovieExpanded),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "$badge${movie.title} · ${movie.language}$rate",
+                        fontFamily = GeistFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 11.5.sp,
+                        color = Color(0xFFDCE8F0),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text("▾", fontSize = 12.sp, color = Color(0xCCFFFBF4), modifier = Modifier.padding(horizontal = 6.dp))
+                    Text(
+                        text = "⇄",
+                        fontSize = 11.5.sp,
+                        color = Color(0x99FFFBF4),
+                        modifier = Modifier.clickable(onClick = onToggleMoviesTab).padding(horizontal = 5.dp)
+                    )
+                    Text(
+                        text = "↻",
+                        fontSize = 11.5.sp,
+                        color = Color(0x99FFFBF4),
+                        modifier = Modifier.clickable(onClick = onShuffleMovies).padding(start = 5.dp)
+                    )
+                }
+            } else {
+                // Expanded Inline Cinema Frame Card
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (isWatch) "CINEMA · WATCHLIST" else "CINEMA · THEATRES",
+                        fontFamily = GeistFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 9.5.sp,
+                        letterSpacing = 1.6.sp,
+                        color = Color(0xB8FFE0A8),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = "⇄", fontSize = 11.5.sp, color = Color(0xCCFFFBF4),
+                        modifier = Modifier.clickable(onClick = onToggleMoviesTab).padding(horizontal = 6.dp)
+                    )
+                    Text(
+                        text = "↻", fontSize = 11.5.sp, color = Color(0xCCFFFBF4),
+                        modifier = Modifier.clickable(onClick = onShuffleMovies).padding(horizontal = 6.dp)
+                    )
+                    Text(
+                        text = "▴", fontSize = 13.sp, color = Color(0xE6FFFBF4),
+                        modifier = Modifier.clickable(onClick = onToggleMovieExpanded).padding(start = 6.dp)
+                    )
+                }
+                if (stillBmp != null) {
+                    Spacer(Modifier.height(7.dp))
+                    Image(
+                        bitmap = stillBmp,
+                        contentDescription = movie.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(92.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                    )
+                }
+                Spacer(Modifier.height(7.dp))
                 Text(
-                    text = "${state.activeSlot.label.uppercase(Locale.US)}  ›",
-                    fontFamily = GeistFamily,
+                    text = movie.title,
+                    fontFamily = OutfitFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 9.5.sp,
-                    letterSpacing = 1.6.sp,
-                    color = Color(0xB8FFE0A8),
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onSelectSlot(CircadianEngine.nextSlot(state.activeSlot)) }
-                )
-                Text(
-                    text = "+",
-                    fontFamily = GeistFamily,
-                    fontSize = 16.sp,
-                    color = Color(0xCCFFFBF4),
-                    modifier = Modifier
-                        .clickable { onQuickCapture(SparkType.TASK) }
-                        .padding(start = 12.dp)
-                )
-            }
-            Spacer(Modifier.height(3.dp))
-            when (state.activeSlot) {
-                CircadianSlot.BRIEF -> {
-                    val items = state.cache.briefItems.take(2)
-                    if (items.isEmpty()) {
-                        Text("Tap ↻ to load today's brief.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
-                    } else {
-                        Text(items[0].title, fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (items.size > 1) {
-                            Spacer(Modifier.height(3.dp))
-                            Text(items[1].title, fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-                CircadianSlot.TASKS -> {
-                    val items = state.tasks.sortedBy { it.completed }.take(2)
-                    if (items.isEmpty()) {
-                        Text("Clear horizon — tap + to add.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
-                    } else {
-                        items.forEachIndexed { idx, t ->
-                            Text(
-                                text = "${if (t.completed) "☑" else "○"}  ${t.text}",
-                                fontFamily = GeistFamily,
-                                fontWeight = if (idx == 0) FontWeight.Medium else FontWeight.Normal,
-                                fontSize = if (idx == 0) 12.5.sp else 11.5.sp,
-                                color = if (idx == 0) Color(0xFFF7F6F2) else Color(0xFFB8CCD8),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-                CircadianSlot.TONIGHT -> {
-                    Text(
-                        text = weather?.let { "Golden hour ${it.goldenHourLabel} · Sunset ${it.sunsetLabel}" } ?: "Golden hour syncing…",
-                        fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = aqi?.let { "Air ${it.valueFor(state.settings.aqiScale)} · ${it.advice}" } ?: "",
-                        fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                }
-                CircadianSlot.NIGHT -> {
-                    Text(
-                        text = weather?.tomorrowHighC?.let { "Tomorrow ${weather.tomorrowLowC}° / ${it}°" } ?: "Forecast syncing…",
-                        fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        text = "Full moon in ${moon.daysToFullMoon}d",
-                        fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // QUIET MOVIE WHISPER
-            val isWatch = state.activeMoviesTab == MoviesTab.WATCHLIST
-            val combinedWatch = state.customWatchlist + state.cache.letterboxdWatchlist
-            val pool = if (isWatch) combinedWatch.ifEmpty { CuratedFallbackMovies }
-            else state.cache.theatreMovies.ifEmpty { combinedWatch.ifEmpty { CuratedFallbackMovies } }
-            val m0 = pool[state.moviesShuffleSeed.coerceAtLeast(0) % pool.size]
-            val badge = if (isWatch) "Watchlist · " else if (m0.onWatchlist && m0.inTheatres) "★ " else ""
-            val rate = m0.rating?.let { " ${String.format(Locale.US, "%.1f", it)}" }.orEmpty()
-
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "$badge${m0.title} · ${m0.language}$rate",
-                    fontFamily = GeistFamily,
-                    fontSize = 11.5.sp,
-                    color = Color(0xFFC2D5E0),
+                    fontSize = 15.sp,
+                    color = Color(0xFFFFFBF4),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                    overflow = TextOverflow.Ellipsis
                 )
+                val metaParts = buildList {
+                    if (movie.director.isNotBlank()) add(movie.director)
+                    if (movie.year.isNotBlank()) add(movie.year)
+                    if (movie.runtimeMin != null) add("${movie.runtimeMin}m")
+                    if (movie.rating != null) add("★ ${String.format(Locale.US, "%.1f", movie.rating)}")
+                    add(movie.language)
+                }.joinToString(" · ")
                 Text(
-                    text = "⇄",
-                    fontSize = 11.5.sp,
-                    color = Color(0x99FFFBF4),
-                    modifier = Modifier
-                        .clickable(onClick = onToggleMoviesTab)
-                        .padding(start = 10.dp, end = 4.dp)
+                    text = metaParts,
+                    fontFamily = GeistFamily,
+                    fontSize = 10.5.sp,
+                    color = Color(0xFFC0D6E4),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
+                Spacer(Modifier.height(3.dp))
                 Text(
-                    text = "↻",
-                    fontSize = 11.5.sp,
-                    color = Color(0x99FFFBF4),
-                    modifier = Modifier
-                        .clickable(onClick = onShuffleMovies)
-                        .padding(start = 6.dp)
+                    text = movie.overview.ifBlank { "Tap still to open booking or Letterboxd details." },
+                    fontFamily = GeistFamily,
+                    fontSize = 11.sp,
+                    lineHeight = 14.5.sp,
+                    color = Color(0xFFDCE8F0),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

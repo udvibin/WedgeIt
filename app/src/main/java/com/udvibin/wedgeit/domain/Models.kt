@@ -301,6 +301,7 @@ data class WedgeItUiState(
     val activeMoviesTab: MoviesTab = MoviesTab.THEATRES,
     val moviesShuffleSeed: Int = 0,
     val cinemaFrameIndex: Int = 0,
+    val movieExpanded: Boolean = false,
     val isRefreshing: Boolean = false,
     val moon: MoonPhaseInfo = MoonPhaseCalculator.calculate(System.currentTimeMillis()),
     val resolvedMood: ResolvedMood = ResolvedMood.SUMMER_DAY,
@@ -322,6 +323,20 @@ fun mapWeatherToAnimKind(code: Int, isDay: Boolean, aqiVal: Int? = null): Weathe
     aqiVal != null && aqiVal >= 220 -> WeatherAnimKind.HAZE_FOG
     isDay -> WeatherAnimKind.CLEAR_DAY
     else -> WeatherAnimKind.CLEAR_NIGHT
+}
+
+fun weatherCodeToShortWord(code: Int): String = when (code) {
+    0 -> "Clear"
+    1 -> "Fair"
+    2 -> "Cloudy"
+    3 -> "Overcast"
+    45, 48 -> "Haze"
+    51, 53, 55, 56, 57 -> "Drizzle"
+    61, 63, 65, 66, 67 -> "Rain"
+    71, 73, 75, 77 -> "Snow"
+    80, 81, 82 -> "Showers"
+    95, 96, 99 -> "Storm"
+    else -> "Breeze"
 }
 
 fun weatherCodeToLabel(code: Int): String = when (code) {

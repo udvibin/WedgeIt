@@ -95,13 +95,14 @@ object TidalCanvasRenderer {
             }
         }
 
-        // 3. Exact-position Sun along the real solar arc
+        // 3. Exact-position Sun along the real solar arc (framed cleanly in open panoramic window)
         if (celestial.sunAlpha > 0.01f) {
             val dim = (1f - celestial.cloudCover * 0.42f).coerceIn(0.45f, 1f)
             val a = celestial.sunAlpha * dim
             val sx = celestial.sunXFrac * width
-            val sy = (celestial.sunYFrac / 0.48f) * horizonY
-            val sr = width * 0.072f
+            val arcLift = sin(Math.PI * celestial.sunProgress).toFloat()
+            val sy = horizonY - (arcLift * height * 0.14f)
+            val sr = width * 0.064f
             c.drawCircle(
                 sx, sy, sr * 4.2f,
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
@@ -126,19 +127,20 @@ object TidalCanvasRenderer {
             )
         }
 
-        // 4. Real phase-accurate Moon gliding across the night sky
+        // 4. Real phase-accurate Moon gliding cleanly in the open window below the ambient bar
         if (celestial.moonAlpha > 0.01f) {
-            val dim = (1f - celestial.cloudCover * 0.46f).coerceIn(0.42f, 1f)
+            val dim = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
             val a = celestial.moonAlpha * dim
             val mx = celestial.moonXFrac * width
-            val my = (celestial.moonYFrac / 0.46f) * horizonY
+            val arcLift = sin(Math.PI * celestial.moonProgress).toFloat()
+            val my = horizonY - (arcLift * height * 0.14f)
             val mr = width * 0.056f
             c.drawCircle(
-                mx, my, mr * 3.1f,
+                mx, my, mr * 3.4f,
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
                     shader = RadialGradient(
-                        mx, my, mr * 3.1f,
-                        intArrayOf(adjustAlpha(celestial.sunGlow.toInt(), 0.34f * a), Color.TRANSPARENT),
+                        mx, my, mr * 3.4f,
+                        intArrayOf(adjustAlpha(0xFFCDE6FA.toInt(), 0.36f * a), Color.TRANSPARENT),
                         floatArrayOf(0f, 1f),
                         Shader.TileMode.CLAMP
                     )
@@ -147,9 +149,9 @@ object TidalCanvasRenderer {
             val clip = Path().apply { addCircle(mx, my, mr, Path.Direction.CW) }
             c.save()
             c.clipPath(clip)
-            val dark = skyColors.first()
-            c.drawCircle(mx, my, mr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(dark, 0.65f * a) })
-            val lit = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(0xFFF4F7FA.toInt(), 0.94f * a) }
+            val earthshine = 0xFF1A2F47.toInt()
+            c.drawCircle(mx, my, mr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(earthshine, 0.24f * a) })
+            val lit = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(0xFFF6F9FC.toInt(), 0.96f * a) }
             val rect = RectF(mx - mr, my - mr, mx + mr, my + mr)
             if (moon.phaseFraction <= 0.5) c.drawArc(rect, -90f, 180f, true, lit)
             else c.drawArc(rect, 90f, 180f, true, lit)
@@ -159,7 +161,7 @@ object TidalCanvasRenderer {
             c.drawOval(
                 termRect,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = if (cosA > 0f) adjustAlpha(dark, 0.72f * a) else adjustAlpha(0xFFF4F7FA.toInt(), 0.94f * a)
+                    color = if (cosA > 0f) adjustAlpha(earthshine, 0.26f * a) else adjustAlpha(0xFFF6F9FC.toInt(), 0.96f * a)
                 }
             )
             c.restore()
@@ -368,6 +370,52 @@ object TidalCanvasRenderer {
                 strokeWidth = 1.1f
             }
         )
+        return bmp
+    }
+
+    /**
+     * Clean widescreen film still + 5-color grading strip WITHOUT overlapping title text,
+     * used inside the One-Pager's inline expandable Cinema Card.
+     */
+    fun renderCinemaStillOnly(
+        backdrop: Bitmap?,
+        movie: MovieItem,
+        palette: List<Long>,
+        width: Int = 420,
+        height: Int = 148
+    ): Bitmap {
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val stripHeight = 16f
+        val artHeight = height - stripHeight
+
+        if (backdrop != null && !backdrop.isRecycled) {
+            val srcRatio = backdrop.width.toFloat() / backdrop.height.toFloat()
+            val dstRatio = width / artHeight
+            val srcRect = if (srcRatio > dstRatio) {
+                val newW = (backdrop.height * dstRatio).toInt()
+                val left = (backdrop.width - newW) / 2
+                android.graphics.Rect(left, 0, left + newW, backdrop.height)
+            } else {
+                val newH = (backdrop.width / dstRatio).toInt()
+                val top = (backdrop.height - newH) / 2
+                android.graphics.Rect(0, top, backdrop.width, top + newH)
+            }
+            c.drawBitmap(backdrop, srcRect, RectF(0f, 0f, width.toFloat(), artHeight), Paint(Paint.FILTER_BITMAP_FLAG))
+        } else {
+            drawProceduralFilmStill(c, width.toFloat(), artHeight, palette, movie.presetArtStyle)
+        }
+
+        val colors = if (palette.size >= 5) palette.take(5) else listOf(
+            0xFF182B54, 0xFFE85D3F, 0xFFF9B248, 0xFF157A9E, 0xFFFFE3B8
+        )
+        val segW = width / colors.size.toFloat()
+        val sepPaint = Paint().apply { color = 0x38000000; strokeWidth = 1f }
+        colors.forEachIndexed { idx, col ->
+            val left = idx * segW
+            c.drawRect(left, artHeight, left + segW + 1f, height.toFloat(), Paint().apply { color = col.toInt() })
+            if (idx > 0) c.drawLine(left, artHeight, left, height.toFloat(), sepPaint)
+        }
         return bmp
     }
 

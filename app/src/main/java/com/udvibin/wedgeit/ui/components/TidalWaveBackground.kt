@@ -274,12 +274,13 @@ private fun DrawScope.drawCelestialOcean(
         }
     }
 
-    // 3. Exact-position Sun along the 24h solar arc
+    // 3. Exact-position Sun along the 24h solar arc (framed cleanly in open ocean sky window)
     if (celestial.sunAlpha > 0.01f) {
         val dimByCloud = (1f - celestial.cloudCover * 0.42f).coerceIn(0.45f, 1f)
         val sx = celestial.sunXFrac * w
-        val sy = (celestial.sunYFrac / 0.48f) * horizonY
-        val sr = minOf(w, h) * if (isMini) 0.068f else 0.056f
+        val arcLift = sin(PI * celestial.sunProgress).toFloat()
+        val sy = horizonY - arcLift * h * (if (isMini) 0.14f else 0.18f)
+        val sr = minOf(w, h) * if (isMini) 0.060f else 0.052f
         val a = celestial.sunAlpha * dimByCloud
         drawCircle(
             brush = Brush.radialGradient(
@@ -305,20 +306,21 @@ private fun DrawScope.drawCelestialOcean(
         )
     }
 
-    // 4. Phase-accurate Moon gliding along the night arc
+    // 4. Phase-accurate Moon gliding cleanly in the open window below the ambient bar
     if (celestial.moonAlpha > 0.01f) {
-        val dimByCloud = (1f - celestial.cloudCover * 0.48f).coerceIn(0.4f, 1f)
+        val dimByCloud = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
         val mx = celestial.moonXFrac * w
-        val my = (celestial.moonYFrac / 0.46f) * horizonY
-        val mr = minOf(w, h) * if (isMini) 0.056f else 0.044f
+        val arcLift = sin(PI * celestial.moonProgress).toFloat()
+        val my = horizonY - arcLift * h * (if (isMini) 0.14f else 0.18f)
+        val mr = minOf(w, h) * if (isMini) 0.052f else 0.046f
         drawPhaseMoon(
             cx = mx,
             cy = my,
             r = mr,
             phaseFraction = celestial.moonPhaseFraction,
             alpha = celestial.moonAlpha * dimByCloud,
-            glowColor = sunGlow,
-            shadowColor = skyColors.first()
+            glowColor = Color(0xFFCDE6FA),
+            shadowColor = Color(0xFF1A2F47)
         )
     }
 
@@ -392,22 +394,23 @@ private fun DrawScope.drawCelestialOcean(
         size = Size(w, h - horizonY + h * 0.015f)
     )
 
-    // 9. Five multi-harmonic natural ocean swells (ZERO thick cartoon outline wires!)
+    // 9. Five curling Tidal Wave ocean swells with calligraphic white sea foam caps
     val oceanSpan = h - horizonY
-    drawNaturalSwell(w, h, horizonY + oceanSpan * 0.02f, (if (isMini) 5f else 8f), 0.0085f, timeSec * 0.38f, 0.2f, seaBack, seaMid, glitterCol, 0.14f)
-    drawNaturalSwell(w, h, horizonY + oceanSpan * 0.16f, (if (isMini) 7f else 11f), 0.0102f, -timeSec * 0.46f + 1.4f, 1.8f, seaMid.copy(alpha = 0.88f), seaFront, glitterCol, 0.16f)
+    val foamCol = if (celestial.isDaylight) Color.White else if (celestial.waveAvdTier == ResolvedMood.GOLDEN_HOUR) Color(0xFFFFF4DE) else Color(0xFFE4F4FF)
+    drawExoticSwell(w, h, horizonY + oceanSpan * 0.03f, (if (isMini) 6f else 10f), 0.010f, timeSec * 0.42f, seaBack, seaMid, foamCol, 0f)
+    drawExoticSwell(w, h, horizonY + oceanSpan * 0.17f, (if (isMini) 9f else 14f), 0.0115f, -timeSec * 0.54f + 1.6f, seaMid.copy(alpha = 0.90f), seaFront, foamCol, 0.42f)
 
     // Shimmering sun/moon glitter path dancing across the ocean waves
     val lightX = celestial.activeLightXFrac * w
-    val glitterAlphaScale = if (celestial.sunAlpha > 0.2f) 0.55f else if (celestial.moonAlpha > 0.2f) 0.38f else 0.18f
+    val glitterAlphaScale = if (celestial.sunAlpha > 0.2f) 0.56f else if (celestial.moonAlpha > 0.2f) 0.46f else 0.20f
     glitter.forEach { g ->
-        val gy = horizonY + g.yFrac * (oceanSpan * 0.56f)
+        val gy = horizonY + g.yFrac * (oceanSpan * 0.58f)
         val drift = sin(timeSec * g.speed + g.phase) * (if (isMini) 5f else 9f)
         val gx = lightX + g.xSpread * w + drift
         val pulse = 0.30f + 0.70f * (0.5f + 0.5f * sin(timeSec * (g.speed * 1.4f) + g.phase))
         val barW = g.widthDp.dp.toPx() * (0.65f + 0.35f * pulse)
         drawLine(
-            color = glitterCol.copy(alpha = glitterAlphaScale * pulse * (1f - g.yFrac * 0.48f)),
+            color = glitterCol.copy(alpha = glitterAlphaScale * pulse * (1f - g.yFrac * 0.44f)),
             start = Offset(gx - barW / 2f, gy),
             end = Offset(gx + barW / 2f, gy),
             strokeWidth = (1.1f + g.yFrac * 1.0f).dp.toPx(),
@@ -415,9 +418,9 @@ private fun DrawScope.drawCelestialOcean(
         )
     }
 
-    drawNaturalSwell(w, h, horizonY + oceanSpan * 0.33f, (if (isMini) 8f else 13f), 0.0118f, timeSec * 0.58f + 3.2f, 2.5f, seaFront.copy(alpha = 0.84f), seaDeep, glitterCol, 0.11f)
-    drawNaturalSwell(w, h, horizonY + oceanSpan * 0.54f, (if (isMini) 7f else 11f), 0.0135f, -timeSec * 0.68f + 4.9f, 0.8f, seaFront.copy(alpha = 0.92f), seaDeep, glitterCol, 0.07f)
-    drawNaturalSwell(w, h, horizonY + oceanSpan * 0.76f, (if (isMini) 5f else 9f), 0.015f, timeSec * 0.74f + 1.1f, 3.6f, seaDeep.copy(alpha = 0.96f), seaDeep, glitterCol, 0.04f)
+    drawExoticSwell(w, h, horizonY + oceanSpan * 0.34f, (if (isMini) 11f else 16f), 0.013f, timeSec * 0.66f + 3.4f, seaFront.copy(alpha = 0.88f), seaDeep, foamCol, 0.74f)
+    drawExoticSwell(w, h, horizonY + oceanSpan * 0.55f, (if (isMini) 9f else 13f), 0.0145f, -timeSec * 0.74f + 0.9f, seaFront.copy(alpha = 0.94f), seaDeep, foamCol, 0.44f)
+    drawExoticSwell(w, h, horizonY + oceanSpan * 0.78f, (if (isMini) 6f else 10f), 0.016f, timeSec * 0.78f + 2.4f, seaDeep.copy(alpha = 0.97f), seaDeep, foamCol, 0f)
 
     // 10. Delicate slanted rain streaks when Weather == Rain
     if (weatherKind == WeatherAnimKind.RAIN) {
@@ -473,8 +476,8 @@ private fun DrawScope.drawPhaseMoon(
 
     val discPath = Path().apply { addOval(Rect(cx - r, cy - r, cx + r, cy + r)) }
     clipPath(discPath) {
-        drawCircle(color = shadowColor.copy(alpha = 0.55f * alpha), radius = r, center = Offset(cx, cy))
-        val lit = Color(0xFFF3F6FA).copy(alpha = 0.94f * alpha)
+        drawCircle(color = shadowColor.copy(alpha = 0.22f * alpha), radius = r, center = Offset(cx, cy))
+        val lit = Color(0xFFF6F9FC).copy(alpha = 0.96f * alpha)
         val oval = Rect(cx - r, cy - r, cx + r, cy + r)
         if (phaseFraction <= 0.5) {
             drawArc(color = lit, startAngle = -90f, sweepAngle = 180f, useCenter = true, topLeft = oval.topLeft, size = oval.size)
@@ -483,34 +486,35 @@ private fun DrawScope.drawPhaseMoon(
         }
         val cosA = cos(2.0 * PI * phaseFraction).toFloat()
         val rx = abs(cosA) * r
-        val termColor = if (cosA > 0f) shadowColor.copy(alpha = 0.72f * alpha) else lit
+        val termColor = if (cosA > 0f) shadowColor.copy(alpha = 0.24f * alpha) else lit
         drawOval(color = termColor, topLeft = Offset(cx - rx, cy - r), size = Size(rx * 2f, r * 2f))
     }
 }
 
-private fun DrawScope.drawNaturalSwell(
+private fun DrawScope.drawExoticSwell(
     w: Float,
     h: Float,
     baseY: Float,
     ampPx: Float,
     freq: Float,
     phase: Float,
-    harmonicShift: Float,
     topColor: Color,
     bottomColor: Color,
-    sheenColor: Color,
-    sheenAlpha: Float
+    foamColor: Color,
+    foamStrength: Float
 ) {
-    val step = 14f
+    val step = 12f
+    fun waveY(x: Float): Float {
+        val t = x * freq + phase
+        val v = (0.56f * sin(t)) - (0.24f * sin(2f * t - 0.65f)) + (0.11f * sin(3f * t - 1.15f))
+        return baseY - v * ampPx
+    }
+
     val fill = Path().apply {
         moveTo(0f, h)
         var x = 0f
         while (x <= w + step) {
-            val y = baseY +
-                0.56f * sin(x * freq + phase) * ampPx +
-                0.28f * sin(x * freq * 2.05f - phase * 1.15f + harmonicShift) * ampPx +
-                0.14f * cos(x * freq * 0.48f + phase * 0.55f) * ampPx
-            lineTo(x, y)
+            lineTo(x, waveY(x))
             x += step
         }
         lineTo(w, h)
@@ -525,22 +529,47 @@ private fun DrawScope.drawNaturalSwell(
         )
     )
 
-    if (sheenAlpha > 0.01f) {
-        val crest = Path().apply {
-            var x = 0f
-            while (x <= w + step) {
-                val y = baseY +
-                    0.56f * sin(x * freq + phase) * ampPx +
-                    0.28f * sin(x * freq * 2.05f - phase * 1.15f + harmonicShift) * ampPx +
-                    0.14f * cos(x * freq * 0.48f + phase * 0.55f) * ampPx
-                if (x == 0f) moveTo(x, y) else lineTo(x, y)
-                x += step
-            }
+    // Variable-thickness calligraphic white sea foam cap hugging only the curling crests
+    if (foamStrength > 0.02f) {
+        val maxThick = 4.6.dp.toPx() * foamStrength
+        val xs = mutableListOf<Float>()
+        val yTop = mutableListOf<Float>()
+        val yBot = mutableListOf<Float>()
+        var x = 0f
+        while (x <= w + step) {
+            val t = x * freq + phase
+            val y = waveY(x)
+            val crest = maxOf(0f, sin(t + 0.35f))
+            val thick = (crest * crest) * maxThick
+            xs.add(x)
+            yTop.add(y - thick * 0.25f)
+            yBot.add(y + thick * 0.90f)
+            x += step
         }
-        drawPath(
-            path = crest,
-            color = sheenColor.copy(alpha = sheenAlpha),
-            style = Stroke(width = 0.85.dp.toPx())
-        )
+        val foamCap = Path().apply {
+            moveTo(xs.first(), yTop.first())
+            for (i in 1 until xs.size) lineTo(xs[i], yTop[i])
+            for (i in xs.lastIndex downTo 0) lineTo(xs[i], yBot[i])
+            close()
+        }
+        drawPath(foamCap, color = foamColor.copy(alpha = (0.72f * foamStrength).coerceIn(0f, 0.80f)))
+
+        // Delicate lacy trailing foam ribbons below curling shoulders
+        var lx = 16f
+        while (lx < w - 16f) {
+            val t = lx * freq + phase
+            if (sin(t + 0.2f) > 0.15f) {
+                val ly = waveY(lx) + 6.dp.toPx()
+                val len = (10f + 16f * sin(t + 0.2f)).dp.toPx()
+                drawLine(
+                    color = foamColor.copy(alpha = 0.26f * foamStrength),
+                    start = Offset(lx, ly),
+                    end = Offset(lx + len, ly),
+                    strokeWidth = 1.1.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+            lx += 48f
+        }
     }
 }

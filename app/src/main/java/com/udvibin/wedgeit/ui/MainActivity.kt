@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                     aqiValue = aqiVal,
                     weatherCode = weatherCodeForAnim,
                     forcedHourFloat = scrubHour,
-                    forcedMood = if (scrubHour != null) com.udvibin.wedgeit.domain.TidalMood.AUTO else state.settings.tidalMood
+                    forcedMood = com.udvibin.wedgeit.domain.TidalMood.AUTO
                 )
             }
             val activeWeatherKind = previewWeather ?: run {
@@ -294,6 +294,7 @@ class MainActivity : ComponentActivity() {
                                             onSelectSlot = { slot -> scope.launch { app.container.setOnePagerSlot(slot) } },
                                             onToggleMoviesTab = { scope.launch { app.container.toggleMoviesTab() } },
                                             onShuffleMovies = { scope.launch { app.container.shuffleMovies() } },
+                                            onToggleMovieExpanded = { scope.launch { app.container.toggleMovieExpanded() } },
                                             onShuffleCinema = { scope.launch { app.container.shuffleCinemaFrame() } },
                                             onDismissRadar = { scope.launch { app.container.dismissCurrentRadarDrops() } },
                                             onQuickCapture = { type ->
