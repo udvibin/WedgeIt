@@ -101,8 +101,8 @@ object TidalCanvasRenderer {
             val a = celestial.sunAlpha * dim
             val sx = celestial.sunXFrac * width
             val arcLift = sin(Math.PI * celestial.sunProgress).toFloat()
-            val sy = horizonY - (arcLift * height * 0.14f)
-            val sr = width * 0.064f
+            val sy = horizonY - height * (0.04f + arcLift * 0.11f)
+            val sr = width * 0.056f
             c.drawCircle(
                 sx, sy, sr * 4.2f,
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
@@ -127,44 +127,89 @@ object TidalCanvasRenderer {
             )
         }
 
-        // 4. Real phase-accurate Moon gliding cleanly in the open window below the ambient bar
+        // 4. Painterly real-phase Moon — unlit side melts transparently into the night sky (zero Yin-Yang disc!)
         if (celestial.moonAlpha > 0.01f) {
             val dim = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
             val a = celestial.moonAlpha * dim
             val mx = celestial.moonXFrac * width
             val arcLift = sin(Math.PI * celestial.moonProgress).toFloat()
-            val my = horizonY - (arcLift * height * 0.14f)
-            val mr = width * 0.056f
+            val my = horizonY - height * (0.04f + arcLift * 0.11f)
+            val mr = width * 0.046f
+
+            // Soft feathered moonlight corona
             c.drawCircle(
-                mx, my, mr * 3.4f,
+                mx, my, mr * 4.0f,
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
                     shader = RadialGradient(
-                        mx, my, mr * 3.4f,
-                        intArrayOf(adjustAlpha(0xFFCDE6FA.toInt(), 0.36f * a), Color.TRANSPARENT),
-                        floatArrayOf(0f, 1f),
+                        mx, my, mr * 4.0f,
+                        intArrayOf(
+                            adjustAlpha(0xFFCDE2F6.toInt(), 0.30f * a),
+                            adjustAlpha(0xFF8FB8DC.toInt(), 0.10f * a),
+                            Color.TRANSPARENT
+                        ),
+                        floatArrayOf(0f, 0.42f, 1f),
                         Shader.TileMode.CLAMP
                     )
                 }
             )
-            val clip = Path().apply { addCircle(mx, my, mr, Path.Direction.CW) }
-            c.save()
-            c.clipPath(clip)
-            val earthshine = 0xFF1A2F47.toInt()
-            c.drawCircle(mx, my, mr, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(earthshine, 0.24f * a) })
-            val lit = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(0xFFF6F9FC.toInt(), 0.96f * a) }
-            val rect = RectF(mx - mr, my - mr, mx + mr, my + mr)
-            if (moon.phaseFraction <= 0.5) c.drawArc(rect, -90f, 180f, true, lit)
-            else c.drawArc(rect, 90f, 180f, true, lit)
-            val cosA = cos(2.0 * Math.PI * moon.phaseFraction).toFloat()
+
+            // Draw only the softly illuminated lunar phase via DST_OUT masking so the night sky shines through cleanly
+            val layerBounds = RectF(mx - mr * 1.2f, my - mr * 1.2f, mx + mr * 1.2f, my + mr * 1.2f)
+            val layerId = c.saveLayer(layerBounds, null)
+            val moonPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = RadialGradient(
+                    mx - mr * 0.22f, my - mr * 0.22f, mr * 1.35f,
+                    intArrayOf(adjustAlpha(0xFFFFFDF7.toInt(), 0.98f * a), adjustAlpha(0xFFD2E2F0.toInt(), 0.88f * a)),
+                    floatArrayOf(0f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+            c.drawCircle(mx, my, mr, moonPaint)
+
+            // Subtle faint lunar maria patches
+            val mariaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(0xFF284866.toInt(), 0.09f * a) }
+            c.drawCircle(mx - mr * 0.25f, my - mr * 0.18f, mr * 0.28f, mariaPaint)
+            c.drawCircle(mx + mr * 0.12f, my + mr * 0.20f, mr * 0.24f, mariaPaint)
+            c.drawCircle(mx - mr * 0.08f, my + mr * 0.32f, mr * 0.16f, mariaPaint)
+
+            // Carve out the unlit portion cleanly to transparent (never an opaque black half-disc!)
+            val f = moon.phaseFraction
+            val cosA = cos(2.0 * Math.PI * f).toFloat() // +1 new, 0 quarter, -1 full
+            val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
+            }
+            val discRect = RectF(mx - mr - 1f, my - mr - 1f, mx + mr + 1f, my + mr + 1f)
             val rx = abs(cosA) * mr
-            val termRect = RectF(mx - rx, my - mr, mx + rx, my + mr)
-            c.drawOval(
-                termRect,
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = if (cosA > 0f) adjustAlpha(earthshine, 0.26f * a) else adjustAlpha(0xFFF6F9FC.toInt(), 0.96f * a)
+            val termRect = RectF(mx - rx, my - mr - 1f, mx + rx, my + mr + 1f)
+
+            if (f <= 0.5) {
+                // Waxing: left side is dark
+                c.drawArc(discRect, 90f, 180f, true, clearPaint)
+                if (cosA > 0f) {
+                    // Crescent: also carve central ellipse on the lit right half
+                    c.drawOval(termRect, clearPaint)
+                } else {
+                    // Gibbous: add back lit ellipse on the left side
+                    val addPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                        shader = moonPaint.shader
+                    }
+                    c.drawOval(termRect, addPaint)
                 }
-            )
-            c.restore()
+            } else {
+                // Waning: right side is dark
+                c.drawArc(discRect, -90f, 180f, true, clearPaint)
+                if (cosA > 0f) {
+                    // Crescent: carve central ellipse on the lit left half
+                    c.drawOval(termRect, clearPaint)
+                } else {
+                    // Gibbous: add back lit ellipse on the right side
+                    val addPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                        shader = moonPaint.shader
+                    }
+                    c.drawOval(termRect, addPaint)
+                }
+            }
+            c.restoreToCount(layerId)
         }
 
         // 5. Ocean base gradient below horizon

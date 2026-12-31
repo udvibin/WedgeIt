@@ -9,69 +9,71 @@
             android:viewportWidth="360"
             android:viewportHeight="540">
 
-            <group android:name="dust">
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.34" android:pathData="M24.7,231.1 h1.6 v1.6 h-1.6 Z M384.7,231.1 h1.6 v1.6 h-1.6 Z M34.1,388.8 h1.6 v1.6 h-1.6 Z M394.1,388.8 h1.6 v1.6 h-1.6 Z M218.7,115.8 h1.6 v1.6 h-1.6 Z M578.7,115.8 h1.6 v1.6 h-1.6 Z M318.6,44.1 h1.6 v1.6 h-1.6 Z M678.6,44.1 h1.6 v1.6 h-1.6 Z M52.4,308.5 h1.6 v1.6 h-1.6 Z M412.4,308.5 h1.6 v1.6 h-1.6 Z M23.7,416.2 h1.6 v1.6 h-1.6 Z M383.7,416.2 h1.6 v1.6 h-1.6 Z M1.2,158.9 h1.6 v1.6 h-1.6 Z M361.2,158.9 h1.6 v1.6 h-1.6 Z M285.3,262.2 h1.6 v1.6 h-1.6 Z M645.3,262.2 h1.6 v1.6 h-1.6 Z M93.4,282.7 h1.6 v1.6 h-1.6 Z M453.4,282.7 h1.6 v1.6 h-1.6 Z M91,429.5 h1.6 v1.6 h-1.6 Z M451,429.5 h1.6 v1.6 h-1.6 Z M212.9,70.7 h1.6 v1.6 h-1.6 Z M572.9,70.7 h1.6 v1.6 h-1.6 Z M238.7,321.3 h1.6 v1.6 h-1.6 Z M598.7,321.3 h1.6 v1.6 h-1.6 Z M42,229.8 h1.6 v1.6 h-1.6 Z M402,229.8 h1.6 v1.6 h-1.6 Z M122.8,6.2 h1.6 v1.6 h-1.6 Z M482.8,6.2 h1.6 v1.6 h-1.6 Z M315.3,225.8 h1.6 v1.6 h-1.6 Z M675.3,225.8 h1.6 v1.6 h-1.6 Z M285.3,147.8 h1.6 v1.6 h-1.6 Z M645.3,147.8 h1.6 v1.6 h-1.6 Z M238.4,126.4 h1.6 v1.6 h-1.6 Z M598.4,126.4 h1.6 v1.6 h-1.6 Z M268.6,273.5 h1.6 v1.6 h-1.6 Z M628.6,273.5 h1.6 v1.6 h-1.6 Z M94.2,202.3 h1.6 v1.6 h-1.6 Z M454.2,202.3 h1.6 v1.6 h-1.6 Z M272.8,387.5 h1.6 v1.6 h-1.6 Z M632.8,387.5 h1.6 v1.6 h-1.6 Z" />
+            <group android:name="dust_soft">
+                <path android:fillColor="#FFFFFF" android:fillAlpha="0.22" android:pathData="M155.3,101.4 h1.4 v1.4 h-1.4 Z M515.3,101.4 h1.4 v1.4 h-1.4 Z M253,474.8 h1.4 v1.4 h-1.4 Z M613,474.8 h1.4 v1.4 h-1.4 Z M183.7,97.1 h1.4 v1.4 h-1.4 Z M543.7,97.1 h1.4 v1.4 h-1.4 Z M196.3,460.8 h1.4 v1.4 h-1.4 Z M556.3,460.8 h1.4 v1.4 h-1.4 Z M126,256.2 h1.4 v1.4 h-1.4 Z M486,256.2 h1.4 v1.4 h-1.4 Z M129.4,41.3 h1.4 v1.4 h-1.4 Z M489.4,41.3 h1.4 v1.4 h-1.4 Z M220.3,214.1 h1.4 v1.4 h-1.4 Z M580.3,214.1 h1.4 v1.4 h-1.4 Z M223.6,270.7 h1.4 v1.4 h-1.4 Z M583.6,270.7 h1.4 v1.4 h-1.4 Z M326.1,60.9 h1.4 v1.4 h-1.4 Z M686.1,60.9 h1.4 v1.4 h-1.4 Z M219.3,271.6 h1.4 v1.4 h-1.4 Z M579.3,271.6 h1.4 v1.4 h-1.4 Z M133.1,99.4 h1.4 v1.4 h-1.4 Z M493.1,99.4 h1.4 v1.4 h-1.4 Z M73.4,253.6 h1.4 v1.4 h-1.4 Z M433.4,253.6 h1.4 v1.4 h-1.4 Z M183.7,264.3 h1.4 v1.4 h-1.4 Z M543.7,264.3 h1.4 v1.4 h-1.4 Z M44.5,6.5 h1.4 v1.4 h-1.4 Z M404.5,6.5 h1.4 v1.4 h-1.4 Z M2.5,479.4 h1.4 v1.4 h-1.4 Z M362.5,479.4 h1.4 v1.4 h-1.4 Z M156.7,26.4 h1.4 v1.4 h-1.4 Z M516.7,26.4 h1.4 v1.4 h-1.4 Z M187.4,455 h1.4 v1.4 h-1.4 Z M547.4,455 h1.4 v1.4 h-1.4 Z M67.9,303 h1.4 v1.4 h-1.4 Z M427.9,303 h1.4 v1.4 h-1.4 Z" />
             </group>
 
-            <!-- Horizon swell -->
-            <group android:name="swell_0" android:pivotY="540">
-                <path android:fillColor="#1692AD" android:fillAlpha="0.62" android:pathData="M0,226.8 L12,225.9 L24,225.1 L36,224.5 L48,224.2 L60,224.1 L72,224 L84,223.8 L96,223.4 L108,222.8 L120,222.1 L132,221.8 L144,222 L156,223.1 L168,225.2 L180,227.9 L192,231 L204,233.8 L216,235.9 L228,237 L240,237 L252,236.1 L264,234.5 L276,232.8 L288,231.3 L300,230.1 L312,229.3 L324,228.7 L336,228.2 L348,227.5 L360,226.8 L372,225.9 L384,225.1 L396,224.5 L408,224.2 L420,224.1 L432,224 L444,223.8 L456,223.4 L468,222.8 L480,222.1 L492,221.8 L504,222 L516,223.1 L528,225.2 L540,227.9 L552,231 L564,233.8 L576,235.9 L588,237 L600,237 L612,236.1 L624,234.5 L636,232.8 L648,231.3 L660,230.1 L672,229.3 L684,228.7 L696,228.2 L708,227.5 L720,226.8 V540 H0 Z" />
+            <!-- Smooth translucent optically-layered cubic Bezier swells -->
+            <group android:name="swell_0">
+                <path android:fillColor="#2EA7C2" android:fillAlpha="0.38" android:pathData="M0,231.4 C10,230.9 20,230.4 30,230.1 C40,229.7 50,229.6 60,229.4 C70,229.2 80,229.2 90,229 C100,228.9 110,228.5 120,228.6 C130,228.7 140,228.8 150,229.4 C160,230.1 170,231.4 180,232.4 C190,233.5 200,235 210,235.7 C220,236.4 230,236.7 240,236.6 C250,236.5 260,235.7 270,235.2 C280,234.7 290,234.1 300,233.6 C310,233.2 320,233 330,232.6 C340,232.2 350,231.8 360,231.4 C370,230.9 380,230.4 390,230.1 C400,229.7 410,229.6 420,229.4 C430,229.2 440,229.2 450,229 C460,228.9 470,228.5 480,228.6 C490,228.7 500,228.8 510,229.4 C520,230.1 530,231.4 540,232.4 C550,233.5 560,235 570,235.7 C580,236.4 590,236.7 600,236.6 C610,236.5 620,235.7 630,235.2 C640,234.7 650,234.1 660,233.6 C670,233.2 680,233 690,232.6 C700,232.2 710,231.8 720,231.4 V540 H0 Z" />
             </group>
 
-            <!-- Backlit curling swell + soft foam cap -->
-            <group android:name="swell_1" android:pivotY="540">
-                <path android:fillColor="#0F7694" android:fillAlpha="0.76" android:pathData="M0,246 L12,245.2 L24,244.3 L36,243.6 L48,243.6 L60,244.7 L72,247 L84,250.5 L96,254.6 L108,258.6 L120,261.9 L132,264 L144,264.5 L156,263.6 L168,261.7 L180,259.4 L192,257.2 L204,255.4 L216,254.1 L228,253.2 L240,252.5 L252,251.7 L264,250.7 L276,249.6 L288,248.4 L300,247.5 L312,246.9 L324,246.7 L336,246.6 L348,246.4 L360,246 L372,245.2 L384,244.3 L396,243.6 L408,243.6 L420,244.7 L432,247 L444,250.5 L456,254.6 L468,258.6 L480,261.9 L492,264 L504,264.5 L516,263.6 L528,261.7 L540,259.4 L552,257.2 L564,255.4 L576,254.1 L588,253.2 L600,252.5 L612,251.7 L624,250.7 L636,249.6 L648,248.4 L660,247.5 L672,246.9 L684,246.7 L696,246.6 L708,246.4 L720,246 V540 H0 Z" />
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.46" android:pathData="M0,245.1 L12,244.6 L24,243.9 L36,243.4 L48,243.6 L60,244.7 L72,247 L84,250.5 L96,254.6 L108,258.6 L120,261.9 L132,264 L144,264.5 L156,263.6 L168,261.7 L180,259.4 L192,257.2 L204,255.4 L216,254.1 L228,253.2 L240,252.5 L252,251.7 L264,250.4 L276,249 L288,247.6 L300,246.5 L312,245.8 L324,245.4 L336,245.4 L348,245.3 L360,245.1 L372,244.6 L384,243.9 L396,243.4 L408,243.6 L420,244.7 L432,247 L444,250.5 L456,254.6 L468,258.6 L480,261.9 L492,264 L504,264.5 L516,263.6 L528,261.7 L540,259.4 L552,257.2 L564,255.4 L576,254.1 L588,253.2 L600,252.5 L612,251.7 L624,250.4 L636,249 L648,247.6 L660,246.5 L672,245.8 L684,245.4 L696,245.4 L708,245.3 L720,245.1 L720,248.9 L708,250 L696,250.5 L684,250.7 L672,250.7 L660,250.8 L648,251 L636,251.3 L624,251.7 L612,251.7 L600,252.5 L588,253.2 L576,254.1 L564,255.4 L552,257.2 L540,259.4 L528,261.7 L516,263.6 L504,264.5 L492,264 L480,261.9 L468,258.6 L456,254.6 L444,250.5 L432,247 L420,244.7 L408,243.6 L396,244.2 L384,245.6 L372,247.4 L360,248.9 L348,250 L336,250.5 L324,250.7 L312,250.7 L300,250.8 L288,251 L276,251.3 L264,251.7 L252,251.7 L240,252.5 L228,253.2 L216,254.1 L204,255.4 L192,257.2 L180,259.4 L168,261.7 L156,263.6 L144,264.5 L132,264 L120,261.9 L108,258.6 L96,254.6 L84,250.5 L72,247 L60,244.7 L48,243.6 L36,244.2 L24,245.6 L12,247.4 L0,248.9 Z" />
-                <path android:strokeColor="#D7F5FF" android:strokeAlpha="0.18" android:strokeWidth="1.0" android:strokeLineCap="round" android:pathData="M11.8,253.8 h10.4 M371.8,253.8 h10.4 M41.2,252.6 h21.4 M401.2,252.6 h21.4 M65.3,253.8 h28.4 M425.3,253.8 h28.4 M267.5,258.3 h17.1 M627.5,258.3 h17.1 M289.8,257.8 h26.1 M649.8,257.8 h26.1 M320.7,257 h24.4 M680.7,257 h24.4 M347.5,254.3 h18.3 M707.5,254.3 h18.3" />
+            <group android:name="swell_1">
+                <path android:fillColor="#1C8DA8" android:fillAlpha="0.48" android:pathData="M0,243.6 C10,243.4 20,242.9 30,243 C40,243 50,243 60,243.8 C70,244.6 80,246.4 90,247.9 C100,249.4 110,251.9 120,253 C130,254.2 140,254.9 150,255 C160,255 170,253.9 180,253.2 C190,252.4 200,251.4 210,250.7 C220,250 230,249.7 240,249.1 C250,248.5 260,248 270,247.3 C280,246.7 290,245.8 300,245.3 C310,244.8 320,244.4 330,244.2 C340,243.9 350,243.8 360,243.6 C370,243.4 380,242.9 390,243 C400,243 410,243 420,243.8 C430,244.6 440,246.4 450,247.9 C460,249.4 470,251.9 480,253 C490,254.2 500,254.9 510,255 C520,255 530,253.9 540,253.2 C550,252.4 560,251.4 570,250.7 C580,250 590,249.7 600,249.1 C610,248.5 620,248 630,247.3 C640,246.7 650,245.8 660,245.3 C670,244.8 680,244.4 690,244.2 C700,243.9 710,243.8 720,243.6 V540 H0 Z" />
             </group>
 
-            <!-- Main hero curling Tidal Wave with calligraphic white sea foam + spray beads -->
-            <group android:name="swell_2" android:pivotY="540">
-                <path android:fillColor="#09526B" android:fillAlpha="0.88" android:pathData="M0,286 L12,290.5 L24,293.6 L36,294.9 L48,294.5 L60,292.7 L72,290 L84,287.2 L96,284.8 L108,283.1 L120,281.9 L132,281 L144,280.1 L156,279 L168,277.6 L180,276.2 L192,275 L204,274.1 L216,273.7 L228,273.5 L240,273.4 L252,273 L264,272.3 L276,271.2 L288,270.2 L300,269.8 L312,270.5 L324,272.7 L336,276.4 L348,281.1 L360,286 L372,290.5 L384,293.6 L396,294.9 L408,294.5 L420,292.7 L432,290 L444,287.2 L456,284.8 L468,283.1 L480,281.9 L492,281 L504,280.1 L516,279 L528,277.6 L540,276.2 L552,275 L564,274.1 L576,273.7 L588,273.5 L600,273.4 L612,273 L624,272.3 L636,271.2 L648,270.2 L660,269.8 L672,270.5 L684,272.7 L696,276.4 L708,281.1 L720,286 V540 H0 Z" />
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.74" android:pathData="M0,286 L12,290.5 L24,293.6 L36,294.9 L48,294.5 L60,292.7 L72,290 L84,287.2 L96,284.8 L108,283.1 L120,281.9 L132,281 L144,280.1 L156,278.7 L168,277 L180,275.3 L192,273.7 L204,272.6 L216,272 L228,271.8 L240,271.8 L252,271.7 L264,271.2 L276,270.5 L288,269.8 L300,269.7 L312,270.5 L324,272.7 L336,276.4 L348,281.1 L360,286 L372,290.5 L384,293.6 L396,294.9 L408,294.5 L420,292.7 L432,290 L444,287.2 L456,284.8 L468,283.1 L480,281.9 L492,281 L504,280.1 L516,278.7 L528,277 L540,275.3 L552,273.7 L564,272.6 L576,272 L588,271.8 L600,271.8 L612,271.7 L624,271.2 L636,270.5 L648,269.8 L660,269.7 L672,270.5 L684,272.7 L696,276.4 L708,281.1 L720,286 L720,286 L708,281.1 L696,276.4 L684,272.7 L672,270.5 L660,270.2 L648,271.5 L636,273.5 L624,275.8 L612,277.6 L600,278.7 L588,279.2 L576,279.3 L564,279.3 L552,279.3 L540,279.4 L528,279.7 L516,280 L504,280.1 L492,281 L480,281.9 L468,283.1 L456,284.8 L444,287.2 L432,290 L420,292.7 L408,294.5 L396,294.9 L384,293.6 L372,290.5 L360,286 L348,281.1 L336,276.4 L324,272.7 L312,270.5 L300,270.2 L288,271.5 L276,273.5 L264,275.8 L252,277.6 L240,278.7 L228,279.2 L216,279.3 L204,279.3 L192,279.3 L180,279.4 L168,279.7 L156,280 L144,280.1 L132,281 L120,281.9 L108,283.1 L96,284.8 L84,287.2 L72,290 L60,292.7 L48,294.5 L36,294.9 L24,293.6 L12,290.5 L0,286 Z" />
-                <path android:strokeColor="#FFFFFF" android:strokeAlpha="0.36" android:strokeWidth="1.35" android:strokeLineCap="round" android:pathData="M155.4,288 h15.8 M515.4,288 h15.8 M180.6,285.9 h22.9 M540.6,285.9 h22.9 M210.8,283.8 h14 M570.8,283.8 h14 M232.9,283.6 h27.5 M592.9,283.6 h27.5 M266.5,283.8 h15.7 M626.5,283.8 h15.7 M295.9,278.1 h17.1 M655.9,278.1 h17.1 M319.1,280.6 h10.6 M679.1,280.6 h10.6" />
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.68" android:pathData="M293,266 h1.8 v1.8 h-1.8 Z M653,266 h1.8 v1.8 h-1.8 Z M201.6,270.7 h1.4 v1.4 h-1.4 Z M561.6,270.7 h1.4 v1.4 h-1.4 Z M19.3,282.7 h2.7 v2.7 h-2.7 Z M379.3,282.7 h2.7 v2.7 h-2.7 Z M214.8,268 h1.7 v1.7 h-1.7 Z M574.8,268 h1.7 v1.7 h-1.7 Z M146.1,271.9 h1.7 v1.7 h-1.7 Z M506.1,271.9 h1.7 v1.7 h-1.7 Z M142.3,270.2 h1.9 v1.9 h-1.9 Z M502.3,270.2 h1.9 v1.9 h-1.9 Z M177.2,273.2 h1.8 v1.8 h-1.8 Z M537.2,273.2 h1.8 v1.8 h-1.8 Z M52.7,290.5 h2.6 v2.6 h-2.6 Z M412.7,290.5 h2.6 v2.6 h-2.6 Z M118.2,277.3 h1.9 v1.9 h-1.9 Z M478.2,277.3 h1.9 v1.9 h-1.9 Z M224.7,271.6 h2.5 v2.5 h-2.5 Z M584.7,271.6 h2.5 v2.5 h-2.5 Z M103.9,280.8 h1.6 v1.6 h-1.6 Z M463.9,280.8 h1.6 v1.6 h-1.6 Z M117.3,273.4 h1.8 v1.8 h-1.8 Z M477.3,273.4 h1.8 v1.8 h-1.8 Z M20,290.1 h2.6 v2.6 h-2.6 Z M380,290.1 h2.6 v2.6 h-2.6 Z M170.7,268 h2.4 v2.4 h-2.4 Z M530.7,268 h2.4 v2.4 h-2.4 Z" />
+            <group android:name="shimmer_a">
+                <path android:fillColor="#FFFFFF" android:fillAlpha="0.18" android:pathData="M205.1,263.1 a19.6,0.96 0 1,0 39.2,0 a19.6,0.96 0 1,0 -39.2,0 M565.1,263.1 a19.6,0.96 0 1,0 39.2,0 a19.6,0.96 0 1,0 -39.2,0 M5.9,270 a27.4,1.05 0 1,0 54.8,0 a27.4,1.05 0 1,0 -54.8,0 M365.9,270 a27.4,1.05 0 1,0 54.8,0 a27.4,1.05 0 1,0 -54.8,0 M271.3,239.3 a8.2,0.67 0 1,0 16.4,0 a8.2,0.67 0 1,0 -16.4,0 M631.3,239.3 a8.2,0.67 0 1,0 16.4,0 a8.2,0.67 0 1,0 -16.4,0 M225.1,238.5 a13.1,0.66 0 1,0 26.2,0 a13.1,0.66 0 1,0 -26.2,0 M585.1,238.5 a13.1,0.66 0 1,0 26.2,0 a13.1,0.66 0 1,0 -26.2,0 M312.8,244.6 a15.4,0.73 0 1,0 30.8,0 a15.4,0.73 0 1,0 -30.8,0 M672.8,244.6 a15.4,0.73 0 1,0 30.8,0 a15.4,0.73 0 1,0 -30.8,0 M101.3,267.2 a22.6,1.02 0 1,0 45.2,0 a22.6,1.02 0 1,0 -45.2,0 M461.3,267.2 a22.6,1.02 0 1,0 45.2,0 a22.6,1.02 0 1,0 -45.2,0 M104.9,251 a18.6,0.81 0 1,0 37.2,0 a18.6,0.81 0 1,0 -37.2,0 M464.9,251 a18.6,0.81 0 1,0 37.2,0 a18.6,0.81 0 1,0 -37.2,0 M171.2,262.1 a19.3,0.95 0 1,0 38.6,0 a19.3,0.95 0 1,0 -38.6,0 M531.2,262.1 a19.3,0.95 0 1,0 38.6,0 a19.3,0.95 0 1,0 -38.6,0 M262.5,262.9 a18.5,0.96 0 1,0 37,0 a18.5,0.96 0 1,0 -37,0 M622.5,262.9 a18.5,0.96 0 1,0 37,0 a18.5,0.96 0 1,0 -37,0 M135.8,270.7 a22.9,1.06 0 1,0 45.8,0 a22.9,1.06 0 1,0 -45.8,0 M495.8,270.7 a22.9,1.06 0 1,0 45.8,0 a22.9,1.06 0 1,0 -45.8,0" />
             </group>
 
-            <!-- Foreground rolling swell + lacy foam trail -->
-            <group android:name="swell_3" android:pivotY="540">
-                <path android:fillColor="#063348" android:fillAlpha="0.93" android:pathData="M0,306.7 L12,306.4 L24,306.3 L36,306.1 L48,305.8 L60,305 L72,304.1 L84,303.2 L96,302.9 L108,303.7 L120,305.8 L132,309.2 L144,313.4 L156,317.8 L168,321.7 L180,324.3 L192,325.3 L204,324.8 L216,323 L228,320.6 L240,318.2 L252,316.1 L264,314.6 L276,313.6 L288,312.8 L300,312 L312,311 L324,309.8 L336,308.5 L348,307.5 L360,306.7 L372,306.4 L384,306.3 L396,306.1 L408,305.8 L420,305 L432,304.1 L444,303.2 L456,302.9 L468,303.7 L480,305.8 L492,309.2 L504,313.4 L516,317.8 L528,321.7 L540,324.3 L552,325.3 L564,324.8 L576,323 L588,320.6 L600,318.2 L612,316.1 L624,314.6 L636,313.6 L648,312.8 L660,312 L672,311 L684,309.8 L696,308.5 L708,307.5 L720,306.7 V540 H0 Z" />
-                <path android:fillColor="#FFFFFF" android:fillAlpha="0.42" android:pathData="M0,305.5 L12,305 L24,304.9 L36,304.9 L48,304.7 L60,304.2 L72,303.5 L84,302.9 L96,302.9 L108,303.7 L120,305.8 L132,309.2 L144,313.4 L156,317.8 L168,321.7 L180,324.3 L192,325.3 L204,324.8 L216,323 L228,320.6 L240,318.2 L252,316.1 L264,314.6 L276,313.6 L288,312.8 L300,312 L312,310.7 L324,309.3 L336,307.7 L348,306.4 L360,305.5 L372,305 L384,304.9 L396,304.9 L408,304.7 L420,304.2 L432,303.5 L444,302.9 L456,302.9 L468,303.7 L480,305.8 L492,309.2 L504,313.4 L516,317.8 L528,321.7 L540,324.3 L552,325.3 L564,324.8 L576,323 L588,320.6 L600,318.2 L612,316.1 L624,314.6 L636,313.6 L648,312.8 L660,312 L672,310.7 L684,309.3 L696,307.7 L708,306.4 L720,305.5 L720,310.7 L708,310.8 L696,311.1 L684,311.4 L672,311.8 L660,312 L648,312.8 L636,313.6 L624,314.6 L612,316.1 L600,318.2 L588,320.6 L576,323 L564,324.8 L552,325.3 L540,324.3 L528,321.7 L516,317.8 L504,313.4 L492,309.2 L480,305.8 L468,303.7 L456,302.9 L444,304.1 L432,305.8 L420,307.6 L408,309.2 L396,310.2 L384,310.6 L372,310.7 L360,310.7 L348,310.8 L336,311.1 L324,311.4 L312,311.8 L300,312 L288,312.8 L276,313.6 L264,314.6 L252,316.1 L240,318.2 L228,320.6 L216,323 L204,324.8 L192,325.3 L180,324.3 L168,321.7 L156,317.8 L144,313.4 L132,309.2 L120,305.8 L108,303.7 L96,302.9 L84,304.1 L72,305.8 L60,307.6 L48,309.2 L36,310.2 L24,310.6 L12,310.7 L0,310.7 Z" />
-                <path android:strokeColor="#D7F5FF" android:strokeAlpha="0.15" android:strokeWidth="1.15" android:strokeLineCap="round" android:pathData="M11,313.5 h25.2 M371,313.5 h25.2 M38.2,313.1 h11.9 M398.2,313.1 h11.9 M68.6,312 h10.1 M428.6,312 h10.1 M98.2,313.1 h20.4 M458.2,313.1 h20.4 M124.4,316 h28.9 M484.4,316 h28.9 M291.2,319.6 h29.5 M651.2,319.6 h29.5 M322.3,316.7 h14.7 M682.3,316.7 h14.7 M350.9,316.9 h11.7 M710.9,316.9 h11.7" />
+            <!-- Hero translucent swell with soft double-pass feathered sea-foam mist -->
+            <group android:name="swell_2">
+                <path android:fillColor="#116F8C" android:fillAlpha="0.60" android:pathData="M0,271.1 C10,273.1 20,275.6 30,276.6 C40,277.5 50,277.2 60,276.6 C70,276.1 80,274.3 90,273.3 C100,272.3 110,271.4 120,270.6 C130,269.8 140,269.3 150,268.5 C160,267.8 170,266.7 180,265.9 C190,265 200,264.1 210,263.5 C220,263 230,262.9 240,262.6 C250,262.3 260,262 270,261.8 C280,261.5 290,260.9 300,261.3 C310,261.7 320,262.6 330,264.3 C340,265.9 350,269 360,271.1 C370,273.1 380,275.6 390,276.6 C400,277.5 410,277.2 420,276.6 C430,276.1 440,274.3 450,273.3 C460,272.3 470,271.4 480,270.6 C490,269.8 500,269.3 510,268.5 C520,267.8 530,266.7 540,265.9 C550,265 560,264.1 570,263.5 C580,263 590,262.9 600,262.6 C610,262.3 620,262 630,261.8 C640,261.5 650,260.9 660,261.3 C670,261.7 680,262.6 690,264.3 C700,265.9 710,269 720,271.1 V540 H0 Z" />
+                <path android:strokeColor="#FFFFFF" android:strokeAlpha="0.09" android:strokeWidth="4.2" android:pathData="M0,271.1 C10,273.1 20,275.6 30,276.6 C40,277.5 50,277.2 60,276.6 C70,276.1 80,274.3 90,273.3 C100,272.3 110,271.4 120,270.6 C130,269.8 140,269.3 150,268.5 C160,267.8 170,266.7 180,265.9 C190,265 200,264.1 210,263.5 C220,263 230,262.9 240,262.6 C250,262.3 260,262 270,261.8 C280,261.5 290,260.9 300,261.3 C310,261.7 320,262.6 330,264.3 C340,265.9 350,269 360,271.1 C370,273.1 380,275.6 390,276.6 C400,277.5 410,277.2 420,276.6 C430,276.1 440,274.3 450,273.3 C460,272.3 470,271.4 480,270.6 C490,269.8 500,269.3 510,268.5 C520,267.8 530,266.7 540,265.9 C550,265 560,264.1 570,263.5 C580,263 590,262.9 600,262.6 C610,262.3 620,262 630,261.8 C640,261.5 650,260.9 660,261.3 C670,261.7 680,262.6 690,264.3 C700,265.9 710,269 720,271.1" />
+                <path android:strokeColor="#FFFFFF" android:strokeAlpha="0.28" android:strokeWidth="1.1" android:pathData="M0,271.1 C10,273.1 20,275.6 30,276.6 C40,277.5 50,277.2 60,276.6 C70,276.1 80,274.3 90,273.3 C100,272.3 110,271.4 120,270.6 C130,269.8 140,269.3 150,268.5 C160,267.8 170,266.7 180,265.9 C190,265 200,264.1 210,263.5 C220,263 230,262.9 240,262.6 C250,262.3 260,262 270,261.8 C280,261.5 290,260.9 300,261.3 C310,261.7 320,262.6 330,264.3 C340,265.9 350,269 360,271.1 C370,273.1 380,275.6 390,276.6 C400,277.5 410,277.2 420,276.6 C430,276.1 440,274.3 450,273.3 C460,272.3 470,271.4 480,270.6 C490,269.8 500,269.3 510,268.5 C520,267.8 530,266.7 540,265.9 C550,265 560,264.1 570,263.5 C580,263 590,262.9 600,262.6 C610,262.3 620,262 630,261.8 C640,261.5 650,260.9 660,261.3 C670,261.7 680,262.6 690,264.3 C700,265.9 710,269 720,271.1" />
             </group>
 
-            <!-- Deep abyssal base swell -->
-            <group android:name="swell_4" android:pivotY="540">
-                <path android:fillColor="#031D2B" android:fillAlpha="0.97" android:pathData="M0,339.3 L12,339.2 L24,340 L36,341.7 L48,344.4 L60,347.6 L72,350.9 L84,353.6 L96,355.4 L108,356 L120,355.4 L132,354 L144,352.2 L156,350.4 L168,348.9 L180,347.8 L192,347.1 L204,346.5 L216,345.9 L228,345.1 L240,344.2 L252,343.3 L264,342.5 L276,342 L288,341.8 L300,341.7 L312,341.6 L324,341.2 L336,340.7 L348,339.9 L360,339.3 L372,339.2 L384,340 L396,341.7 L408,344.4 L420,347.6 L432,350.9 L444,353.6 L456,355.4 L468,356 L480,355.4 L492,354 L504,352.2 L516,350.4 L528,348.9 L540,347.8 L552,347.1 L564,346.5 L576,345.9 L588,345.1 L600,344.2 L612,343.3 L624,342.5 L636,342 L648,341.8 L660,341.7 L672,341.6 L684,341.2 L696,340.7 L708,339.9 L720,339.3 V540 H0 Z" />
+            <group android:name="shimmer_b">
+                <path android:fillColor="#FFFFFF" android:fillAlpha="0.15" android:pathData="M324.5,270.8 a13.9,0.73 0 1,0 27.8,0 a13.9,0.73 0 1,0 -27.8,0 M684.5,270.8 a13.9,0.73 0 1,0 27.8,0 a13.9,0.73 0 1,0 -27.8,0 M274.3,298.4 a27,1.04 0 1,0 54,0 a27,1.04 0 1,0 -54,0 M634.3,298.4 a27,1.04 0 1,0 54,0 a27,1.04 0 1,0 -54,0 M60.2,289.9 a17.8,0.94 0 1,0 35.6,0 a17.8,0.94 0 1,0 -35.6,0 M420.2,289.9 a17.8,0.94 0 1,0 35.6,0 a17.8,0.94 0 1,0 -35.6,0 M297.6,292.9 a20.4,0.98 0 1,0 40.8,0 a20.4,0.98 0 1,0 -40.8,0 M657.6,292.9 a20.4,0.98 0 1,0 40.8,0 a20.4,0.98 0 1,0 -40.8,0 M107,290.6 a22.4,0.95 0 1,0 44.8,0 a22.4,0.95 0 1,0 -44.8,0 M467,290.6 a22.4,0.95 0 1,0 44.8,0 a22.4,0.95 0 1,0 -44.8,0 M208.6,298.8 a21.3,1.04 0 1,0 42.6,0 a21.3,1.04 0 1,0 -42.6,0 M568.6,298.8 a21.3,1.04 0 1,0 42.6,0 a21.3,1.04 0 1,0 -42.6,0 M293.5,288.7 a18.4,0.93 0 1,0 36.8,0 a18.4,0.93 0 1,0 -36.8,0 M653.5,288.7 a18.4,0.93 0 1,0 36.8,0 a18.4,0.93 0 1,0 -36.8,0 M54.9,269.9 a13.6,0.72 0 1,0 27.2,0 a13.6,0.72 0 1,0 -27.2,0 M414.9,269.9 a13.6,0.72 0 1,0 27.2,0 a13.6,0.72 0 1,0 -27.2,0" />
+            </group>
+
+            <group android:name="swell_3">
+                <path android:fillColor="#0A4E69" android:fillAlpha="0.72" android:pathData="M0,287.1 C10,286.5 20,286.4 30,286.1 C40,285.8 50,285.4 60,285.2 C70,285 80,284.3 90,284.8 C100,285.3 110,286.4 120,288.2 C130,290 140,293.4 150,295.6 C160,297.8 170,300.5 180,301.4 C190,302.3 200,301.9 210,301.3 C220,300.6 230,298.7 240,297.6 C250,296.6 260,295.6 270,294.7 C280,293.9 290,293.4 300,292.5 C310,291.6 320,290.5 330,289.6 C340,288.7 350,287.7 360,287.1 C370,286.5 380,286.4 390,286.1 C400,285.8 410,285.4 420,285.2 C430,285 440,284.3 450,284.8 C460,285.3 470,286.4 480,288.2 C490,290 500,293.4 510,295.6 C520,297.8 530,300.5 540,301.4 C550,302.3 560,301.9 570,301.3 C580,300.6 590,298.7 600,297.6 C610,296.6 620,295.6 630,294.7 C640,293.9 650,293.4 660,292.5 C670,291.6 680,290.5 690,289.6 C700,288.7 710,287.7 720,287.1 V540 H0 Z" />
+                <path android:strokeColor="#FFFFFF" android:strokeAlpha="0.08" android:strokeWidth="3.6" android:pathData="M0,287.1 C10,286.5 20,286.4 30,286.1 C40,285.8 50,285.4 60,285.2 C70,285 80,284.3 90,284.8 C100,285.3 110,286.4 120,288.2 C130,290 140,293.4 150,295.6 C160,297.8 170,300.5 180,301.4 C190,302.3 200,301.9 210,301.3 C220,300.6 230,298.7 240,297.6 C250,296.6 260,295.6 270,294.7 C280,293.9 290,293.4 300,292.5 C310,291.6 320,290.5 330,289.6 C340,288.7 350,287.7 360,287.1 C370,286.5 380,286.4 390,286.1 C400,285.8 410,285.4 420,285.2 C430,285 440,284.3 450,284.8 C460,285.3 470,286.4 480,288.2 C490,290 500,293.4 510,295.6 C520,297.8 530,300.5 540,301.4 C550,302.3 560,301.9 570,301.3 C580,300.6 590,298.7 600,297.6 C610,296.6 620,295.6 630,294.7 C640,293.9 650,293.4 660,292.5 C670,291.6 680,290.5 690,289.6 C700,288.7 710,287.7 720,287.1" />
+                <path android:strokeColor="#FFFFFF" android:strokeAlpha="0.22" android:strokeWidth="1.0" android:pathData="M0,287.1 C10,286.5 20,286.4 30,286.1 C40,285.8 50,285.4 60,285.2 C70,285 80,284.3 90,284.8 C100,285.3 110,286.4 120,288.2 C130,290 140,293.4 150,295.6 C160,297.8 170,300.5 180,301.4 C190,302.3 200,301.9 210,301.3 C220,300.6 230,298.7 240,297.6 C250,296.6 260,295.6 270,294.7 C280,293.9 290,293.4 300,292.5 C310,291.6 320,290.5 330,289.6 C340,288.7 350,287.7 360,287.1 C370,286.5 380,286.4 390,286.1 C400,285.8 410,285.4 420,285.2 C430,285 440,284.3 450,284.8 C460,285.3 470,286.4 480,288.2 C490,290 500,293.4 510,295.6 C520,297.8 530,300.5 540,301.4 C550,302.3 560,301.9 570,301.3 C580,300.6 590,298.7 600,297.6 C610,296.6 620,295.6 630,294.7 C640,293.9 650,293.4 660,292.5 C670,291.6 680,290.5 690,289.6 C700,288.7 710,287.7 720,287.1" />
+            </group>
+
+            <group android:name="swell_4">
+                <path android:fillColor="#063147" android:fillAlpha="0.84" android:pathData="M0,314.4 C10,314.6 20,315.2 30,316.5 C40,317.7 50,320.2 60,321.9 C70,323.7 80,326 90,326.9 C100,327.8 110,327.7 120,327.4 C130,327 140,325.6 150,324.7 C160,323.9 170,323 180,322.3 C190,321.7 200,321.3 210,320.6 C220,320 230,319.2 240,318.5 C250,317.8 260,316.9 270,316.4 C280,315.9 290,315.8 300,315.5 C310,315.3 320,315.1 330,314.9 C340,314.7 350,314.1 360,314.4 C370,314.6 380,315.2 390,316.5 C400,317.7 410,320.2 420,321.9 C430,323.7 440,326 450,326.9 C460,327.8 470,327.7 480,327.4 C490,327 500,325.6 510,324.7 C520,323.9 530,323 540,322.3 C550,321.7 560,321.3 570,320.6 C580,320 590,319.2 600,318.5 C610,317.8 620,316.9 630,316.4 C640,315.9 650,315.8 660,315.5 C670,315.3 680,315.1 690,314.9 C700,314.7 710,314.1 720,314.4 V540 H0 Z" />
+            </group>
+
+            <group android:name="swell_5">
+                <path android:fillColor="#031C2B" android:fillAlpha="0.94" android:pathData="M0,355.2 C10,355.6 20,355.2 30,354.8 C40,354.4 50,353.4 60,352.8 C70,352.2 80,351.8 90,351.3 C100,350.9 110,350.6 120,350.1 C130,349.6 140,349 150,348.5 C160,348 170,347.6 180,347.3 C190,347 200,346.9 210,346.8 C220,346.6 230,346.4 240,346.3 C250,346.2 260,345.8 270,346.2 C280,346.5 290,347.3 300,348.3 C310,349.3 320,351.2 330,352.4 C340,353.5 350,354.8 360,355.2 C370,355.6 380,355.2 390,354.8 C400,354.4 410,353.4 420,352.8 C430,352.2 440,351.8 450,351.3 C460,350.9 470,350.6 480,350.1 C490,349.6 500,349 510,348.5 C520,348 530,347.6 540,347.3 C550,347 560,346.9 570,346.8 C580,346.6 590,346.4 600,346.3 C610,346.2 620,345.8 630,346.2 C640,346.5 650,347.3 660,348.3 C670,349.3 680,351.2 690,352.4 C700,353.5 710,354.8 720,355.2 V540 H0 Z" />
+            </group>
+
+            <group android:name="dust_crisp">
+                <path android:fillColor="#FFFFFF" android:fillAlpha="0.38" android:pathData="M216.7,194.3 h1.7 v1.7 h-1.7 Z M576.7,194.3 h1.7 v1.7 h-1.7 Z M140.9,292.6 h1.7 v1.7 h-1.7 Z M500.9,292.6 h1.7 v1.7 h-1.7 Z M222.2,145.2 h1.7 v1.7 h-1.7 Z M582.2,145.2 h1.7 v1.7 h-1.7 Z M346.7,447.6 h1.7 v1.7 h-1.7 Z M706.7,447.6 h1.7 v1.7 h-1.7 Z M328.6,209.2 h1.7 v1.7 h-1.7 Z M688.6,209.2 h1.7 v1.7 h-1.7 Z M313.2,57.9 h1.7 v1.7 h-1.7 Z M673.2,57.9 h1.7 v1.7 h-1.7 Z M275.4,268.4 h1.7 v1.7 h-1.7 Z M635.4,268.4 h1.7 v1.7 h-1.7 Z M249.3,427.1 h1.7 v1.7 h-1.7 Z M609.3,427.1 h1.7 v1.7 h-1.7 Z M20.4,447.5 h1.7 v1.7 h-1.7 Z M380.4,447.5 h1.7 v1.7 h-1.7 Z M343.2,283.9 h1.7 v1.7 h-1.7 Z M703.2,283.9 h1.7 v1.7 h-1.7 Z M346.5,261.2 h1.7 v1.7 h-1.7 Z M706.5,261.2 h1.7 v1.7 h-1.7 Z M296.6,275.1 h1.7 v1.7 h-1.7 Z M656.6,275.1 h1.7 v1.7 h-1.7 Z" />
             </group>
         </vector>
     </aapt:attr>
 
     <target android:name="swell_0">
         <aapt:attr name="android:animation">
-            <set android:ordering="together">
-                <objectAnimator android:duration="24000" android:interpolator="@android:anim/linear_interpolator"
-                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
-                    android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
-                <objectAnimator android:duration="6800" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
-                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:valueFrom="-3" android:valueTo="3" android:valueType="floatType" />
-            </set>
+            <objectAnimator android:duration="28000" android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
         </aapt:attr>
     </target>
 
     <target android:name="swell_1">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <objectAnimator android:duration="17500" android:interpolator="@android:anim/linear_interpolator"
+                <objectAnimator android:duration="21000" android:interpolator="@android:anim/linear_interpolator"
                     android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
                     android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
-                <objectAnimator android:duration="5600" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                <objectAnimator android:duration="7000" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
                     android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:valueFrom="4" android:valueTo="-4" android:valueType="floatType" />
-                <objectAnimator android:duration="7100" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
-                    android:propertyName="scaleY" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:valueFrom="0.97" android:valueTo="1.03" android:valueType="floatType" />
+                    android:valueFrom="-2.2" android:valueTo="2.2" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
@@ -79,15 +81,12 @@
     <target android:name="swell_2">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <objectAnimator android:duration="12800" android:interpolator="@android:anim/linear_interpolator"
+                <objectAnimator android:duration="15500" android:interpolator="@android:anim/linear_interpolator"
                     android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
                     android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
-                <objectAnimator android:duration="4700" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                <objectAnimator android:duration="5600" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
                     android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:valueFrom="-4.5" android:valueTo="5.0" android:valueType="floatType" />
-                <objectAnimator android:duration="5900" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
-                    android:propertyName="scaleY" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:valueFrom="0.96" android:valueTo="1.04" android:valueType="floatType" />
+                    android:valueFrom="3.2" android:valueTo="-3.0" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
@@ -95,33 +94,75 @@
     <target android:name="swell_3">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <objectAnimator android:duration="9400" android:interpolator="@android:anim/linear_interpolator"
+                <objectAnimator android:duration="11500" android:interpolator="@android:anim/linear_interpolator"
                     android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
                     android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
-                <objectAnimator android:duration="3900" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                <objectAnimator android:duration="4800" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
                     android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
-                    android:valueFrom="3.5" android:valueTo="-3.5" android:valueType="floatType" />
+                    android:valueFrom="-3.0" android:valueTo="3.5" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
 
     <target android:name="swell_4">
         <aapt:attr name="android:animation">
-            <objectAnimator android:duration="15000" android:interpolator="@android:anim/linear_interpolator"
+            <set android:ordering="together">
+                <objectAnimator android:duration="8800" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
+                <objectAnimator android:duration="4200" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="2.2" android:valueTo="-2.4" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="swell_5">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="18000" android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="shimmer_a">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="14000" android:interpolator="@android:anim/linear_interpolator"
                 android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
                 android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
         </aapt:attr>
     </target>
 
-    <target android:name="dust">
+    <target android:name="shimmer_b">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:duration="19500" android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <target android:name="dust_soft">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <objectAnimator android:duration="23000" android:interpolator="@android:anim/linear_interpolator"
+                <objectAnimator android:duration="29000" android:interpolator="@android:anim/linear_interpolator"
                     android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
                     android:valueFrom="0" android:valueTo="-360" android:valueType="floatType" />
-                <objectAnimator android:duration="7400" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                <objectAnimator android:duration="8200" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
                     android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
                     android:valueFrom="-8" android:valueTo="8" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="dust_crisp">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:duration="22000" android:interpolator="@android:anim/linear_interpolator"
+                    android:propertyName="translateX" android:repeatCount="infinite" android:repeatMode="restart"
+                    android:valueFrom="-360" android:valueTo="0" android:valueType="floatType" />
+                <objectAnimator android:duration="6800" android:interpolator="@android:anim/accelerate_decelerate_interpolator"
+                    android:propertyName="translateY" android:repeatCount="infinite" android:repeatMode="reverse"
+                    android:valueFrom="9" android:valueTo="-9" android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>

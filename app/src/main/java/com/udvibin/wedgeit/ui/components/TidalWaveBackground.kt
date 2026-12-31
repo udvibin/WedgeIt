@@ -279,8 +279,8 @@ private fun DrawScope.drawCelestialOcean(
         val dimByCloud = (1f - celestial.cloudCover * 0.42f).coerceIn(0.45f, 1f)
         val sx = celestial.sunXFrac * w
         val arcLift = sin(PI * celestial.sunProgress).toFloat()
-        val sy = horizonY - arcLift * h * (if (isMini) 0.14f else 0.18f)
-        val sr = minOf(w, h) * if (isMini) 0.060f else 0.052f
+        val sy = horizonY - h * (if (isMini) (0.03f + arcLift * 0.04f) else (0.04f + arcLift * 0.15f))
+        val sr = minOf(w, h) * if (isMini) 0.056f else 0.048f
         val a = celestial.sunAlpha * dimByCloud
         drawCircle(
             brush = Brush.radialGradient(
@@ -306,21 +306,19 @@ private fun DrawScope.drawCelestialOcean(
         )
     }
 
-    // 4. Phase-accurate Moon gliding cleanly in the open window below the ambient bar
+    // 4. Painterly real-phase Moon — unlit side stays completely transparent so the night sky shines through
     if (celestial.moonAlpha > 0.01f) {
         val dimByCloud = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
         val mx = celestial.moonXFrac * w
         val arcLift = sin(PI * celestial.moonProgress).toFloat()
-        val my = horizonY - arcLift * h * (if (isMini) 0.14f else 0.18f)
-        val mr = minOf(w, h) * if (isMini) 0.052f else 0.046f
+        val my = horizonY - h * (if (isMini) (0.03f + arcLift * 0.04f) else (0.04f + arcLift * 0.15f))
+        val mr = minOf(w, h) * if (isMini) 0.044f else 0.040f
         drawPhaseMoon(
             cx = mx,
             cy = my,
             r = mr,
             phaseFraction = celestial.moonPhaseFraction,
-            alpha = celestial.moonAlpha * dimByCloud,
-            glowColor = Color(0xFFCDE6FA),
-            shadowColor = Color(0xFF1A2F47)
+            alpha = celestial.moonAlpha * dimByCloud
         )
     }
 
@@ -394,33 +392,33 @@ private fun DrawScope.drawCelestialOcean(
         size = Size(w, h - horizonY + h * 0.015f)
     )
 
-    // 9. Five curling Tidal Wave ocean swells with calligraphic white sea foam caps
+    // 9. Six smooth translucent Tidal Wave swells with soft double-pass feathered sea-foam mist
     val oceanSpan = h - horizonY
-    val foamCol = if (celestial.isDaylight) Color.White else if (celestial.waveAvdTier == ResolvedMood.GOLDEN_HOUR) Color(0xFFFFF4DE) else Color(0xFFE4F4FF)
-    drawExoticSwell(w, h, horizonY + oceanSpan * 0.03f, (if (isMini) 6f else 10f), 0.010f, timeSec * 0.42f, seaBack, seaMid, foamCol, 0f)
-    drawExoticSwell(w, h, horizonY + oceanSpan * 0.17f, (if (isMini) 9f else 14f), 0.0115f, -timeSec * 0.54f + 1.6f, seaMid.copy(alpha = 0.90f), seaFront, foamCol, 0.42f)
+    val foamCol = if (celestial.isDaylight) Color.White else if (celestial.waveAvdTier == ResolvedMood.GOLDEN_HOUR) Color(0xFFFFF3DD) else Color(0xFFE0F1FC)
+    drawTranslucentSwell(w, h, horizonY + oceanSpan * 0.02f, (if (isMini) 5f else 8f), 0.0092f, timeSec * 0.30f, seaBack.copy(alpha = 0.44f), seaMid.copy(alpha = 0.65f), foamCol, 0f)
+    drawTranslucentSwell(w, h, horizonY + oceanSpan * 0.12f, (if (isMini) 7f else 11f), 0.0104f, -timeSec * 0.38f + 1.5f, seaMid.copy(alpha = 0.56f), seaFront.copy(alpha = 0.78f), foamCol, 0.22f)
 
-    // Shimmering sun/moon glitter path dancing across the ocean waves
+    // Tapered elliptical water-glitter ripples dancing calmly under the sun / moon
     val lightX = celestial.activeLightXFrac * w
-    val glitterAlphaScale = if (celestial.sunAlpha > 0.2f) 0.56f else if (celestial.moonAlpha > 0.2f) 0.46f else 0.20f
+    val glitterAlphaScale = if (celestial.sunAlpha > 0.2f) 0.40f else if (celestial.moonAlpha > 0.2f) 0.34f else 0.15f
     glitter.forEach { g ->
-        val gy = horizonY + g.yFrac * (oceanSpan * 0.58f)
+        val gy = horizonY + g.yFrac * (oceanSpan * 0.54f)
         val drift = sin(timeSec * g.speed + g.phase) * (if (isMini) 5f else 9f)
         val gx = lightX + g.xSpread * w + drift
-        val pulse = 0.30f + 0.70f * (0.5f + 0.5f * sin(timeSec * (g.speed * 1.4f) + g.phase))
-        val barW = g.widthDp.dp.toPx() * (0.65f + 0.35f * pulse)
-        drawLine(
-            color = glitterCol.copy(alpha = glitterAlphaScale * pulse * (1f - g.yFrac * 0.44f)),
-            start = Offset(gx - barW / 2f, gy),
-            end = Offset(gx + barW / 2f, gy),
-            strokeWidth = (1.1f + g.yFrac * 1.0f).dp.toPx(),
-            cap = StrokeCap.Round
+        val pulse = 0.35f + 0.65f * (0.5f + 0.5f * sin(timeSec * (g.speed * 1.3f) + g.phase))
+        val rw = g.widthDp.dp.toPx() * (0.65f + 0.35f * pulse)
+        val rh = (1.1f + g.yFrac * 0.65f).dp.toPx()
+        drawOval(
+            color = glitterCol.copy(alpha = glitterAlphaScale * pulse * (1f - g.yFrac * 0.48f)),
+            topLeft = Offset(gx - rw / 2f, gy - rh / 2f),
+            size = Size(rw, rh)
         )
     }
 
-    drawExoticSwell(w, h, horizonY + oceanSpan * 0.34f, (if (isMini) 11f else 16f), 0.013f, timeSec * 0.66f + 3.4f, seaFront.copy(alpha = 0.88f), seaDeep, foamCol, 0.74f)
-    drawExoticSwell(w, h, horizonY + oceanSpan * 0.55f, (if (isMini) 9f else 13f), 0.0145f, -timeSec * 0.74f + 0.9f, seaFront.copy(alpha = 0.94f), seaDeep, foamCol, 0.44f)
-    drawExoticSwell(w, h, horizonY + oceanSpan * 0.78f, (if (isMini) 6f else 10f), 0.016f, timeSec * 0.78f + 2.4f, seaDeep.copy(alpha = 0.97f), seaDeep, foamCol, 0f)
+    drawTranslucentSwell(w, h, horizonY + oceanSpan * 0.27f, (if (isMini) 9f else 13f), 0.0116f, timeSec * 0.48f + 3.1f, seaMid.copy(alpha = 0.68f), seaDeep.copy(alpha = 0.88f), foamCol, 0.32f)
+    drawTranslucentSwell(w, h, horizonY + oceanSpan * 0.45f, (if (isMini) 10f else 14f), 0.0128f, -timeSec * 0.58f + 0.8f, seaFront.copy(alpha = 0.78f), seaDeep.copy(alpha = 0.94f), foamCol, 0.24f)
+    drawTranslucentSwell(w, h, horizonY + oceanSpan * 0.65f, (if (isMini) 8f else 11f), 0.0142f, timeSec * 0.64f + 2.4f, seaFront.copy(alpha = 0.90f), seaDeep, foamCol, 0.12f)
+    drawTranslucentSwell(w, h, horizonY + oceanSpan * 0.84f, (if (isMini) 5f else 8f), 0.0155f, -timeSec * 0.52f + 4.2f, seaDeep.copy(alpha = 0.96f), seaDeep, foamCol, 0f)
 
     // 10. Delicate slanted rain streaks when Weather == Rain
     if (weatherKind == WeatherAnimKind.RAIN) {
@@ -460,38 +458,72 @@ private fun DrawScope.drawPhaseMoon(
     cy: Float,
     r: Float,
     phaseFraction: Double,
-    alpha: Float,
-    glowColor: Color,
-    shadowColor: Color
+    alpha: Float
 ) {
+    // Soft atmospheric moonlight corona
     drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(glowColor.copy(alpha = 0.32f * alpha), Color.Transparent),
+            colors = listOf(
+                Color(0xFFCDE2F6).copy(alpha = 0.30f * alpha),
+                Color(0xFF8FB8DC).copy(alpha = 0.10f * alpha),
+                Color.Transparent
+            ),
             center = Offset(cx, cy),
-            radius = r * 3.2f
+            radius = r * 4.0f
         ),
-        radius = r * 3.2f,
+        radius = r * 4.0f,
         center = Offset(cx, cy)
     )
 
-    val discPath = Path().apply { addOval(Rect(cx - r, cy - r, cx + r, cy + r)) }
-    clipPath(discPath) {
-        drawCircle(color = shadowColor.copy(alpha = 0.22f * alpha), radius = r, center = Offset(cx, cy))
-        val lit = Color(0xFFF6F9FC).copy(alpha = 0.96f * alpha)
-        val oval = Rect(cx - r, cy - r, cx + r, cy + r)
+    // Analytical lit-only phase path — leaves the unlit side 100% transparent!
+    val cosA = cos(2.0 * PI * phaseFraction).toFloat()
+    val rx = (abs(cosA) * r).coerceAtLeast(0.4f)
+    val litBrush = Brush.radialGradient(
+        colors = listOf(
+            Color(0xFFFFFDF7).copy(alpha = 0.98f * alpha),
+            Color(0xFFD2E2F0).copy(alpha = 0.86f * alpha)
+        ),
+        center = Offset(cx - r * 0.22f, cy - r * 0.22f),
+        radius = r * 1.35f
+    )
+    val discOval = Rect(cx - r, cy - r, cx + r, cy + r)
+    val termOval = Rect(cx - rx, cy - r, cx + rx, cy + r)
+
+    val phasePath = Path().apply {
         if (phaseFraction <= 0.5) {
-            drawArc(color = lit, startAngle = -90f, sweepAngle = 180f, useCenter = true, topLeft = oval.topLeft, size = oval.size)
+            // Waxing: outer limb is RIGHT semicircle (-90 -> +90)
+            arcTo(discOval, -90f, 180f, true)
+            if (cosA > 0f) {
+                // Crescent: curve back along inner RIGHT terminator (+90 -> -90)
+                arcTo(termOval, 90f, -180f, false)
+            } else {
+                // Gibbous: curve outward along LEFT terminator (+90 -> +270)
+                arcTo(termOval, 90f, 180f, false)
+            }
         } else {
-            drawArc(color = lit, startAngle = 90f, sweepAngle = 180f, useCenter = true, topLeft = oval.topLeft, size = oval.size)
+            // Waning: outer limb is LEFT semicircle (90 -> 270)
+            arcTo(discOval, 90f, 180f, true)
+            if (cosA > 0f) {
+                // Crescent: curve back along inner LEFT terminator (270 -> 90)
+                arcTo(termOval, -90f, -180f, false)
+            } else {
+                // Gibbous: curve outward along RIGHT terminator (-90 -> +90)
+                arcTo(termOval, -90f, 180f, false)
+            }
         }
-        val cosA = cos(2.0 * PI * phaseFraction).toFloat()
-        val rx = abs(cosA) * r
-        val termColor = if (cosA > 0f) shadowColor.copy(alpha = 0.24f * alpha) else lit
-        drawOval(color = termColor, topLeft = Offset(cx - rx, cy - r), size = Size(rx * 2f, r * 2f))
+        close()
+    }
+    drawPath(phasePath, brush = litBrush)
+
+    // Ultra-faint lunar maria clipped gently inside the lit shape
+    clipPath(phasePath) {
+        val maria = Color(0xFF284866).copy(alpha = 0.08f * alpha)
+        drawCircle(maria, radius = r * 0.28f, center = Offset(cx - r * 0.24f, cy - r * 0.16f))
+        drawCircle(maria, radius = r * 0.22f, center = Offset(cx + r * 0.14f, cy + r * 0.20f))
     }
 }
 
-private fun DrawScope.drawExoticSwell(
+private fun DrawScope.drawTranslucentSwell(
     w: Float,
     h: Float,
     baseY: Float,
@@ -503,10 +535,10 @@ private fun DrawScope.drawExoticSwell(
     foamColor: Color,
     foamStrength: Float
 ) {
-    val step = 12f
+    val step = 10f
     fun waveY(x: Float): Float {
         val t = x * freq + phase
-        val v = (0.56f * sin(t)) - (0.24f * sin(2f * t - 0.65f)) + (0.11f * sin(3f * t - 1.15f))
+        val v = (0.60f * sin(t)) - (0.18f * sin(2f * t - 0.5f)) + (0.08f * sin(3f * t - 1.0f))
         return baseY - v * ampPx
     }
 
@@ -529,47 +561,26 @@ private fun DrawScope.drawExoticSwell(
         )
     )
 
-    // Variable-thickness calligraphic white sea foam cap hugging only the curling crests
+    // Soft double-pass feathered sea-foam mist (ZERO jagged white polygons or dashed sticks!)
     if (foamStrength > 0.02f) {
-        val maxThick = 4.6.dp.toPx() * foamStrength
-        val xs = mutableListOf<Float>()
-        val yTop = mutableListOf<Float>()
-        val yBot = mutableListOf<Float>()
-        var x = 0f
-        while (x <= w + step) {
-            val t = x * freq + phase
-            val y = waveY(x)
-            val crest = maxOf(0f, sin(t + 0.35f))
-            val thick = (crest * crest) * maxThick
-            xs.add(x)
-            yTop.add(y - thick * 0.25f)
-            yBot.add(y + thick * 0.90f)
-            x += step
-        }
-        val foamCap = Path().apply {
-            moveTo(xs.first(), yTop.first())
-            for (i in 1 until xs.size) lineTo(xs[i], yTop[i])
-            for (i in xs.lastIndex downTo 0) lineTo(xs[i], yBot[i])
-            close()
-        }
-        drawPath(foamCap, color = foamColor.copy(alpha = (0.72f * foamStrength).coerceIn(0f, 0.80f)))
-
-        // Delicate lacy trailing foam ribbons below curling shoulders
-        var lx = 16f
-        while (lx < w - 16f) {
-            val t = lx * freq + phase
-            if (sin(t + 0.2f) > 0.15f) {
-                val ly = waveY(lx) + 6.dp.toPx()
-                val len = (10f + 16f * sin(t + 0.2f)).dp.toPx()
-                drawLine(
-                    color = foamColor.copy(alpha = 0.26f * foamStrength),
-                    start = Offset(lx, ly),
-                    end = Offset(lx + len, ly),
-                    strokeWidth = 1.1.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
+        val crest = Path().apply {
+            var x = 0f
+            while (x <= w + step) {
+                if (x == 0f) moveTo(x, waveY(x)) else lineTo(x, waveY(x))
+                x += step
             }
-            lx += 48f
         }
+        // Wide frothy mist bloom
+        drawPath(
+            path = crest,
+            color = foamColor.copy(alpha = (0.30f * foamStrength).coerceIn(0f, 0.11f)),
+            style = Stroke(width = 4.6.dp.toPx())
+        )
+        // Delicate luminous rolling crest lip
+        drawPath(
+            path = crest,
+            color = foamColor.copy(alpha = (0.95f * foamStrength).coerceIn(0f, 0.30f)),
+            style = Stroke(width = 1.05.dp.toPx())
+        )
     }
 }
