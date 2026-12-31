@@ -155,7 +155,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|start"
-                    android:layout_marginTop="2dp"
+                    android:paddingTop="6dp"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -170,7 +170,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-light"
                             android:fontFeatureSettings="tnum"
-                            android:includeFontPadding="true"
+                            android:includeFontPadding="false"
                             android:letterSpacing="-0.03"
                             android:text="--°"
                             android:textColor="#FFFBF4"
@@ -180,10 +180,11 @@
                             android:id="@+id/tv_temp_hl"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
+                            android:layout_marginStart="7dp"
                             android:fontFamily="sans-serif-medium"
                             android:fontFeatureSettings="tnum"
-                            android:lineSpacingMultiplier="0.96"
+                            android:includeFontPadding="false"
+                            android:lineSpacingMultiplier="1.05"
                             android:text="↑--°\n↓--°"
                             android:textColor="#E0FFFBF4"
                             android:textSize="10.5sp" />
@@ -193,6 +194,7 @@
                         android:id="@+id/tv_city_condition"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
                         android:ellipsize="end"
                         android:fontFamily="sans-serif-medium"
                         android:maxLines="1"
@@ -329,14 +331,15 @@
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="68dp"
+            android:minHeight="48dp"
             android:text="" />
 
-        <!-- COLLAPSED LOWER PANEL (Focus block shifted up + expandable Movie row) -->
+        <!-- COLLAPSED LOWER PANEL (pushed up so first line breaches lowest rolling wave) -->
         <LinearLayout
             android:id="@+id/panel_collapsed"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="68dp"
             android:orientation="vertical">
 
             <LinearLayout

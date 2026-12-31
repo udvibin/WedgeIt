@@ -6,25 +6,30 @@
 - **App:** WedgeIt (`com.udvibin.wedgeit`) — Native Android *Tidal Wave* custom Home Screen widgets hub
 - **Stack:** Kotlin `2.3.20`, AGP `9.0.1`, Gradle `9.1.0`, Jetpack Compose + Material 3, Native `RemoteViews` + `ARGB_8888` `Canvas` Bitmaps + 60/120Hz RenderThread AVDs, DataStore Preferences, Kotlinx Serialization, WorkManager (`minSdk = 26`, `compileSdk = 35`, `targetSdk = 35`)
 - **Branching:** Single-branch directly on `main`
-- **Status:** **v2.2 built, unit-tested, R8-verified, and visually verified live on `Medium_Phone` emulator** (ready to push to GitHub once `gh auth login` is complete and sideload to Samsung S25!)
+- **Status:** **v2.3 built, unit-tested, R8-verified, and visually verified live on `Medium_Phone` emulator** (ready to push to GitHub once `gh auth login` is complete and sideload to Samsung S25!)
 
-### Verified Baseline (v2.2)
+### Verified Baseline (v2.3)
 | Check | Result |
 | :--- | :--- |
-| Unit tests (`:app:testDebugUnitTest`) | **28 / 28 passing** (9 suites incl. `CelestialEngineTest`, 0 failures) |
+| Unit tests (`:app:testDebugUnitTest`) | **29 / 29 passing** (9 suites incl. `fullMoonNightIsBrighterThanNewMoonNight`, 0 failures) |
 | Release R8 build + lint (`:app:assembleRelease`) | **PASS** — zero crashes (`AndroidRuntime:E` empty) on `emulator-5554` |
-| Release APK size (`arm64-v8a` + `x86_64`) | **1.59 MB** (`1,671,098` bytes) |
-| Live Home Screen widget (`v22_04/05_home_t0/t1.png`) | **PASS** — 6 smooth translucent cubic-Bézier ocean swells, soft double-pass feathered sea-foam mist, unclipped `12° ↑17° ↓7°`, `Cloudy · Gurugram`, `10:20 AM`, ambient bar right under header, sun clear in sky |
-| Painterly Real-Phase Moon (`v22_03_studio_midnight.png`) | **PASS** — Transparent unlit side (zero black Yin-Yang half-disc), warm pearl limb shading, subtle maria, soft corona |
+| Release APK size (`arm64-v8a` + `x86_64`) | **1.59 MB** (`1,671,110` bytes) |
+| Live Home Screen widget (`v23f_home.png`) | **PASS** — Radiant pure-white/ivory optical Sun, centered `↑17° / ↓7°` beside `12°`, unclipped `Cloudy · Gurugram`, `BRIEF ›` pushed up to breach the lowest wave |
+| Soft-Terminator Moon (`v23f_studio_midnight.png`) | **PASS** — Shared `BlurMaskFilter` + `DST_OUT` spherical shadow falloff, subtle maria, feathered corona, lunar-phase night sky brightness |
 
 ---
 
-## What Changed in v2.2
-- **Fixed the awful Yin-Yang Moon:**
-  - Removed the opaque dark half-circle in both `TidalCanvasRenderer.renderCelestialBackdrop` (using `saveLayer` + `PorterDuff.Mode.DST_OUT` masking) and `TidalWaveBackground.drawPhaseMoon` (using an exact analytical crescent/gibbous lit-only `Path`). Now the unlit side melts transparently into the real night sky with warm pearl limb shading (`#FFFDF7 → #D2E2F0`), faint lunar maria, and a feathered corona.
-  - Lowered Moon & Sun arc framing into the open panoramic window clear of the ambient row (`Sunrise 7:13 AM` / `Sunset 5:35 PM`).
-- **Fixed the v2.1 wave regression (smooth translucent cubic-Bézier swells):**
-  - Replaced jagged white foam polygons, dashed stick lines, pixel clumps, and `scaleY` distortion with **6 smooth Catmull-Rom → Cubic Bézier (`C`) translucent ocean swells** (`fillAlpha` `0.38..0.94`), **soft double-pass feathered sea-foam mist** (`4.2px @ 0.09` bloom + `1.1px @ 0.28` crest lip), and **tapered elliptical water-glitter ripples** drifting at prime-ratio 60/120Hz periods in `avd_ocean_natural_{day,golden,night}.xml` and `TidalWaveBackground.kt`.
+## What Changed in v2.3
+- **3-Layer Optical Sun & Realistic Soft-Terminator Moon (`TidalCanvasRenderer.kt`, `TidalWaveBackground.kt`):**
+  - Replaced the greenish-yellow sun blob with a crisp 3-layer optical sun (pure `#FFFFFF` core + tight corona + wide scatter halo that shifts warmly only near sunrise/sunset).
+  - Created shared `renderSoftPhaseMoonBitmap(phaseFraction, brightnessFactor, size)` using `saveLayer` + `PorterDuff.Mode.DST_OUT` + `BlurMaskFilter` so both `RemoteViews` AND Compose render the exact same photographic soft-shaded spherical Moon (transparent unlit side, faint lunar maria, illumination-scaled corona).
+- **Moon-Phase Night Sky Brightness (`CelestialEngine.kt`):**
+  - Added `moonBrightnessFactor` (`illuminationPct / 100f`): Full Moon brightens the night sky & ocean toward moonlit silver-indigo with brighter water shimmer; New Moon deepens the night sky toward dark obsidian with brighter, denser stars.
+  - Both Sun and Moon glide along one clean semicircular arc across 24 hours (`0.12 → 0.88`).
+- **Centered `↑H / ↓L` & Wave-Breaching Bottom Text (`widget_one_pager.xml`, `WidgetsGalleryScreen.kt`):**
+  - Disabled font padding on `tv_temp` & `tv_temp_hl` inside `center_vertical` so `↑17° / ↓7°` centers squarely with the middle of `12°`.
+  - Lifted `panel_collapsed` upward (`marginBottom="68dp"`) so `BRIEF ›` cleanly breaches the lowest rolling wave with zero wasted empty gap.
+  - Fixed the `Cloudy · Gurugram` vertical clip inside `OnePagerPreviewCard`.
 
 ---
 

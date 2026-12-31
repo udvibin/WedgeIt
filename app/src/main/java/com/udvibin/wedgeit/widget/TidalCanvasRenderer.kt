@@ -80,136 +80,92 @@ object TidalCanvasRenderer {
             }
         )
 
-        // 2. Quiet night starfield when moon is up
-        if (celestial.moonAlpha > 0.1f) {
+        // 2. Quiet night starfield (brighter & denser on New Moon, softer on Full Moon)
+        if (celestial.moonAlpha > 0.08f) {
             val rng = Random(7741)
             val pColor = celestial.particleColor.toInt()
             val starPaint = Paint()
-            val maxAlpha = celestial.moonAlpha * (1f - celestial.cloudCover * 0.65f)
-            for (i in 0 until 26) {
+            val newMoonBoost = 1.25f - celestial.moonBrightnessFactor * 0.65f
+            val maxAlpha = (celestial.moonAlpha * (1f - celestial.cloudCover * 0.65f) * newMoonBoost).coerceIn(0f, 0.95f)
+            for (i in 0 until 34) {
                 val sx = rng.nextFloat() * width
                 val sy = rng.nextFloat() * (horizonY * 0.85f)
-                val sz = 1.2f + rng.nextFloat() * 1.1f
-                starPaint.color = adjustAlpha(pColor, (0.20f + rng.nextFloat() * 0.50f) * maxAlpha)
+                val sz = 1.1f + rng.nextFloat() * 1.2f
+                starPaint.color = adjustAlpha(pColor, (0.22f + rng.nextFloat() * 0.56f) * maxAlpha)
                 c.drawRect(sx, sy, sx + sz, sy + sz, starPaint)
             }
         }
 
-        // 3. Exact-position Sun along the real solar arc (framed cleanly in open panoramic window)
+        // 3. Optical 3-layer radiant Sun (ZERO muddy green-yellow blob!)
         if (celestial.sunAlpha > 0.01f) {
-            val dim = (1f - celestial.cloudCover * 0.42f).coerceIn(0.45f, 1f)
+            val dim = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
             val a = celestial.sunAlpha * dim
             val sx = celestial.sunXFrac * width
             val arcLift = sin(Math.PI * celestial.sunProgress).toFloat()
-            val sy = horizonY - height * (0.04f + arcLift * 0.11f)
-            val sr = width * 0.056f
+            val sy = horizonY - height * (0.02f + arcLift * 0.12f)
+            val sr = width * 0.038f
+            val isLowSun = celestial.sunProgress < 0.18f || celestial.sunProgress > 0.82f
+            val haloCol = if (isLowSun) 0xFFFFA966.toInt() else 0xFFFFFDF7.toInt()
+            val discRimCol = if (isLowSun) 0xFFFFE4A8.toInt() else 0xFFFFFCF0.toInt()
+
+            // Layer 1: Wide pure atmospheric scatter halo
             c.drawCircle(
-                sx, sy, sr * 4.2f,
+                sx, sy, sr * 5.2f,
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
                     shader = RadialGradient(
-                        sx, sy, sr * 4.2f,
-                        intArrayOf(adjustAlpha(celestial.sunGlow.toInt(), 0.48f * a), adjustAlpha(celestial.sunGlow.toInt(), 0.14f * a), Color.TRANSPARENT),
-                        floatArrayOf(0f, 0.42f, 1f),
+                        sx, sy, sr * 5.2f,
+                        intArrayOf(adjustAlpha(haloCol, 0.28f * a), adjustAlpha(haloCol, 0.07f * a), Color.TRANSPARENT),
+                        floatArrayOf(0f, 0.40f, 1f),
                         Shader.TileMode.CLAMP
                     )
                 }
             )
+            // Layer 2: Tight brilliant corona
+            c.drawCircle(
+                sx, sy, sr * 2.2f,
+                Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                    shader = RadialGradient(
+                        sx, sy, sr * 2.2f,
+                        intArrayOf(adjustAlpha(0xFFFFFFFF.toInt(), 0.72f * a), adjustAlpha(haloCol, 0.18f * a), Color.TRANSPARENT),
+                        floatArrayOf(0f, 0.48f, 1f),
+                        Shader.TileMode.CLAMP
+                    )
+                }
+            )
+            // Layer 3: Crisp incandescent solar disc
             c.drawCircle(
                 sx, sy, sr,
                 Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
                     shader = RadialGradient(
                         sx, sy, sr,
-                        intArrayOf(adjustAlpha(celestial.sunCore.toInt(), 0.94f * a), adjustAlpha(celestial.sunGlow.toInt(), 0.40f * a)),
-                        floatArrayOf(0.2f, 1f),
+                        intArrayOf(adjustAlpha(0xFFFFFFFF.toInt(), 1.0f * a), adjustAlpha(discRimCol, 0.90f * a)),
+                        floatArrayOf(0.55f, 1f),
                         Shader.TileMode.CLAMP
                     )
                 }
             )
         }
 
-        // 4. Painterly real-phase Moon — unlit side melts transparently into the night sky (zero Yin-Yang disc!)
+        // 4. Realistic soft-terminator Moon scaled by real lunar illumination brightness
         if (celestial.moonAlpha > 0.01f) {
-            val dim = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
+            val dim = (1f - celestial.cloudCover * 0.32f).coerceIn(0.50f, 1f)
             val a = celestial.moonAlpha * dim
+            val bFactor = celestial.moonBrightnessFactor
             val mx = celestial.moonXFrac * width
             val arcLift = sin(Math.PI * celestial.moonProgress).toFloat()
-            val my = horizonY - height * (0.04f + arcLift * 0.11f)
-            val mr = width * 0.046f
+            val my = horizonY - height * (0.02f + arcLift * 0.12f)
+            val mr = width * 0.042f
 
-            // Soft feathered moonlight corona
-            c.drawCircle(
-                mx, my, mr * 4.0f,
-                Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-                    shader = RadialGradient(
-                        mx, my, mr * 4.0f,
-                        intArrayOf(
-                            adjustAlpha(0xFFCDE2F6.toInt(), 0.30f * a),
-                            adjustAlpha(0xFF8FB8DC.toInt(), 0.10f * a),
-                            Color.TRANSPARENT
-                        ),
-                        floatArrayOf(0f, 0.42f, 1f),
-                        Shader.TileMode.CLAMP
-                    )
-                }
+            val moonBmp = renderSoftPhaseMoonBitmap(moon.phaseFraction, bFactor, (mr * 5.2f).toInt().coerceAtLeast(64))
+            val left = mx - moonBmp.width / 2f
+            val top = my - moonBmp.height / 2f
+            c.drawBitmap(
+                moonBmp,
+                left,
+                top,
+                Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = (a * 255).toInt().coerceIn(0, 255) }
             )
-
-            // Draw only the softly illuminated lunar phase via DST_OUT masking so the night sky shines through cleanly
-            val layerBounds = RectF(mx - mr * 1.2f, my - mr * 1.2f, mx + mr * 1.2f, my + mr * 1.2f)
-            val layerId = c.saveLayer(layerBounds, null)
-            val moonPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-                shader = RadialGradient(
-                    mx - mr * 0.22f, my - mr * 0.22f, mr * 1.35f,
-                    intArrayOf(adjustAlpha(0xFFFFFDF7.toInt(), 0.98f * a), adjustAlpha(0xFFD2E2F0.toInt(), 0.88f * a)),
-                    floatArrayOf(0f, 1f),
-                    Shader.TileMode.CLAMP
-                )
-            }
-            c.drawCircle(mx, my, mr, moonPaint)
-
-            // Subtle faint lunar maria patches
-            val mariaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = adjustAlpha(0xFF284866.toInt(), 0.09f * a) }
-            c.drawCircle(mx - mr * 0.25f, my - mr * 0.18f, mr * 0.28f, mariaPaint)
-            c.drawCircle(mx + mr * 0.12f, my + mr * 0.20f, mr * 0.24f, mariaPaint)
-            c.drawCircle(mx - mr * 0.08f, my + mr * 0.32f, mr * 0.16f, mariaPaint)
-
-            // Carve out the unlit portion cleanly to transparent (never an opaque black half-disc!)
-            val f = moon.phaseFraction
-            val cosA = cos(2.0 * Math.PI * f).toFloat() // +1 new, 0 quarter, -1 full
-            val clearPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
-            }
-            val discRect = RectF(mx - mr - 1f, my - mr - 1f, mx + mr + 1f, my + mr + 1f)
-            val rx = abs(cosA) * mr
-            val termRect = RectF(mx - rx, my - mr - 1f, mx + rx, my + mr + 1f)
-
-            if (f <= 0.5) {
-                // Waxing: left side is dark
-                c.drawArc(discRect, 90f, 180f, true, clearPaint)
-                if (cosA > 0f) {
-                    // Crescent: also carve central ellipse on the lit right half
-                    c.drawOval(termRect, clearPaint)
-                } else {
-                    // Gibbous: add back lit ellipse on the left side
-                    val addPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-                        shader = moonPaint.shader
-                    }
-                    c.drawOval(termRect, addPaint)
-                }
-            } else {
-                // Waning: right side is dark
-                c.drawArc(discRect, -90f, 180f, true, clearPaint)
-                if (cosA > 0f) {
-                    // Crescent: carve central ellipse on the lit left half
-                    c.drawOval(termRect, clearPaint)
-                } else {
-                    // Gibbous: add back lit ellipse on the right side
-                    val addPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
-                        shader = moonPaint.shader
-                    }
-                    c.drawOval(termRect, addPaint)
-                }
-            }
-            c.restoreToCount(layerId)
+            moonBmp.recycle()
         }
 
         // 5. Ocean base gradient below horizon
@@ -266,6 +222,100 @@ object TidalCanvasRenderer {
             }
         )
 
+        return bmp
+    }
+
+    /**
+     * Reusable software-rendered soft-terminator spherical Moon bitmap (transparent unlit side,
+     * feathered BlurMaskFilter terminator shadow, illumination-scaled moonlight corona).
+     * Shared by both RemoteViews AND Compose so the Moon looks photographic everywhere.
+     */
+    fun renderSoftPhaseMoonBitmap(
+        phaseFraction: Double,
+        brightnessFactor: Float,
+        size: Int = 96
+    ): Bitmap {
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val cx = size / 2f
+        val cy = size / 2f
+        val r = size * 0.21f
+        val glowScale = 0.28f + 0.85f * brightnessFactor
+
+        // Soft feathered moonlight corona scaled directly by real lunar illumination
+        c.drawCircle(
+            cx, cy, size * 0.48f,
+            Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = RadialGradient(
+                    cx, cy, size * 0.48f,
+                    intArrayOf(
+                        adjustAlpha(0xFFE4F1FC.toInt(), 0.34f * glowScale),
+                        adjustAlpha(0xFF9AC0E0.toInt(), 0.11f * glowScale),
+                        Color.TRANSPARENT
+                    ),
+                    floatArrayOf(0f, 0.40f, 1f),
+                    Shader.TileMode.CLAMP
+                )
+            }
+        )
+
+        // Draw illuminated lunar sphere onto an isolated layer, then feather-carve shadow with DST_OUT
+        val layerId = c.saveLayer(0f, 0f, size.toFloat(), size.toFloat(), null)
+        val discPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+            shader = RadialGradient(
+                cx - r * 0.24f, cy - r * 0.24f, r * 1.45f,
+                intArrayOf(0xFFFFFDF8.toInt(), 0xFFD9E6F2.toInt(), 0xFFB3C7D9.toInt()),
+                floatArrayOf(0f, 0.68f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+        c.drawCircle(cx, cy, r, discPaint)
+
+        // Subtle organic lunar maria
+        val maria = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = adjustAlpha(0xFF314C66.toInt(), 0.12f)
+            maskFilter = android.graphics.BlurMaskFilter(r * 0.14f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        c.drawCircle(cx - r * 0.26f, cy - r * 0.18f, r * 0.28f, maria)
+        c.drawCircle(cx + r * 0.14f, cy + r * 0.22f, r * 0.24f, maria)
+        c.drawCircle(cx - r * 0.08f, cy + r * 0.32f, r * 0.18f, maria)
+
+        // Feathered twilight terminator shadow using BlurMaskFilter + DST_OUT (zero harsh knife-edge!)
+        val f = ((phaseFraction % 1.0) + 1.0) % 1.0
+        val cosA = cos(2.0 * Math.PI * f).toFloat() // +1 new, 0 quarter, -1 full
+        val blurAmt = (r * 0.26f).coerceAtLeast(1.5f)
+        val shadowCarve = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_OUT)
+            maskFilter = android.graphics.BlurMaskFilter(blurAmt, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        val maskBox = RectF(cx - r * 1.35f, cy - r * 1.35f, cx + r * 1.35f, cy + r * 1.35f)
+        val rx = abs(cosA) * r
+        val termBox = RectF(cx - rx, cy - r * 1.15f, cx + rx, cy + r * 1.15f)
+
+        if (f <= 0.5) {
+            // Waxing: shadow on left; carve right bulge if crescent, leave left bulge if gibbous
+            if (cosA > 0.02f) {
+                c.drawArc(maskBox, 90f, 180f, true, shadowCarve)
+                c.drawOval(termBox, shadowCarve)
+            } else if (cosA < -0.02f) {
+                val edgeShift = (-cosA) * r
+                c.drawCircle(cx - r * 1.15f - edgeShift, cy, r * 1.15f, shadowCarve)
+            } else {
+                c.drawArc(maskBox, 90f, 180f, true, shadowCarve)
+            }
+        } else {
+            // Waning: shadow on right
+            if (cosA > 0.02f) {
+                c.drawArc(maskBox, -90f, 180f, true, shadowCarve)
+                c.drawOval(termBox, shadowCarve)
+            } else if (cosA < -0.02f) {
+                val edgeShift = (-cosA) * r
+                c.drawCircle(cx + r * 1.15f + edgeShift, cy, r * 1.15f, shadowCarve)
+            } else {
+                c.drawArc(maskBox, -90f, 180f, true, shadowCarve)
+            }
+        }
+        c.restoreToCount(layerId)
         return bmp
     }
 

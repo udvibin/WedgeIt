@@ -443,13 +443,12 @@ fun OnePagerPreviewCard(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(72.dp)
                 ) {
                     BehindTempWeatherScene(
                         kind = activeWeatherKind,
                         modifier = Modifier
                             .width(120.dp)
-                            .height(72.dp)
+                            .height(74.dp)
                     )
                     Column(modifier = Modifier.align(Alignment.TopStart).padding(top = 2.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -458,9 +457,11 @@ fun OnePagerPreviewCard(
                                 fontFamily = OutfitFamily,
                                 fontWeight = FontWeight.Light,
                                 fontSize = 40.sp,
-                                lineHeight = 38.sp,
+                                lineHeight = 40.sp,
                                 letterSpacing = (-1.2).sp,
-                                style = MaterialTheme.typography.displaySmall.tabular(),
+                                style = MaterialTheme.typography.displaySmall.tabular().copy(
+                                    platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+                                ),
                                 color = Color(0xFFFFFBF4)
                             )
                             Spacer(Modifier.width(7.dp))
@@ -469,11 +470,14 @@ fun OnePagerPreviewCard(
                                 fontFamily = GeistFamily,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 10.5.sp,
-                                lineHeight = 12.sp,
-                                style = MaterialTheme.typography.labelMedium.tabular(),
+                                lineHeight = 12.5.sp,
+                                style = MaterialTheme.typography.labelMedium.tabular().copy(
+                                    platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+                                ),
                                 color = Color(0xE0FFFBF4)
                             )
                         }
+                        Spacer(Modifier.height(3.dp))
                         Text(
                             text = "$condWord · $city",
                             fontFamily = GeistFamily,
@@ -568,8 +572,8 @@ fun OnePagerPreviewCard(
                 )
             }
 
-            // UNINTERRUPTED PANORAMIC 24H CELESTIAL OCEAN WINDOW
-            Spacer(Modifier.weight(1f))
+            // UNINTERRUPTED PANORAMIC 24H CELESTIAL OCEAN WINDOW (balanced so BRIEF breaches lowest wave)
+            Spacer(Modifier.weight(0.62f))
 
             if (!state.movieExpanded) {
                 // Collapsed Focus Block + Expandable Movie Row
@@ -684,6 +688,7 @@ fun OnePagerPreviewCard(
                         modifier = Modifier.clickable(onClick = onShuffleMovies).padding(start = 5.dp)
                     )
                 }
+                Spacer(Modifier.weight(0.32f))
             } else {
                 // Expanded Inline Cinema Frame Card
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

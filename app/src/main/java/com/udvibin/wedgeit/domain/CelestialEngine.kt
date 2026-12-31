@@ -26,6 +26,7 @@ data class CelestialState(
     val moonXFrac: Float,
     val moonYFrac: Float,
     val moonPhaseFraction: Double,
+    val moonBrightnessFactor: Float,
     val skyStops: List<Long>,
     val seaBack: Long,
     val seaMid: Long,
@@ -167,7 +168,7 @@ object CelestialEngine {
             rawSunProg in 0.92f..1.06f -> ((1.06f - rawSunProg) / 0.14f).coerceIn(0f, 1f)
             else -> 0f
         }
-        val sunX = 0.14f + 0.72f * sunProgress
+        val sunX = 0.12f + 0.76f * sunProgress
         val sunY = 0.46f - 0.28f * sin(PI * sunProgress).toFloat()
 
         // Exact Moon arc across the night span (sunsetHour -> next sunriseHour)
@@ -185,8 +186,46 @@ object CelestialEngine {
             rawMoonProg in 0.92f..1.0f -> ((1.0f - rawMoonProg) / 0.08f).coerceIn(0f, 1f)
             else -> 0f
         }
-        val moonX = 0.16f + 0.68f * moonProgress
-        val moonY = 0.44f - 0.26f * sin(PI * moonProgress).toFloat()
+        val moonX = 0.12f + 0.76f * moonProgress
+        val moonY = 0.46f - 0.28f * sin(PI * moonProgress).toFloat()
+        val moonBrightnessFactor = (moon.illuminationPct / 100f).coerceIn(0f, 1f)
+
+        // Modulate night sky & sea luminance smoothly by real lunar illumination
+        // (Full Moon -> bright moonlit silver-indigo; New Moon -> deep velvety dark sky)
+        val sky0: Long
+        val sky1: Long
+        val sky2: Long
+        val sky3: Long
+        val seaBackAdj: Long
+        val seaMidAdj: Long
+        val seaFrontAdj: Long
+        val glitterAdj: Long
+        if (moonAlpha > 0.05f) {
+            val w = moonAlpha
+            val brightTarget = 0xFF1F3859L
+            val darkTarget = 0xFF020610L
+            val shift: (Long, Float) -> Long = { base, strength ->
+                if (moonBrightnessFactor >= 0.5f) {
+                    val t = ((moonBrightnessFactor - 0.5f) * 2f) * 0.34f * w * strength
+                    lerpColor(base, brightTarget, t)
+                } else {
+                    val t = ((0.5f - moonBrightnessFactor) * 2f) * 0.42f * w * strength
+                    lerpColor(base, darkTarget, t)
+                }
+            }
+            sky0 = shift(k.sky0, 1.0f)
+            sky1 = shift(k.sky1, 0.9f)
+            sky2 = shift(k.sky2, 0.8f)
+            sky3 = shift(k.sky3, 0.65f)
+            seaBackAdj = shift(k.seaBack, 0.75f)
+            seaMidAdj = shift(k.seaMid, 0.6f)
+            seaFrontAdj = shift(k.seaFront, 0.45f)
+            glitterAdj = lerpColor(0xFF6B859CL, 0xFFEBF5FFL, moonBrightnessFactor)
+        } else {
+            sky0 = k.sky0; sky1 = k.sky1; sky2 = k.sky2; sky3 = k.sky3
+            seaBackAdj = k.seaBack; seaMidAdj = k.seaMid; seaFrontAdj = k.seaFront
+            glitterAdj = k.glitter
+        }
 
         // Visual cloud cover & AQI haze baked right into the atmosphere
         val cloudCover = when (weatherCode) {
@@ -240,12 +279,13 @@ object CelestialEngine {
             moonXFrac = moonX,
             moonYFrac = moonY,
             moonPhaseFraction = moon.phaseFraction,
-            skyStops = listOf(k.sky0, k.sky1, k.sky2, k.sky3),
-            seaBack = k.seaBack,
-            seaMid = k.seaMid,
-            seaFront = k.seaFront,
+            moonBrightnessFactor = moonBrightnessFactor,
+            skyStops = listOf(sky0, sky1, sky2, sky3),
+            seaBack = seaBackAdj,
+            seaMid = seaMidAdj,
+            seaFront = seaFrontAdj,
             seaDeep = k.seaDeep,
-            glitterColor = k.glitter,
+            glitterColor = glitterAdj,
             particleColor = k.particle,
             sunCore = k.sunCore,
             sunGlow = k.sunGlow,

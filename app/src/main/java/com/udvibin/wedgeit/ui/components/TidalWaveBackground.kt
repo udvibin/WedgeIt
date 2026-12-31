@@ -16,10 +16,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.udvibin.wedgeit.widget.TidalCanvasRenderer
+import kotlin.math.roundToInt
 import com.udvibin.wedgeit.domain.CelestialEngine
 import com.udvibin.wedgeit.domain.CelestialState
 import com.udvibin.wedgeit.domain.MoonPhaseCalculator
@@ -139,6 +144,13 @@ fun TidalWaveBackground(
     val glitter = remember { buildGlitter(count = 26, seed = 330917L) }
     val clouds = remember { buildClouds() }
     val rain = remember { buildRain(count = 26, seed = 551003L) }
+    val moonImage = remember(celestial.moonPhaseFraction, celestial.moonBrightnessFactor) {
+        TidalCanvasRenderer.renderSoftPhaseMoonBitmap(
+            celestial.moonPhaseFraction,
+            celestial.moonBrightnessFactor,
+            size = 128
+        ).asImageBitmap()
+    }
     var timeSec by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
@@ -159,6 +171,7 @@ fun TidalWaveBackground(
             glitter = glitter,
             clouds = clouds,
             rain = rain,
+            moonImage = moonImage,
             timeSec = timeSec,
             isMini = false
         )
@@ -200,6 +213,13 @@ fun TidalWaveMiniCanvas(
     val glitter = remember { buildGlitter(count = 20, seed = 219043L) }
     val clouds = remember { buildClouds() }
     val rain = remember { buildRain(count = 18, seed = 772111L) }
+    val moonImage = remember(celestial.moonPhaseFraction, celestial.moonBrightnessFactor) {
+        TidalCanvasRenderer.renderSoftPhaseMoonBitmap(
+            celestial.moonPhaseFraction,
+            celestial.moonBrightnessFactor,
+            size = 112
+        ).asImageBitmap()
+    }
     var timeSec by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
@@ -220,6 +240,7 @@ fun TidalWaveMiniCanvas(
             glitter = glitter,
             clouds = clouds,
             rain = rain,
+            moonImage = moonImage,
             timeSec = timeSec,
             isMini = true
         )
@@ -234,6 +255,7 @@ private fun DrawScope.drawCelestialOcean(
     glitter: List<GlitterBar>,
     clouds: List<CloudPuff>,
     rain: List<RainStreak>,
+    moonImage: androidx.compose.ui.graphics.ImageBitmap,
     timeSec: Float,
     isMini: Boolean
 ) {
@@ -260,44 +282,54 @@ private fun DrawScope.drawCelestialOcean(
         )
     )
 
-    // 2. Quiet starfield emerging at night / twilight
+    // 2. Quiet starfield (brighter & denser on New Moon, softer on Full Moon)
     if (celestial.moonAlpha > 0.08f) {
-        val starAlpha = (celestial.moonAlpha * (1f - celestial.cloudCover * 0.7f)).coerceIn(0f, 0.75f)
-        dots.take(if (isMini) 18 else 36).forEachIndexed { idx, d ->
+        val newMoonBoost = 1.25f - celestial.moonBrightnessFactor * 0.65f
+        val starAlpha = (celestial.moonAlpha * (1f - celestial.cloudCover * 0.7f) * newMoonBoost).coerceIn(0f, 0.90f)
+        dots.take(if (isMini) 24 else 46).forEachIndexed { idx, d ->
             val twinkle = 0.45f + 0.55f * sin(timeSec * d.shimmerFreq + d.phase)
             val sz = (1.1f + (idx % 2) * 0.55f).dp.toPx()
             drawRect(
-                color = particleCol.copy(alpha = (starAlpha * twinkle * 0.72f).coerceIn(0f, 0.8f)),
+                color = particleCol.copy(alpha = (starAlpha * twinkle * 0.78f).coerceIn(0f, 0.85f)),
                 topLeft = Offset(d.x0 * w, d.y0 * horizonY * 0.88f),
                 size = Size(sz, sz)
             )
         }
     }
 
-    // 3. Exact-position Sun along the 24h solar arc (framed cleanly in open ocean sky window)
+    // 3. Optical 3-layer radiant Sun (ZERO muddy green-yellow tint over blue sky!)
     if (celestial.sunAlpha > 0.01f) {
-        val dimByCloud = (1f - celestial.cloudCover * 0.42f).coerceIn(0.45f, 1f)
+        val dimByCloud = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
         val sx = celestial.sunXFrac * w
         val arcLift = sin(PI * celestial.sunProgress).toFloat()
-        val sy = horizonY - h * (if (isMini) (0.03f + arcLift * 0.04f) else (0.04f + arcLift * 0.15f))
-        val sr = minOf(w, h) * if (isMini) 0.056f else 0.048f
+        val sy = horizonY - h * (if (isMini) (0.02f + arcLift * 0.045f) else (0.03f + arcLift * 0.14f))
+        val sr = minOf(w, h) * if (isMini) 0.036f else 0.032f
         val a = celestial.sunAlpha * dimByCloud
+        val isLowSun = celestial.sunProgress < 0.18f || celestial.sunProgress > 0.82f
+        val haloCol = if (isLowSun) Color(0xFFFFA966) else Color(0xFFFFFDF7)
+        val discRimCol = if (isLowSun) Color(0xFFFFE4A8) else Color(0xFFFFFCF0)
+
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(
-                    sunGlow.copy(alpha = 0.44f * a),
-                    sunGlow.copy(alpha = 0.14f * a),
-                    Color.Transparent
-                ),
+                colors = listOf(haloCol.copy(alpha = 0.28f * a), haloCol.copy(alpha = 0.07f * a), Color.Transparent),
                 center = Offset(sx, sy),
-                radius = sr * 4.4f
+                radius = sr * 5.2f
             ),
-            radius = sr * 4.4f,
+            radius = sr * 5.2f,
             center = Offset(sx, sy)
         )
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(sunCore.copy(alpha = 0.94f * a), sunGlow.copy(alpha = 0.38f * a)),
+                colors = listOf(Color.White.copy(alpha = 0.72f * a), haloCol.copy(alpha = 0.18f * a), Color.Transparent),
+                center = Offset(sx, sy),
+                radius = sr * 2.2f
+            ),
+            radius = sr * 2.2f,
+            center = Offset(sx, sy)
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Color.White.copy(alpha = a), discRimCol.copy(alpha = 0.90f * a)),
                 center = Offset(sx, sy),
                 radius = sr
             ),
@@ -306,18 +338,17 @@ private fun DrawScope.drawCelestialOcean(
         )
     }
 
-    // 4. Painterly real-phase Moon — unlit side stays completely transparent so the night sky shines through
+    // 4. Shared photographic soft-terminator Moon (identical quality to home screen widget!)
     if (celestial.moonAlpha > 0.01f) {
-        val dimByCloud = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
+        val dimByCloud = (1f - celestial.cloudCover * 0.32f).coerceIn(0.50f, 1f)
         val mx = celestial.moonXFrac * w
         val arcLift = sin(PI * celestial.moonProgress).toFloat()
-        val my = horizonY - h * (if (isMini) (0.03f + arcLift * 0.04f) else (0.04f + arcLift * 0.15f))
-        val mr = minOf(w, h) * if (isMini) 0.044f else 0.040f
-        drawPhaseMoon(
-            cx = mx,
-            cy = my,
-            r = mr,
-            phaseFraction = celestial.moonPhaseFraction,
+        val my = horizonY - h * (if (isMini) (0.02f + arcLift * 0.045f) else (0.03f + arcLift * 0.14f))
+        val drawSz = (minOf(w, h) * (if (isMini) 0.19f else 0.17f)).roundToInt().coerceAtLeast(48)
+        drawImage(
+            image = moonImage,
+            dstOffset = IntOffset((mx - drawSz / 2f).roundToInt(), (my - drawSz / 2f).roundToInt()),
+            dstSize = IntSize(drawSz, drawSz),
             alpha = celestial.moonAlpha * dimByCloud
         )
     }
