@@ -110,7 +110,7 @@ object TidalCanvasRenderer {
     private fun outfitTypeface(context: Context?): Typeface {
         cachedOutfit?.let { return it }
         val loaded = context?.let {
-            runCatching { ResourcesCompat.getFont(it, R.font.outfit_variable) }.getOrNull()
+            runCatching { ResourcesCompat.getFont(it, R.font.google_sans_semibold) }.getOrNull()
         }
         return (loaded ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)).also {
             if (loaded != null) cachedOutfit = loaded
@@ -120,7 +120,7 @@ object TidalCanvasRenderer {
     private fun geistMediumTypeface(context: Context?): Typeface {
         cachedGeistMedium?.let { return it }
         val loaded = context?.let {
-            runCatching { ResourcesCompat.getFont(it, R.font.geist_medium) }.getOrNull()
+            runCatching { ResourcesCompat.getFont(it, R.font.google_sans_medium) }.getOrNull()
         }
         return (loaded ?: Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)).also {
             if (loaded != null) cachedGeistMedium = loaded

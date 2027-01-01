@@ -18,78 +18,24 @@ import com.udvibin.wedgeit.R
 import com.udvibin.wedgeit.domain.ResolvedMood
 import com.udvibin.wedgeit.domain.WidgetFont
 
-val OutfitFamily = FontFamily(
-    Font(R.font.outfit_variable, FontWeight.Light),
-    Font(R.font.outfit_variable, FontWeight.Normal),
-    Font(R.font.outfit_variable, FontWeight.Medium),
-    Font(R.font.outfit_variable, FontWeight.SemiBold),
-    Font(R.font.outfit_variable, FontWeight.Bold)
+val GoogleSansFamily = FontFamily(
+    Font(R.font.google_sans_regular, FontWeight.Light),
+    Font(R.font.google_sans_regular, FontWeight.Normal),
+    Font(R.font.google_sans_medium, FontWeight.Medium),
+    Font(R.font.google_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.google_sans_bold, FontWeight.Bold)
 )
 
-val GeistFamily = FontFamily(
-    Font(R.font.geist_regular, FontWeight.Normal),
-    Font(R.font.geist_medium, FontWeight.Medium),
-    Font(R.font.geist_semibold, FontWeight.SemiBold),
-    Font(R.font.geist_bold, FontWeight.Bold)
-)
-
-val FrauncesFamily = FontFamily(
-    Font(R.font.fraunces_regular, FontWeight.Light),
-    Font(R.font.fraunces_regular, FontWeight.Normal),
-    Font(R.font.fraunces_semibold, FontWeight.Medium),
-    Font(R.font.fraunces_semibold, FontWeight.SemiBold),
-    Font(R.font.fraunces_semibold, FontWeight.Bold)
-)
-
-val BricolageFamily = FontFamily(
-    Font(R.font.bricolage_regular, FontWeight.Light),
-    Font(R.font.bricolage_regular, FontWeight.Normal),
-    Font(R.font.bricolage_semibold, FontWeight.Medium),
-    Font(R.font.bricolage_semibold, FontWeight.SemiBold),
-    Font(R.font.bricolage_semibold, FontWeight.Bold)
-)
-
-val CormorantFamily = FontFamily(
-    Font(R.font.cormorant_medium, FontWeight.Light),
-    Font(R.font.cormorant_medium, FontWeight.Normal),
-    Font(R.font.cormorant_medium, FontWeight.Medium),
-    Font(R.font.cormorant_semibold, FontWeight.SemiBold),
-    Font(R.font.cormorant_semibold, FontWeight.Bold)
-)
-
-val SpaceGroteskFamily = FontFamily(
-    Font(R.font.space_grotesk_regular, FontWeight.Light),
-    Font(R.font.space_grotesk_regular, FontWeight.Normal),
-    Font(R.font.space_grotesk_semibold, FontWeight.Medium),
-    Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
-    Font(R.font.space_grotesk_semibold, FontWeight.Bold)
-)
-
-val DmSansFamily = FontFamily(
-    Font(R.font.dm_sans_regular, FontWeight.Normal),
-    Font(R.font.dm_sans_medium, FontWeight.Medium),
-    Font(R.font.dm_sans_medium, FontWeight.SemiBold),
-    Font(R.font.dm_sans_medium, FontWeight.Bold)
-)
-
-val ManropeFamily = FontFamily(
-    Font(R.font.manrope_regular, FontWeight.Normal),
-    Font(R.font.manrope_medium, FontWeight.Medium),
-    Font(R.font.manrope_medium, FontWeight.SemiBold),
-    Font(R.font.manrope_medium, FontWeight.Bold)
-)
+val OutfitFamily = GoogleSansFamily
+val GeistFamily = GoogleSansFamily
 
 @Immutable
 data class FontPair(val display: FontFamily, val body: FontFamily)
 
-fun fontPairFor(font: WidgetFont): FontPair = when (font) {
-    WidgetFont.FRAUNCES -> FontPair(FrauncesFamily, DmSansFamily)
-    WidgetFont.BRICOLAGE -> FontPair(BricolageFamily, DmSansFamily)
-    WidgetFont.CORMORANT -> FontPair(CormorantFamily, ManropeFamily)
-    WidgetFont.SPACE -> FontPair(SpaceGroteskFamily, ManropeFamily)
-}
+fun fontPairFor(@Suppress("UNUSED_PARAMETER") font: WidgetFont): FontPair =
+    FontPair(GoogleSansFamily, GoogleSansFamily)
 
-val LocalWidgetFontPair = staticCompositionLocalOf { fontPairFor(WidgetFont.FRAUNCES) }
+val LocalWidgetFontPair = staticCompositionLocalOf { FontPair(GoogleSansFamily, GoogleSansFamily) }
 
 @Immutable
 data class TidalPalette(

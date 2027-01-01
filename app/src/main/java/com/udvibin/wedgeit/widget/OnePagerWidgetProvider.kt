@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.view.View
 import android.widget.RemoteViews
 import com.udvibin.wedgeit.R
@@ -20,7 +19,6 @@ import com.udvibin.wedgeit.domain.ResolvedMood
 import com.udvibin.wedgeit.domain.SparkType
 import com.udvibin.wedgeit.domain.TidalMood
 import com.udvibin.wedgeit.domain.WeatherAnimKind
-import com.udvibin.wedgeit.domain.WidgetFont
 import com.udvibin.wedgeit.domain.mapWeatherToAnimKind
 import com.udvibin.wedgeit.domain.weatherCodeToShortWord
 import kotlinx.coroutines.CoroutineScope
@@ -85,20 +83,6 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
             updateWidgets(context, manager, ids)
         }
 
-        private fun layoutForFont(font: WidgetFont): Int = when (font) {
-            WidgetFont.FRAUNCES -> R.layout.widget_one_pager
-            WidgetFont.BRICOLAGE -> R.layout.widget_one_pager_bricolage
-            WidgetFont.CORMORANT -> R.layout.widget_one_pager_cormorant
-            WidgetFont.SPACE -> R.layout.widget_one_pager_space
-        }
-
-        private fun fontPairRes(font: WidgetFont): Pair<Int, Int> = when (font) {
-            WidgetFont.FRAUNCES -> R.font.fraunces_regular to R.font.fraunces_semibold
-            WidgetFont.BRICOLAGE -> R.font.bricolage_regular to R.font.bricolage_semibold
-            WidgetFont.CORMORANT -> R.font.cormorant_medium to R.font.cormorant_semibold
-            WidgetFont.SPACE -> R.font.space_grotesk_regular to R.font.space_grotesk_semibold
-        }
-
         private suspend fun updateWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val app = context.applicationContext as? WedgeItApp ?: return
             val persisted = app.container.store.getCurrent()
@@ -137,7 +121,7 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
                 ResolvedMood.MIDNIGHT_TIDE -> R.drawable.bg_tidal_card_midnight
             }
 
-            val rv = RemoteViews(context.packageName, layoutForFont(settings.widgetFont))
+            val rv = RemoteViews(context.packageName, R.layout.widget_one_pager)
             rv.setInt(R.id.one_pager_root, "setBackgroundResource", cardBg)
             rv.setImageViewBitmap(R.id.iv_tidal_backdrop, skyBmp)
             rv.setImageViewBitmap(R.id.iv_aqi_dot, aqiDotBmp)
@@ -162,14 +146,20 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
             rv.setViewVisibility(R.id.pb_scene_rain, if (animKind == WeatherAnimKind.RAIN) View.VISIBLE else View.GONE)
             rv.setViewVisibility(R.id.pb_scene_haze, if (animKind == WeatherAnimKind.HAZE_FOG) View.VISIBLE else View.GONE)
 
-            // Row 1: Temp (launcher-proof custom TTF bitmap!) + High/Low + Condition Word · City
-            val (displayRegRes, displaySemiRes) = fontPairRes(settings.widgetFont)
+            // Row 1: Temp (launcher-proof Google Sans TTF bitmap) + High/Low + Condition Word · City
             val city = weather?.cityName ?: settings.manualCityName
             val condWord = weather?.let { weatherCodeToShortWord(it.weatherCode) } ?: "Syncing"
             val tempText = weather?.let { "${it.currentTempC}°" } ?: "--°"
             rv.setImageViewBitmap(
                 R.id.iv_temp_hero,
-                TidalCanvasRenderer.renderTextBitmap(context, tempText, displayRegRes, 38f, letterSpacing = -0.03f, maxWidthPx = 420)
+                TidalCanvasRenderer.renderTextBitmap(
+                    context = context,
+                    text = tempText,
+                    fontResId = R.font.google_sans_regular,
+                    textSizeSp = 38f,
+                    letterSpacing = -0.02f,
+                    maxWidthPx = 420
+                )
             )
             rv.setTextViewText(
                 R.id.tv_temp_hl,
@@ -288,7 +278,7 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
             }
             rv.setViewVisibility(R.id.tv_mid_row_1, if (expanded) View.GONE else View.VISIBLE)
 
-            // Toggle collapsed whisper row vs expanded Letterboxd/IMDb card
+            // Toggle collapsed whisper row vs ultra-concise expanded Letterboxd/IMDb card
             rv.setViewVisibility(R.id.iv_ocean_wash, if (expanded) View.GONE else View.VISIBLE)
             rv.setViewVisibility(R.id.iv_ocean_wash_tall, if (expanded) View.VISIBLE else View.GONE)
             rv.setViewVisibility(R.id.row_movie_collapsed, if (expanded) View.GONE else View.VISIBLE)
@@ -313,55 +303,22 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
                     WidgetIntents.broadcast(context, OnePagerWidgetProvider::class.java, ACTION_SHUFFLE_MOVIES, 151)
                 )
             } else {
-                // Expanded Inline Letterboxd + IMDb Card
-                val backdropFile = movie.backdropPath?.let { app.container.syncRepository.getCachedBackdropFile(it) }
-                val backdropBmp = backdropFile?.takeIf { it.exists() }?.let {
-                    runCatching {
-                        val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-                        BitmapFactory.decodeFile(it.absolutePath, opts)
-                    }.getOrNull()
-                }
-                val palette = backdropFile?.let { app.container.syncRepository.extractPaletteFromFile(it) }
-                    ?: movie.presetPaletteHex.takeIf { it.size >= 5 }
-                    ?: listOf(0xFF182B54, 0xFF6D4278, 0xFF157A9E, 0xFFE85D3F, 0xFFFFE3B8)
-                val stillBmp = TidalCanvasRenderer.renderCinemaStillOnly(backdropBmp, movie, palette, 380, 62)
-                backdropBmp?.recycle()
-
-                rv.setImageViewBitmap(R.id.iv_inline_cinema, stillBmp)
                 rv.setTextViewText(
                     R.id.tv_inline_cinema_kicker,
                     if (isWatchlistTab) "LETTERBOXD · WATCHLIST" else "LETTERBOXD · THEATRES"
                 )
+                // Title itself is the Letterboxd / ticketing hyperlink in crisp Google Sans SemiBold
                 rv.setImageViewBitmap(
                     R.id.iv_inline_movie_title,
                     TidalCanvasRenderer.renderTextBitmap(
                         context = context,
-                        text = movie.title,
-                        fontResId = displaySemiRes,
-                        textSizeSp = 16f,
+                        text = "${movie.title} ↗",
+                        fontResId = R.font.google_sans_semibold,
+                        textSizeSp = 15.5f,
                         letterSpacing = -0.01f,
-                        maxWidthPx = 560
+                        maxWidthPx = 430
                     )
                 )
-
-                val yearRuntime = buildList {
-                    if (movie.year.isNotBlank()) add(movie.year)
-                    if (movie.runtimeMin != null) add("${movie.runtimeMin}m")
-                }.joinToString(" · ")
-                rv.setTextViewText(R.id.tv_inline_movie_year_runtime, yearRuntime)
-
-                rv.setTextViewText(
-                    R.id.tv_inline_movie_synopsis,
-                    movie.overview.ifBlank { "Tap to view full synopsis and reviews on Letterboxd." }
-                )
-
-                val dirLine = if (movie.director.isNotBlank()) "Dir. ${movie.director}" else ""
-                rv.setViewVisibility(R.id.tv_inline_movie_director, if (dirLine.isNotEmpty()) View.VISIBLE else View.GONE)
-                rv.setTextViewText(R.id.tv_inline_movie_director, dirLine)
-
-                val castLine = if (movie.cast.isNotEmpty()) "Starring ${movie.cast.take(2).joinToString(", ")}" else ""
-                rv.setViewVisibility(R.id.tv_inline_movie_cast, if (castLine.isNotEmpty()) View.VISIBLE else View.GONE)
-                rv.setTextViewText(R.id.tv_inline_movie_cast, castLine)
 
                 val lbScore = movie.letterboxdRating
                 if (lbScore != null) {
@@ -385,14 +342,22 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
                 }
 
                 rv.setTextViewText(
-                    R.id.tv_inline_open_hint,
-                    if (isWatchlistTab) "Letterboxd ↗" else "${settings.ticketingApp.label} ↗"
+                    R.id.tv_inline_movie_synopsis,
+                    movie.overview.ifBlank { "Tap to view full synopsis and reviews on Letterboxd." }
                 )
 
+                val credits = buildList {
+                    if (movie.director.isNotBlank()) add("Dir. ${movie.director}")
+                    if (movie.cast.isNotEmpty()) add(movie.cast.take(2).joinToString(", "))
+                    if (movie.year.isNotBlank()) add(movie.year)
+                    if (movie.runtimeMin != null) add("${movie.runtimeMin}m")
+                }.joinToString(" · ")
+                rv.setViewVisibility(R.id.tv_inline_movie_credits, if (credits.isNotEmpty()) View.VISIBLE else View.GONE)
+                rv.setTextViewText(R.id.tv_inline_movie_credits, credits)
+
                 val openMovieIntent = WidgetIntents.openMovie(context, movie, settings.ticketingApp, settings.manualCityName, isWatchlistTab, 160)
-                rv.setOnClickPendingIntent(R.id.iv_inline_cinema, openMovieIntent)
                 rv.setOnClickPendingIntent(R.id.iv_inline_movie_title, openMovieIntent)
-                rv.setOnClickPendingIntent(R.id.tv_inline_open_hint, openMovieIntent)
+                rv.setOnClickPendingIntent(R.id.tv_inline_movie_synopsis, openMovieIntent)
                 rv.setOnClickPendingIntent(
                     R.id.btn_inline_toggle_tab,
                     WidgetIntents.broadcast(context, OnePagerWidgetProvider::class.java, ACTION_TOGGLE_MOVIES, 152)

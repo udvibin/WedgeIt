@@ -48,7 +48,6 @@ import com.udvibin.wedgeit.WedgeItApp
 import com.udvibin.wedgeit.domain.CelestialEngine
 import com.udvibin.wedgeit.domain.MoonPhaseInfo
 import com.udvibin.wedgeit.domain.WeatherAnimKind
-import com.udvibin.wedgeit.domain.WidgetFont
 import com.udvibin.wedgeit.domain.mapWeatherToAnimKind
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -340,12 +339,6 @@ class MainActivity : ComponentActivity() {
                                                 isTimelapsePlaying = !isTimelapsePlaying
                                             },
                                             onPreviewMoonPhaseChange = { previewMoonPhase = it },
-                                            onSelectWidgetFont = { font: WidgetFont ->
-                                                scope.launch {
-                                                    app.container.store.saveSettings(state.settings.copy(widgetFont = font))
-                                                    WidgetUpdater.updateAll(this@MainActivity)
-                                                }
-                                            },
                                             onPreviewWeatherChange = { previewWeather = it },
                                             onPinWidget = { cls -> requestPinWidget(this@MainActivity, cls) },
                                             onRefreshAll = {
