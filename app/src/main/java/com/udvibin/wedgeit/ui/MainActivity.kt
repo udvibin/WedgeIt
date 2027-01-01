@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,8 +46,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.udvibin.wedgeit.WedgeItApp
 import com.udvibin.wedgeit.domain.CelestialEngine
+import com.udvibin.wedgeit.domain.MoonPhaseInfo
 import com.udvibin.wedgeit.domain.WeatherAnimKind
+import com.udvibin.wedgeit.domain.WidgetFont
 import com.udvibin.wedgeit.domain.mapWeatherToAnimKind
+import kotlin.math.cos
+import kotlin.math.roundToInt
 import com.udvibin.wedgeit.ui.components.TidalWaveBackground
 import com.udvibin.wedgeit.ui.components.WedgeIcons
 import com.udvibin.wedgeit.ui.screens.DiagnosticsScreen
@@ -85,6 +90,23 @@ class MainActivity : ComponentActivity() {
             // Interactive 24-hour Studio controls (null = Live real-time data)
             var scrubHour by remember { mutableStateOf<Float?>(null) }
             var previewWeather by remember { mutableStateOf<WeatherAnimKind?>(null) }
+            var isTimelapsePlaying by remember { mutableStateOf(false) }
+            var previewMoonPhase by remember { mutableStateOf<Double?>(null) }
+
+            // 10-second full 24-hour timelapse preview loop (60/120 Hz!)
+            LaunchedEffect(isTimelapsePlaying) {
+                if (!isTimelapsePlaying) return@LaunchedEffect
+                if (scrubHour == null) scrubHour = 5.0f
+                var lastNanos = withFrameNanos { it }
+                while (isTimelapsePlaying) {
+                    withFrameNanos { nowNanos ->
+                        val dtSec = ((nowNanos - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.25f)
+                        lastNanos = nowNanos
+                        val cur = scrubHour ?: 5.0f
+                        scrubHour = (cur + dtSec * (24f / 10f)) % 24f
+                    }
+                }
+            }
 
             LaunchedEffect(Unit) {
                 val cur = app.container.store.getCurrent().cache
@@ -93,7 +115,30 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            val nowMs = remember(state.cache.weather?.fetchedAtEpochMs, scrubHour) { System.currentTimeMillis() }
+            val effectiveMoon = remember(state.moon, previewMoonPhase) {
+                val forced = previewMoonPhase
+                if (forced == null) state.moon
+                else {
+                    val illum = (((1.0 - cos(2.0 * Math.PI * forced)) / 2.0) * 100.0).roundToInt().coerceIn(0, 100)
+                    val pName = when {
+                        forced < 0.08 || forced > 0.92 -> "New Moon"
+                        forced in 0.42..0.58 -> "Full Moon"
+                        forced < 0.5 -> "Waxing Quarter"
+                        else -> "Waning Quarter"
+                    }
+                    MoonPhaseInfo(
+                        phaseFraction = forced,
+                        illuminationPct = illum,
+                        phaseName = pName,
+                        ageDays = forced * 29.53,
+                        isWaxing = forced <= 0.5,
+                        daysToFullMoon = if (forced in 0.45..0.55) 0 else 7,
+                        daysToNewMoon = if (forced < 0.05 || forced > 0.95) 0 else 15
+                    )
+                }
+            }
+
+            val nowMs = remember(state.cache.weather?.fetchedAtEpochMs) { System.currentTimeMillis() }
             val aqiVal = state.cache.aqi?.valueFor(state.settings.aqiScale)
             val weatherCodeForAnim = when (previewWeather) {
                 WeatherAnimKind.CLEAR_DAY, WeatherAnimKind.CLEAR_NIGHT -> 0
@@ -107,7 +152,7 @@ class MainActivity : ComponentActivity() {
                 nowMs,
                 state.cache.weather?.sunriseEpochMs,
                 state.cache.weather?.sunsetEpochMs,
-                state.moon.phaseFraction,
+                effectiveMoon.phaseFraction,
                 aqiVal,
                 weatherCodeForAnim,
                 scrubHour,
@@ -117,7 +162,7 @@ class MainActivity : ComponentActivity() {
                     epochMs = nowMs,
                     sunriseEpochMs = state.cache.weather?.sunriseEpochMs,
                     sunsetEpochMs = state.cache.weather?.sunsetEpochMs,
-                    moon = state.moon,
+                    moon = effectiveMoon,
                     aqiValue = aqiVal,
                     weatherCode = weatherCodeForAnim,
                     forcedHourFloat = scrubHour,
@@ -130,7 +175,7 @@ class MainActivity : ComponentActivity() {
                 else if (celestial.isDaylight) WeatherAnimKind.CLEAR_DAY else WeatherAnimKind.CLEAR_NIGHT
             }
 
-            WedgeItTheme(mood = celestial.waveAvdTier) {
+            WedgeItTheme(mood = celestial.waveAvdTier, widgetFont = state.settings.widgetFont) {
                 val palette = LocalTidalPalette.current
 
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -277,12 +322,30 @@ class MainActivity : ComponentActivity() {
 
                                     when (rootTab) {
                                         RootTab.WIDGETS -> WidgetsGalleryScreen(
-                                            state = state,
+                                            state = state.copy(moon = effectiveMoon),
                                             celestial = celestial,
                                             activeWeatherKind = activeWeatherKind,
                                             scrubHour = scrubHour,
                                             previewWeather = previewWeather,
-                                            onScrubHourChange = { scrubHour = it },
+                                            isTimelapsePlaying = isTimelapsePlaying,
+                                            previewMoonPhase = previewMoonPhase,
+                                            onScrubHourChange = {
+                                                isTimelapsePlaying = false
+                                                scrubHour = it
+                                            },
+                                            onToggleTimelapse = {
+                                                if (!isTimelapsePlaying && scrubHour == null) {
+                                                    scrubHour = 5.0f
+                                                }
+                                                isTimelapsePlaying = !isTimelapsePlaying
+                                            },
+                                            onPreviewMoonPhaseChange = { previewMoonPhase = it },
+                                            onSelectWidgetFont = { font: WidgetFont ->
+                                                scope.launch {
+                                                    app.container.store.saveSettings(state.settings.copy(widgetFont = font))
+                                                    WidgetUpdater.updateAll(this@MainActivity)
+                                                }
+                                            },
                                             onPreviewWeatherChange = { previewWeather = it },
                                             onPinWidget = { cls -> requestPinWidget(this@MainActivity, cls) },
                                             onRefreshAll = {

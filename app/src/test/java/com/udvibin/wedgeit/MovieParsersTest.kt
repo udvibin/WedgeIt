@@ -52,4 +52,46 @@ class MovieParsersTest {
         assertTrue(tagged[0].onWatchlist)
         assertFalse(tagged[1].onWatchlist)
     }
+
+    @Test
+    fun parsesLetterboxdFilmPageJsonLdAndOmdbRating() {
+        val sampleHtml = """
+            <html><head>
+            <script type="application/ld+json">
+            /* <![CDATA[ */
+            {
+              "@type": "Movie",
+              "name": "In the Mood for Love",
+              "description": "Two neighbors form a strong bond after both suspect extramarital activities of their spouses.",
+              "director": [{"@type": "Person", "name": "Wong Kar-Wai"}],
+              "actor": [
+                {"@type": "Person", "name": "Maggie Cheung"},
+                {"@type": "Person", "name": "Tony Leung Chiu-wai"},
+                {"@type": "Person", "name": "Siu Ping-Lam"}
+              ],
+              "duration": "PT1H39M",
+              "dateCreated": "2000-05-20",
+              "genre": ["Romance", "Drama"],
+              "aggregateRating": {"ratingValue": 4.37}
+            }
+            /* ]]> */
+            </script>
+            </head><body>
+            <a href="http://www.imdb.com/title/tt0118694/">IMDb</a>
+            </body></html>
+        """.trimIndent()
+        val base = com.udvibin.wedgeit.domain.MovieItem(id = "lb_in-the-mood-for-love", title = "In the Mood for Love")
+        val enriched = MovieParsers.parseLetterboxdFilmPageHtml(sampleHtml, base)
+        assertEquals("Wong Kar-Wai", enriched.director)
+        assertEquals(listOf("Maggie Cheung", "Tony Leung Chiu-wai"), enriched.cast)
+        assertEquals(4.37, enriched.letterboxdRating!!, 0.001)
+        assertEquals(99, enriched.runtimeMin)
+        assertEquals("2000", enriched.year)
+        assertEquals("tt0118694", enriched.imdbId)
+        assertTrue(enriched.overview.startsWith("Two neighbors form a strong bond"))
+        assertEquals(listOf("Romance", "Drama"), enriched.genres)
+
+        assertEquals(8.1, MovieParsers.parseOmdbRatingJson("""{"imdbRating":"8.1"}""")!!, 0.001)
+        assertEquals(null, MovieParsers.parseOmdbRatingJson("""{"imdbRating":"N/A"}"""))
+    }
 }

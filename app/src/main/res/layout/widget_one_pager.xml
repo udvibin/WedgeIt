@@ -8,7 +8,7 @@
     android:clipToOutline="true"
     tools:targetApi="s">
 
-    <!-- Continuous TRUE 24-hour celestial sky + exact sun / larger real-phase moon + AQI haze -->
+    <!-- Continuous TRUE 24-hour celestial sky + exact sun / soft-terminator moon + AQI haze -->
     <ImageView
         android:id="@+id/iv_tidal_backdrop"
         android:layout_width="match_parent"
@@ -16,7 +16,7 @@
         android:contentDescription="@null"
         android:scaleType="centerCrop" />
 
-    <!-- Exotic curling Tidal Wave ocean swells + calligraphic white sea foam + single-hue specks -->
+    <!-- Smooth translucent Tidal Wave ocean swells + feathered sea foam + single-hue specks -->
     <ProgressBar
         android:id="@+id/pb_ocean_day"
         android:layout_width="match_parent"
@@ -57,12 +57,23 @@
 
     <!-- Seamless deep-water gradient fade for effortless typography -->
     <ImageView
+        android:id="@+id/iv_ocean_wash"
         android:layout_width="match_parent"
         android:layout_height="220dp"
         android:layout_gravity="bottom"
         android:contentDescription="@null"
         android:scaleType="fitXY"
         android:src="@drawable/bg_tidal_ocean_wash" />
+
+    <ImageView
+        android:id="@+id/iv_ocean_wash_tall"
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:layout_gravity="bottom"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_tidal_ocean_wash_expanded"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -71,7 +82,7 @@
         android:paddingStart="18dp"
         android:paddingTop="14dp"
         android:paddingEnd="18dp"
-        android:paddingBottom="18dp">
+        android:paddingBottom="14dp">
 
         <!-- ROW 1: Top Sky Header — Weather (centered behind-temp symbol + condition word) & Clock (AM/PM) -->
         <LinearLayout
@@ -85,12 +96,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="72dp">
+                android:minHeight="66dp">
 
                 <ProgressBar
                     android:id="@+id/pb_scene_clear_day"
                     android:layout_width="116dp"
-                    android:layout_height="72dp"
+                    android:layout_height="68dp"
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/avd_scene_clear_day"
                     android:indeterminateOnly="false"
@@ -103,7 +114,7 @@
                 <ProgressBar
                     android:id="@+id/pb_scene_clear_night"
                     android:layout_width="116dp"
-                    android:layout_height="72dp"
+                    android:layout_height="68dp"
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/avd_scene_clear_night"
                     android:indeterminateOnly="false"
@@ -116,7 +127,7 @@
                 <ProgressBar
                     android:id="@+id/pb_scene_cloudy"
                     android:layout_width="116dp"
-                    android:layout_height="72dp"
+                    android:layout_height="68dp"
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/avd_scene_cloudy"
                     android:indeterminateOnly="false"
@@ -128,7 +139,7 @@
                 <ProgressBar
                     android:id="@+id/pb_scene_rain"
                     android:layout_width="116dp"
-                    android:layout_height="72dp"
+                    android:layout_height="68dp"
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/avd_scene_rain"
                     android:indeterminateOnly="false"
@@ -141,7 +152,7 @@
                 <ProgressBar
                     android:id="@+id/pb_scene_haze"
                     android:layout_width="116dp"
-                    android:layout_height="72dp"
+                    android:layout_height="68dp"
                     android:indeterminate="true"
                     android:indeterminateDrawable="@drawable/avd_scene_haze"
                     android:indeterminateOnly="false"
@@ -155,7 +166,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|start"
-                    android:paddingTop="6dp"
+                    android:paddingTop="4dp"
                     android:orientation="vertical">
 
                     <LinearLayout
@@ -164,24 +175,20 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tv_temp"
+                        <ImageView
+                            android:id="@+id/iv_temp_hero"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-light"
-                            android:fontFeatureSettings="tnum"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="-0.03"
-                            android:text="--°"
-                            android:textColor="#FFFBF4"
-                            android:textSize="38sp" />
+                            android:layout_height="40dp"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="Temperature"
+                            android:scaleType="fitCenter" />
 
                         <TextView
                             android:id="@+id/tv_temp_hl"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="7dp"
-                            android:fontFamily="sans-serif-medium"
+                            android:fontFamily="@font/dm_sans_medium"
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:lineSpacingMultiplier="1.05"
@@ -196,7 +203,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:ellipsize="end"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="Overcast · Gurugram"
                         android:textColor="#E8FFFBF4"
@@ -208,7 +216,7 @@
                 android:id="@+id/btn_clock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:paddingTop="4dp"
                 android:gravity="end"
                 android:orientation="vertical">
 
@@ -222,22 +230,23 @@
                         android:id="@+id/tc_clock"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-light"
+                        android:fontFamily="serif"
                         android:fontFeatureSettings="tnum"
-                        android:includeFontPadding="true"
+                        android:includeFontPadding="false"
                         android:format12Hour="h:mm"
                         android:format24Hour="HH:mm"
                         android:letterSpacing="-0.03"
                         android:textColor="#FFFBF4"
-                        android:textSize="38sp" />
+                        android:textSize="36sp" />
 
                     <TextClock
                         android:id="@+id/tc_ampm"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="3dp"
-                        android:layout_marginBottom="7dp"
-                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="4dp"
+                        android:fontFamily="@font/dm_sans_medium"
+                        android:includeFontPadding="false"
                         android:format12Hour="a"
                         android:format24Hour=""
                         android:letterSpacing="0.06"
@@ -250,7 +259,9 @@
                     android:id="@+id/tc_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/dm_sans_regular"
+                    android:includeFontPadding="false"
                     android:format12Hour="EEE d MMM"
                     android:format24Hour="EEE d MMM"
                     android:textColor="#D4FFFBF4"
@@ -258,7 +269,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- ROW 2: Quiet Ambient AQI / Moon / Next Event Bar (moved directly below Top Header!) -->
+        <!-- ROW 2: Quiet Ambient AQI / Moon / Next Event Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -278,7 +289,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/dm_sans_medium"
                 android:fontFeatureSettings="tnum"
                 android:text="--"
                 android:textColor="#F0F7FC"
@@ -297,7 +308,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/dm_sans_medium"
                 android:fontFeatureSettings="tnum"
                 android:text="--%"
                 android:textColor="#F0F7FC"
@@ -310,7 +321,7 @@
                 android:layout_marginStart="11dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/dm_sans_regular"
                 android:maxLines="1"
                 android:text="Sunrise --"
                 android:textColor="#D9F0F7FC"
@@ -331,15 +342,14 @@
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="48dp"
+            android:minHeight="20dp"
             android:text="" />
 
-        <!-- COLLAPSED LOWER PANEL (pushed up so first line breaches lowest rolling wave) -->
+        <!-- PUSH-UP FOCUS BLOCK (Always visible! Pushes upward smoothly when Letterboxd card opens) -->
         <LinearLayout
-            android:id="@+id/panel_collapsed"
+            android:id="@+id/panel_focus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="68dp"
             android:orientation="vertical">
 
             <LinearLayout
@@ -353,16 +363,18 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:includeFontPadding="false"
                     android:letterSpacing="0.16"
-                    android:text="NIGHT  ›"
-                    android:textColor="#B8FFE0A8"
+                    android:text="BRIEF  ›"
+                    android:textColor="#C4FFE0A8"
                     android:textSize="9.5sp" />
 
                 <TextView
                     android:id="@+id/btn_middle_add"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
                     android:paddingStart="10dp"
                     android:paddingEnd="2dp"
                     android:text="+"
@@ -374,9 +386,9 @@
                 android:id="@+id/tv_mid_row_0"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/dm_sans_medium"
                 android:lineSpacingExtra="1.5dp"
                 android:maxLines="2"
                 android:text="Syncing…"
@@ -387,71 +399,82 @@
                 android:id="@+id/tv_mid_row_1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif"
+                android:fontFamily="@font/dm_sans_regular"
                 android:maxLines="1"
                 android:text=""
                 android:textColor="#B8CCD8"
                 android:textSize="11.5sp" />
-
-            <LinearLayout
-                android:id="@+id/row_movie_collapsed"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tv_movie_0"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
-                    android:text="In the Mood for Love · EN 8.1"
-                    android:textColor="#DCE8F0"
-                    android:textSize="11.5sp" />
-
-                <TextView
-                    android:id="@+id/btn_movie_expand"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="6dp"
-                    android:text="▾"
-                    android:textColor="#CCFFFBF4"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/btn_toggle_movies_tab"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="4dp"
-                    android:text="⇄"
-                    android:textColor="#99FFFBF4"
-                    android:textSize="11.5sp" />
-
-                <TextView
-                    android:id="@+id/btn_shuffle_movies"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="6dp"
-                    android:paddingEnd="2dp"
-                    android:text="↻"
-                    android:textColor="#99FFFBF4"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
         </LinearLayout>
 
-        <!-- EXPANDED INLINE CINEMA FRAME PANEL (toggles open right inside One-Pager!) -->
+        <!-- COLLAPSED LETTERBOXD / MOVIE ROW -->
+        <LinearLayout
+            android:id="@+id/row_movie_collapsed"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/iv_collapsed_lb_logo"
+                android:layout_width="18dp"
+                android:layout_height="7dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="Letterboxd"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_logo_letterboxd" />
+
+            <TextView
+                android:id="@+id/tv_movie_0"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/dm_sans_medium"
+                android:maxLines="1"
+                android:text="In the Mood for Love · 4.4"
+                android:textColor="#DCE8F0"
+                android:textSize="11.5sp" />
+
+            <TextView
+                android:id="@+id/btn_movie_expand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingEnd="6dp"
+                android:text="▾"
+                android:textColor="#CCFFFBF4"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/btn_toggle_movies_tab"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="6dp"
+                android:paddingEnd="4dp"
+                android:text="⇄"
+                android:textColor="#99FFFBF4"
+                android:textSize="11.5sp" />
+
+            <TextView
+                android:id="@+id/btn_shuffle_movies"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="6dp"
+                android:paddingEnd="2dp"
+                android:text="↻"
+                android:textColor="#99FFFBF4"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <!-- EXPANDED INLINE LETTERBOXD + IMDb CARD (pushes Focus Block upward cleanly!) -->
         <LinearLayout
             android:id="@+id/panel_movie_expanded"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -466,11 +489,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.16"
-                    android:text="CINEMA · THEATRES"
-                    android:textColor="#B8FFE0A8"
-                    android:textSize="9.5sp" />
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:includeFontPadding="false"
+                    android:letterSpacing="0.14"
+                    android:text="LETTERBOXD · WATCHLIST"
+                    android:textColor="#C4FFE0A8"
+                    android:textSize="9sp" />
 
                 <TextView
                     android:id="@+id/btn_inline_toggle_tab"
@@ -503,52 +527,149 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <!-- Compact cinematic film still & 5-swatch palette ribbon -->
             <ImageView
                 android:id="@+id/iv_inline_cinema"
                 android:layout_width="match_parent"
-                android:layout_height="88dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="28dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/bg_tidal_card_midnight"
                 android:clipToOutline="true"
                 android:contentDescription="Film still and palette"
                 android:scaleType="centerCrop" />
 
-            <TextView
-                android:id="@+id/tv_inline_movie_title"
+            <!-- Title + Year · Runtime -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif-medium"
-                android:maxLines="1"
-                android:text="In the Mood for Love"
-                android:textColor="#FFFBF4"
-                android:textSize="14sp" />
+                android:layout_marginTop="5dp"
+                android:gravity="bottom"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tv_inline_movie_meta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:fontFamily="sans-serif"
-                android:maxLines="1"
-                android:text="Wong Kar-wai · 2000 · 98m · ★ 8.1 · EN"
-                android:textColor="#C0D6E4"
-                android:textSize="10.5sp" />
+                <ImageView
+                    android:id="@+id/iv_inline_movie_title"
+                    android:layout_width="0dp"
+                    android:layout_height="20dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Movie title"
+                    android:scaleType="fitStart" />
 
+                <TextView
+                    android:id="@+id/tv_inline_movie_year_runtime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="@font/dm_sans_regular"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="2000 · 99m"
+                    android:textColor="#B8D0E0"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- Official Letterboxd Synopsis -->
             <TextView
                 android:id="@+id/tv_inline_movie_synopsis"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="3dp"
                 android:ellipsize="end"
-                android:fontFamily="sans-serif"
-                android:lineSpacingExtra="1dp"
-                android:maxLines="2"
-                android:text="Crimson corridors, rain-slicked asphalt, and restrained longing."
-                android:textColor="#DCE8F0"
-                android:textSize="11sp" />
+                android:fontFamily="@font/dm_sans_regular"
+                android:lineSpacingExtra="1.2dp"
+                android:maxLines="4"
+                android:text="Two neighbors form a strong bond after both suspect extramarital activities of their spouses."
+                android:textColor="#E6F0F7"
+                android:textSize="10.2sp" />
+
+            <!-- Dir. & Starring credits -->
+            <TextView
+                android:id="@+id/tv_inline_movie_director"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/dm_sans_medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="Dir. Wong Kar-Wai"
+                android:textColor="#C4D9E8"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/tv_inline_movie_cast"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1.5dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/dm_sans_regular"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="Starring Maggie Cheung, Tony Leung"
+                android:textColor="#A8C4D6"
+                android:textSize="10sp" />
+
+            <!-- Brand Logos Ratings Row: Letterboxd (/5) + IMDb (/10) + Open hint -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/iv_inline_lb_logo"
+                    android:layout_width="25dp"
+                    android:layout_height="9dp"
+                    android:contentDescription="Letterboxd rating"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_logo_letterboxd" />
+
+                <TextView
+                    android:id="@+id/tv_inline_lb_rating"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:text="4.4"
+                    android:textColor="#FFFBF4"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:id="@+id/iv_inline_imdb_logo"
+                    android:layout_width="26dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="11dp"
+                    android:contentDescription="IMDb rating"
+                    android:scaleType="fitCenter" />
+
+                <TextView
+                    android:id="@+id/tv_inline_imdb_rating"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:text="8.1"
+                    android:textColor="#FFFBF4"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tv_inline_open_hint"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/dm_sans_medium"
+                    android:gravity="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Letterboxd ↗"
+                    android:textColor="#B8FFE0A8"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

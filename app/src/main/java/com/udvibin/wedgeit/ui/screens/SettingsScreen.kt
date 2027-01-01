@@ -95,6 +95,7 @@ fun SettingsScreen(
     var mutesText by remember(settings.muteKeywordsCsv) { mutableStateOf(settings.muteKeywordsCsv) }
     var letterboxdText by remember(settings.letterboxdUsername) { mutableStateOf(settings.letterboxdUsername) }
     var tmdbText by remember(settings.tmdbApiKey) { mutableStateOf(settings.tmdbApiKey) }
+    var omdbText by remember(settings.omdbApiKey) { mutableStateOf(settings.omdbApiKey) }
     var statusMsg by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(lifecycleOwner) {
@@ -356,6 +357,16 @@ fun SettingsScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = palette.accent, unfocusedBorderColor = palette.border)
                 )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = omdbText,
+                    onValueChange = { omdbText = it },
+                    label = { Text("Optional OMDb API Key (live IMDb ratings)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = palette.accent, unfocusedBorderColor = palette.border)
+                )
                 Spacer(Modifier.height(10.dp))
                 Text("Default ticketing app", style = MaterialTheme.typography.labelMedium, color = palette.textSecondary)
                 Spacer(Modifier.height(6.dp))
@@ -382,7 +393,8 @@ fun SettingsScreen(
                                 briefTopicsCsv = topicsText.trim(),
                                 muteKeywordsCsv = mutesText.trim(),
                                 letterboxdUsername = letterboxdText.trim(),
-                                tmdbApiKey = tmdbText.trim()
+                                tmdbApiKey = tmdbText.trim(),
+                                omdbApiKey = omdbText.trim()
                             )
                         )
                         container.refreshAll(force = true)

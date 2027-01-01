@@ -34,6 +34,78 @@ object TidalCanvasRenderer {
 
     private var cachedOutfit: Typeface? = null
     private var cachedGeistMedium: Typeface? = null
+    private var cachedImdbBadge: Bitmap? = null
+    private val cachedFonts = mutableMapOf<Int, Typeface>()
+
+    /**
+     * Renders crisp high-DPI transparent text Bitmap using a bundled TTF resource,
+     * guaranteeing exact custom typography inside RemoteViews across ALL launchers
+     * (Pixel Launcher / One UI silently drop @font/ references on TextView).
+     */
+    fun renderTextBitmap(
+        context: Context,
+        text: String,
+        fontResId: Int,
+        textSizeSp: Float,
+        color: Int = 0xFFFFFBF4.toInt(),
+        letterSpacing: Float = -0.02f,
+        maxWidthPx: Int = 640
+    ): Bitmap {
+        val tf = cachedFonts.getOrPut(fontResId) {
+            runCatching { ResourcesCompat.getFont(context, fontResId) }.getOrNull()
+                ?: Typeface.create(Typeface.SERIF, Typeface.NORMAL)
+        }
+        val paint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            this.color = color
+            typeface = tf
+            textSize = textSizeSp * 3f
+            this.letterSpacing = letterSpacing
+            fontFeatureSettings = "tnum"
+        }
+        val safeText = android.text.TextUtils.ellipsize(
+            text.ifBlank { " " },
+            paint,
+            maxWidthPx.toFloat(),
+            android.text.TextUtils.TruncateAt.END
+        ).toString()
+
+        val bounds = android.graphics.Rect()
+        paint.getTextBounds(safeText, 0, safeText.length, bounds)
+        val measuredW = paint.measureText(safeText).toInt()
+        val width = maxOf(bounds.width(), measuredW, 12) + 8
+        val fm = paint.fontMetrics
+        // Tight vertical framing aligned to visible glyphs so ↑H/↓L centers nicely
+        val height = (fm.descent - fm.ascent).toInt().coerceAtLeast(16)
+        val baseline = -fm.ascent
+
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawText(safeText, 2f, baseline, paint)
+        return bmp
+    }
+
+    /**
+     * Crisp cached gold IMDb badge bitmap (#F5C518 rounded rect + bold black "IMDb"),
+     * shared identically by RemoteViews widgets and Compose Studio preview.
+     */
+    fun renderImdbBadgeBitmap(width: Int = 76, height: Int = 34): Bitmap {
+        cachedImdbBadge?.takeIf { !it.isRecycled && it.width == width && it.height == height }?.let { return it }
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF5C518.toInt() }
+        c.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), height * 0.22f, height * 0.22f, bgPaint)
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF121212.toInt()
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            textSize = height * 0.62f
+            textAlign = Paint.Align.CENTER
+            letterSpacing = -0.02f
+        }
+        val textY = height / 2f - (textPaint.descent() + textPaint.ascent()) / 2f
+        c.drawText("IMDb", width / 2f, textY, textPaint)
+        cachedImdbBadge = bmp
+        return bmp
+    }
 
     private fun outfitTypeface(context: Context?): Typeface {
         cachedOutfit?.let { return it }
@@ -68,7 +140,7 @@ object TidalCanvasRenderer {
     ): Bitmap {
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val horizonY = height * 0.45f
+        val horizonY = height * 0.42f
 
         // 1. Continuous 4-stop sky gradient
         val skyColors = celestial.skyStops.map { it.toInt() }.toIntArray()

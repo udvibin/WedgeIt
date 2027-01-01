@@ -302,7 +302,7 @@ private fun DrawScope.drawCelestialOcean(
         val dimByCloud = (1f - celestial.cloudCover * 0.36f).coerceIn(0.50f, 1f)
         val sx = celestial.sunXFrac * w
         val arcLift = sin(PI * celestial.sunProgress).toFloat()
-        val sy = horizonY - h * (if (isMini) (0.02f + arcLift * 0.045f) else (0.03f + arcLift * 0.14f))
+        val sy = horizonY - h * (if (isMini) (0.025f + arcLift * 0.095f) else (0.03f + arcLift * 0.14f))
         val sr = minOf(w, h) * if (isMini) 0.036f else 0.032f
         val a = celestial.sunAlpha * dimByCloud
         val isLowSun = celestial.sunProgress < 0.18f || celestial.sunProgress > 0.82f
@@ -343,7 +343,7 @@ private fun DrawScope.drawCelestialOcean(
         val dimByCloud = (1f - celestial.cloudCover * 0.32f).coerceIn(0.50f, 1f)
         val mx = celestial.moonXFrac * w
         val arcLift = sin(PI * celestial.moonProgress).toFloat()
-        val my = horizonY - h * (if (isMini) (0.02f + arcLift * 0.045f) else (0.03f + arcLift * 0.14f))
+        val my = horizonY - h * (if (isMini) (0.025f + arcLift * 0.095f) else (0.03f + arcLift * 0.14f))
         val drawSz = (minOf(w, h) * (if (isMini) 0.19f else 0.17f)).roundToInt().coerceAtLeast(48)
         drawImage(
             image = moonImage,

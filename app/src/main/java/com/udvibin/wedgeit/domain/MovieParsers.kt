@@ -146,6 +146,99 @@ object MovieParsers {
         return out
     }
 
+    fun parseLetterboxdFilmPageHtml(html: String, base: MovieItem): MovieItem {
+        if (html.isBlank()) return base
+        var synopsis = base.overview
+        var director = base.director
+        var cast = base.cast
+        var lbRating = base.letterboxdRating
+        var runtimeMin = base.runtimeMin
+        var year = base.year
+        var genres = base.genres
+
+        val ldMatch = Regex(
+            """<script[^>]*type="application/ld\+json"[^>]*>([\s\S]*?)</script>""",
+            RegexOption.IGNORE_CASE
+        ).find(html)
+        if (ldMatch != null) {
+            val cleaned = ldMatch.groupValues[1]
+                .replace(Regex("""/\*\s*<!\[CDATA\[\s*\*/"""), "")
+                .replace(Regex("""/\*\s*\]\]>\s*\*/"""), "")
+                .trim()
+            runCatching {
+                val obj = json.parseToJsonElement(cleaned).jsonObject
+                obj["description"]?.jsonPrimitive?.content?.trim()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { synopsis = RssBriefParser.decodeEntities(it) }
+                obj["director"]?.jsonArray?.firstOrNull()?.jsonObject?.get("name")?.jsonPrimitive?.content?.trim()
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { director = RssBriefParser.decodeEntities(it) }
+                obj["actor"]?.jsonArray
+                    ?.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.content?.trim()?.takeIf(String::isNotBlank) }
+                    ?.take(2)
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { list -> cast = list.map { RssBriefParser.decodeEntities(it) } }
+                obj["aggregateRating"]?.jsonObject?.get("ratingValue")?.jsonPrimitive?.doubleOrNull
+                    ?.takeIf { it > 0.0 && it <= 5.0 }
+                    ?.let { lbRating = it }
+                obj["duration"]?.jsonPrimitive?.content?.let { iso ->
+                    parseIsoDurationMinutes(iso)?.let { runtimeMin = it }
+                }
+                if (year.isBlank()) {
+                    obj["dateCreated"]?.jsonPrimitive?.content?.take(4)
+                        ?.takeIf { it.length == 4 && it.all(Char::isDigit) }
+                        ?.let { year = it }
+                }
+                obj["genre"]?.jsonArray
+                    ?.mapNotNull { it.jsonPrimitive.content.trim().takeIf(String::isNotBlank) }
+                    ?.take(3)
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { genres = it }
+            }
+        }
+
+        if (synopsis.isBlank()) {
+            val metaDesc = Regex(
+                """<meta[^>]*name="description"[^>]*content="([^"]+)"""",
+                RegexOption.IGNORE_CASE
+            ).find(html)?.groupValues?.getOrNull(1)
+            if (!metaDesc.isNullOrBlank()) {
+                synopsis = RssBriefParser.decodeEntities(metaDesc.trim())
+            }
+        }
+
+        val imdbId = Regex("""imdb\.com/title/(tt\d+)""", RegexOption.IGNORE_CASE)
+            .find(html)?.groupValues?.getOrNull(1) ?: base.imdbId
+
+        return base.copy(
+            overview = synopsis,
+            director = director,
+            cast = cast,
+            letterboxdRating = lbRating,
+            runtimeMin = runtimeMin,
+            year = year,
+            genres = genres,
+            imdbId = imdbId
+        )
+    }
+
+    fun parseOmdbRatingJson(rawJson: String): Double? {
+        if (rawJson.isBlank()) return null
+        return runCatching {
+            val raw = json.parseToJsonElement(rawJson).jsonObject["imdbRating"]?.jsonPrimitive?.content?.trim()
+            if (raw.isNullOrBlank() || raw.equals("N/A", ignoreCase = true)) null
+            else raw.toDoubleOrNull()?.takeIf { it in 0.1..10.0 }
+        }.getOrNull()
+    }
+
+    private fun parseIsoDurationMinutes(iso: String): Int? {
+        val m = Regex("""PT(?:(\d+)H)?(?:(\d+)M)?""", RegexOption.IGNORE_CASE).find(iso) ?: return null
+        val h = m.groupValues[1].toIntOrNull() ?: 0
+        val min = m.groupValues[2].toIntOrNull() ?: 0
+        val total = h * 60 + min
+        return total.takeIf { it > 0 }
+    }
+
     fun tagWatchlistCrossovers(
         inTheatres: List<MovieItem>,
         watchlist: List<MovieItem>

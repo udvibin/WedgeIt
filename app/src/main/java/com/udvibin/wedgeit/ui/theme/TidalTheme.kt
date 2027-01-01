@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.udvibin.wedgeit.R
 import com.udvibin.wedgeit.domain.ResolvedMood
+import com.udvibin.wedgeit.domain.WidgetFont
 
 val OutfitFamily = FontFamily(
     Font(R.font.outfit_variable, FontWeight.Light),
@@ -31,6 +32,64 @@ val GeistFamily = FontFamily(
     Font(R.font.geist_semibold, FontWeight.SemiBold),
     Font(R.font.geist_bold, FontWeight.Bold)
 )
+
+val FrauncesFamily = FontFamily(
+    Font(R.font.fraunces_regular, FontWeight.Light),
+    Font(R.font.fraunces_regular, FontWeight.Normal),
+    Font(R.font.fraunces_semibold, FontWeight.Medium),
+    Font(R.font.fraunces_semibold, FontWeight.SemiBold),
+    Font(R.font.fraunces_semibold, FontWeight.Bold)
+)
+
+val BricolageFamily = FontFamily(
+    Font(R.font.bricolage_regular, FontWeight.Light),
+    Font(R.font.bricolage_regular, FontWeight.Normal),
+    Font(R.font.bricolage_semibold, FontWeight.Medium),
+    Font(R.font.bricolage_semibold, FontWeight.SemiBold),
+    Font(R.font.bricolage_semibold, FontWeight.Bold)
+)
+
+val CormorantFamily = FontFamily(
+    Font(R.font.cormorant_medium, FontWeight.Light),
+    Font(R.font.cormorant_medium, FontWeight.Normal),
+    Font(R.font.cormorant_medium, FontWeight.Medium),
+    Font(R.font.cormorant_semibold, FontWeight.SemiBold),
+    Font(R.font.cormorant_semibold, FontWeight.Bold)
+)
+
+val SpaceGroteskFamily = FontFamily(
+    Font(R.font.space_grotesk_regular, FontWeight.Light),
+    Font(R.font.space_grotesk_regular, FontWeight.Normal),
+    Font(R.font.space_grotesk_semibold, FontWeight.Medium),
+    Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
+    Font(R.font.space_grotesk_semibold, FontWeight.Bold)
+)
+
+val DmSansFamily = FontFamily(
+    Font(R.font.dm_sans_regular, FontWeight.Normal),
+    Font(R.font.dm_sans_medium, FontWeight.Medium),
+    Font(R.font.dm_sans_medium, FontWeight.SemiBold),
+    Font(R.font.dm_sans_medium, FontWeight.Bold)
+)
+
+val ManropeFamily = FontFamily(
+    Font(R.font.manrope_regular, FontWeight.Normal),
+    Font(R.font.manrope_medium, FontWeight.Medium),
+    Font(R.font.manrope_medium, FontWeight.SemiBold),
+    Font(R.font.manrope_medium, FontWeight.Bold)
+)
+
+@Immutable
+data class FontPair(val display: FontFamily, val body: FontFamily)
+
+fun fontPairFor(font: WidgetFont): FontPair = when (font) {
+    WidgetFont.FRAUNCES -> FontPair(FrauncesFamily, DmSansFamily)
+    WidgetFont.BRICOLAGE -> FontPair(BricolageFamily, DmSansFamily)
+    WidgetFont.CORMORANT -> FontPair(CormorantFamily, ManropeFamily)
+    WidgetFont.SPACE -> FontPair(SpaceGroteskFamily, ManropeFamily)
+}
+
+val LocalWidgetFontPair = staticCompositionLocalOf { fontPairFor(WidgetFont.FRAUNCES) }
 
 @Immutable
 data class TidalPalette(
@@ -254,9 +313,11 @@ private val WedgeTypography = Typography(
 @Composable
 fun WedgeItTheme(
     mood: ResolvedMood,
+    widgetFont: WidgetFont = WidgetFont.FRAUNCES,
     content: @Composable () -> Unit
 ) {
     val palette = paletteFor(mood)
+    val fontPair = fontPairFor(widgetFont)
     val colorScheme = if (palette.isDark) {
         darkColorScheme(
             primary = palette.accent,
@@ -280,7 +341,10 @@ fun WedgeItTheme(
             error = palette.danger
         )
     }
-    CompositionLocalProvider(LocalTidalPalette provides palette) {
+    CompositionLocalProvider(
+        LocalTidalPalette provides palette,
+        LocalWidgetFontPair provides fontPair
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = WedgeTypography,

@@ -60,11 +60,14 @@ import com.udvibin.wedgeit.domain.MoviesTab
 import com.udvibin.wedgeit.domain.SparkType
 import com.udvibin.wedgeit.domain.WeatherAnimKind
 import com.udvibin.wedgeit.domain.WedgeItUiState
+import com.udvibin.wedgeit.domain.WidgetFont
 import com.udvibin.wedgeit.domain.weatherCodeToShortWord
 import com.udvibin.wedgeit.ui.components.TidalWaveMiniCanvas
 import com.udvibin.wedgeit.ui.components.WedgeIcons
 import com.udvibin.wedgeit.ui.theme.GeistFamily
+import com.udvibin.wedgeit.ui.theme.LocalWidgetFontPair
 import com.udvibin.wedgeit.ui.theme.OutfitFamily
+import com.udvibin.wedgeit.ui.theme.fontPairFor
 import com.udvibin.wedgeit.ui.theme.tabular
 import com.udvibin.wedgeit.widget.AiRadarWidgetProvider
 import com.udvibin.wedgeit.widget.CinemaFrameWidgetProvider
@@ -86,7 +89,12 @@ fun WidgetsGalleryScreen(
     activeWeatherKind: WeatherAnimKind,
     scrubHour: Float?,
     previewWeather: WeatherAnimKind?,
+    isTimelapsePlaying: Boolean = false,
+    previewMoonPhase: Double? = null,
     onScrubHourChange: (Float?) -> Unit,
+    onToggleTimelapse: () -> Unit = {},
+    onPreviewMoonPhaseChange: (Double?) -> Unit = {},
+    onSelectWidgetFont: (WidgetFont) -> Unit = {},
     onPreviewWeatherChange: (WeatherAnimKind?) -> Unit,
     onPinWidget: (Class<*>) -> Unit,
     onRefreshAll: () -> Unit,
@@ -182,12 +190,28 @@ fun WidgetsGalleryScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (scrubHour == null) Color(0x47FFFFFF) else Color(0x1EFFFFFF))
+                            .background(if (isTimelapsePlaying) Color(0xFFFF7A59) else Color(0x2EFFFFFF))
+                            .clickable(onClick = onToggleTimelapse)
+                            .padding(horizontal = 11.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = if (isTimelapsePlaying) "❚❚ Stop" else "▶ 10s",
+                            fontFamily = GeistFamily,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 10.5.sp,
+                            color = Color(0xFFFFFBF4)
+                        )
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(if (scrubHour == null && !isTimelapsePlaying) Color(0x47FFFFFF) else Color(0x1EFFFFFF))
                             .clickable { onScrubHourChange(null) }
                             .padding(horizontal = 11.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = if (scrubHour == null) "Live" else "Back to Live",
+                            text = if (scrubHour == null && !isTimelapsePlaying) "Live" else "Back to Live",
                             fontFamily = GeistFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 10.5.sp,
@@ -273,6 +297,89 @@ fun WidgetsGalleryScreen(
                                 fontFamily = GeistFamily,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                 fontSize = 11.sp,
+                                color = Color(0xFFFFFBF4)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                // Moon Phase Preview Pills (compare Full Moon brightness vs New Moon darkness live!)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    val moonOptions = listOf(
+                        null to "Live Moon",
+                        0.50 to "Full 100%",
+                        0.25 to "Half 50%",
+                        0.00 to "New 0%"
+                    )
+                    moonOptions.forEach { (phase, label) ->
+                        val selected = previewMoonPhase == phase
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (selected) Color(0x47FFFFFF) else Color(0x18FFFFFF))
+                                .clickable { onPreviewMoonPhaseChange(phase) }
+                                .padding(horizontal = 11.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = label,
+                                fontFamily = GeistFamily,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                fontSize = 10.5.sp,
+                                color = Color(0xE6FFFBF4)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2b. Live Curated Typeface Explorer (updates BOTH Studio & Home Screen widget!)
+        item(key = "font_explorer") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0x3D04101C))
+                    .padding(horizontal = 14.dp, vertical = 11.dp)
+            ) {
+                Text(
+                    text = "TYPEFACE  ·  ${state.settings.widgetFont.tagline.uppercase(Locale.US)}",
+                    fontFamily = GeistFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 9.5.sp,
+                    letterSpacing = 1.5.sp,
+                    color = Color(0xC2FFFBF4)
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    WidgetFont.entries.forEach { font ->
+                        val selected = state.settings.widgetFont == font
+                        val pair = fontPairFor(font)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (selected) Color(0x4AFFFFFF) else Color(0x1CFFFFFF))
+                                .clickable { onSelectWidgetFont(font) }
+                                .padding(horizontal = 6.dp, vertical = 7.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = font.label,
+                                fontFamily = pair.display,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                fontSize = 11.5.sp,
+                                maxLines = 1,
                                 color = Color(0xFFFFFBF4)
                             )
                         }
@@ -392,19 +499,21 @@ fun OnePagerPreviewCard(
     val pool = if (isWatch) combinedWatch.ifEmpty { CuratedFallbackMovies }
     else state.cache.theatreMovies.ifEmpty { combinedWatch.ifEmpty { CuratedFallbackMovies } }
     val movie = pool[state.moviesShuffleSeed.coerceAtLeast(0) % pool.size]
+    val fontPair = LocalWidgetFontPair.current
+    val imdbBadgeBmp = remember { TidalCanvasRenderer.renderImdbBadgeBitmap().asImageBitmap() }
     val stillBmp = remember(movie.id, movie.presetPaletteHex, state.movieExpanded) {
         if (!state.movieExpanded) null
         else {
             val pal = movie.presetPaletteHex.takeIf { it.size >= 5 }
                 ?: listOf(0xFF182B54, 0xFF6D4278, 0xFF157A9E, 0xFFE85D3F, 0xFFFFE3B8)
-            TidalCanvasRenderer.renderCinemaStillOnly(null, movie, pal, 420, 140).asImageBitmap()
+            TidalCanvasRenderer.renderCinemaStillOnly(null, movie, pal, 420, 62).asImageBitmap()
         }
     }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (state.movieExpanded) 432.dp else 396.dp)
+            .height(412.dp)
             .clip(RoundedCornerShape(28.dp))
             .border(0.6.dp, Color(0x28FFFFFF), RoundedCornerShape(28.dp))
     ) {
@@ -417,15 +526,19 @@ fun OnePagerPreviewCard(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Seamless deep-water gradient fade
+        // Seamless deep-water gradient fade (reaches higher when Letterboxd card pushes Focus Block up)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(228.dp)
+                .height(if (state.movieExpanded) 316.dp else 228.dp)
                 .align(Alignment.BottomCenter)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0x66040F1C), Color(0xCC030B14))
+                        colors = if (state.movieExpanded) {
+                            listOf(Color.Transparent, Color(0x78040F1C), Color(0xC2030B14), Color(0xE0030B14))
+                        } else {
+                            listOf(Color.Transparent, Color(0x66040F1C), Color(0xCC030B14))
+                        }
                     )
                 )
         )
@@ -454,11 +567,11 @@ fun OnePagerPreviewCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = weather?.let { "${it.currentTempC}°" } ?: "--°",
-                                fontFamily = OutfitFamily,
-                                fontWeight = FontWeight.Light,
-                                fontSize = 40.sp,
-                                lineHeight = 40.sp,
-                                letterSpacing = (-1.2).sp,
+                                fontFamily = fontPair.display,
+                                fontWeight = FontWeight.Normal,
+                                fontSize = 39.sp,
+                                lineHeight = 39.sp,
+                                letterSpacing = (-1.1).sp,
                                 style = MaterialTheme.typography.displaySmall.tabular().copy(
                                     platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
                                 ),
@@ -467,7 +580,7 @@ fun OnePagerPreviewCard(
                             Spacer(Modifier.width(7.dp))
                             Text(
                                 text = weather?.let { "↑${it.highC}°\n↓${it.lowC}°" } ?: "↑--°\n↓--°",
-                                fontFamily = GeistFamily,
+                                fontFamily = fontPair.body,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 10.5.sp,
                                 lineHeight = 12.5.sp,
@@ -480,7 +593,7 @@ fun OnePagerPreviewCard(
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = "$condWord · $city",
-                            fontFamily = GeistFamily,
+                            fontFamily = fontPair.body,
                             fontWeight = FontWeight.Medium,
                             fontSize = 11.5.sp,
                             color = Color(0xE8FFFBF4),
@@ -497,28 +610,30 @@ fun OnePagerPreviewCard(
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = timeParts.first,
-                            fontFamily = OutfitFamily,
-                            fontWeight = FontWeight.Light,
-                            fontSize = 40.sp,
-                            lineHeight = 38.sp,
-                            letterSpacing = (-1.2).sp,
-                            style = MaterialTheme.typography.displaySmall.tabular(),
+                            fontFamily = fontPair.display,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 39.sp,
+                            lineHeight = 39.sp,
+                            letterSpacing = (-1.1).sp,
+                            style = MaterialTheme.typography.displaySmall.tabular().copy(
+                                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
+                            ),
                             color = Color(0xFFFFFBF4)
                         )
                         Spacer(Modifier.width(3.dp))
                         Text(
                             text = timeParts.second,
-                            fontFamily = GeistFamily,
+                            fontFamily = fontPair.body,
                             fontWeight = FontWeight.Medium,
                             fontSize = 10.5.sp,
                             letterSpacing = 0.8.sp,
                             color = Color(0xD9FFFBF4),
-                            modifier = Modifier.padding(bottom = 5.dp)
+                            modifier = Modifier.padding(bottom = 4.dp)
                         )
                     }
                     Text(
                         text = dateLabel,
-                        fontFamily = GeistFamily,
+                        fontFamily = fontPair.body,
                         fontSize = 10.5.sp,
                         color = Color(0xD4FFFBF4)
                     )
@@ -572,101 +687,112 @@ fun OnePagerPreviewCard(
                 )
             }
 
-            // UNINTERRUPTED PANORAMIC 24H CELESTIAL OCEAN WINDOW (balanced so BRIEF breaches lowest wave)
-            Spacer(Modifier.weight(0.62f))
+            // UNINTERRUPTED PANORAMIC 24H CELESTIAL OCEAN WINDOW
+            Spacer(Modifier.weight(1f))
 
-            if (!state.movieExpanded) {
-                // Collapsed Focus Block + Expandable Movie Row
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "${state.activeSlot.label.uppercase(Locale.US)}  ›",
-                        fontFamily = GeistFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 9.5.sp,
-                        letterSpacing = 1.6.sp,
-                        color = Color(0xB8FFE0A8),
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable { onSelectSlot(CircadianEngine.nextSlot(state.activeSlot)) }
-                    )
-                    Text(
-                        text = "+",
-                        fontFamily = GeistFamily,
-                        fontSize = 16.sp,
-                        color = Color(0xCCFFFBF4),
-                        modifier = Modifier
-                            .clickable { onQuickCapture(SparkType.TASK) }
-                            .padding(start = 12.dp)
-                    )
+            // PUSH-UP FOCUS BLOCK (Always visible; compacts to 1 line when Letterboxd card expands!)
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${state.activeSlot.label.uppercase(Locale.US)}  ›",
+                    fontFamily = fontPair.body,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 9.5.sp,
+                    letterSpacing = 1.6.sp,
+                    color = Color(0xC4FFE0A8),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelectSlot(CircadianEngine.nextSlot(state.activeSlot)) }
+                )
+                Text(
+                    text = "+",
+                    fontFamily = fontPair.body,
+                    fontSize = 15.sp,
+                    color = Color(0xCCFFFBF4),
+                    modifier = Modifier
+                        .clickable { onQuickCapture(SparkType.TASK) }
+                        .padding(start = 12.dp)
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            when (state.activeSlot) {
+                CircadianSlot.BRIEF -> {
+                    val items = state.cache.briefItems.take(2)
+                    if (items.isEmpty()) {
+                        Text("Tap ↻ to load today's brief.", fontFamily = fontPair.body, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1)
+                    } else {
+                        Text(items[0].title, fontFamily = fontPair.body, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = if (state.movieExpanded) 1 else 2, overflow = TextOverflow.Ellipsis)
+                        if (!state.movieExpanded && items.size > 1) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(items[1].title, fontFamily = fontPair.body, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
-                Spacer(Modifier.height(3.dp))
-                when (state.activeSlot) {
-                    CircadianSlot.BRIEF -> {
-                        val items = state.cache.briefItems.take(2)
-                        if (items.isEmpty()) {
-                            Text("Tap ↻ to load today's brief.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
-                        } else {
-                            Text(items[0].title, fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            if (items.size > 1) {
-                                Spacer(Modifier.height(3.dp))
-                                Text(items[1].title, fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                CircadianSlot.TASKS -> {
+                    val items = state.tasks.sortedBy { it.completed }.take(if (state.movieExpanded) 1 else 2)
+                    if (items.isEmpty()) {
+                        Text("Clear horizon — tap + to add.", fontFamily = fontPair.body, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1)
+                    } else {
+                        items.forEachIndexed { idx, t ->
+                            Text(
+                                text = "${if (t.completed) "☑" else "○"}  ${t.text}",
+                                fontFamily = fontPair.body,
+                                fontWeight = if (idx == 0) FontWeight.Medium else FontWeight.Normal,
+                                fontSize = if (idx == 0) 12.5.sp else 11.5.sp,
+                                color = if (idx == 0) Color(0xFFF7F6F2) else Color(0xFFB8CCD8),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
-                    CircadianSlot.TASKS -> {
-                        val items = state.tasks.sortedBy { it.completed }.take(2)
-                        if (items.isEmpty()) {
-                            Text("Clear horizon — tap + to add.", fontFamily = GeistFamily, fontSize = 12.5.sp, color = Color(0xFFF7F6F2))
-                        } else {
-                            items.forEachIndexed { idx, t ->
-                                Text(
-                                    text = "${if (t.completed) "☑" else "○"}  ${t.text}",
-                                    fontFamily = GeistFamily,
-                                    fontWeight = if (idx == 0) FontWeight.Medium else FontWeight.Normal,
-                                    fontSize = if (idx == 0) 12.5.sp else 11.5.sp,
-                                    color = if (idx == 0) Color(0xFFF7F6F2) else Color(0xFFB8CCD8),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                    CircadianSlot.TONIGHT -> {
-                        Text(
-                            text = weather?.let { "Golden hour ${it.goldenHourLabel} · Sunset ${it.sunsetLabel}" } ?: "Golden hour syncing…",
-                            fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
-                        )
-                        Spacer(Modifier.height(3.dp))
+                }
+                CircadianSlot.TONIGHT -> {
+                    Text(
+                        text = weather?.let { "Golden hour ${it.goldenHourLabel} · Sunset ${it.sunsetLabel}" } ?: "Golden hour syncing…",
+                        fontFamily = fontPair.body, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
+                    )
+                    if (!state.movieExpanded) {
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             text = aqi?.let { "Air ${it.valueFor(state.settings.aqiScale)} · ${it.advice}" } ?: "",
-                            fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    CircadianSlot.NIGHT -> {
-                        Text(
-                            text = weather?.tomorrowHighC?.let { "Tomorrow ${weather.tomorrowLowC}° / ${it}°" } ?: "Forecast syncing…",
-                            fontFamily = GeistFamily, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            text = "Full moon in ${moon.daysToFullMoon}d",
-                            fontFamily = GeistFamily, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1
+                            fontFamily = fontPair.body, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
+                CircadianSlot.NIGHT -> {
+                    Text(
+                        text = weather?.tomorrowHighC?.let { "Tomorrow ${weather.tomorrowLowC}° / ${it}°" } ?: "Forecast syncing…",
+                        fontFamily = fontPair.body, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = Color(0xFFF7F6F2), maxLines = 1
+                    )
+                    if (!state.movieExpanded) {
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = "Full moon in ${moon.daysToFullMoon}d",
+                            fontFamily = fontPair.body, fontSize = 11.5.sp, color = Color(0xFFB8CCD8), maxLines = 1
+                        )
+                    }
+                }
+            }
 
-                Spacer(Modifier.height(12.dp))
+            if (!state.movieExpanded) {
+                Spacer(Modifier.height(10.dp))
                 val badge = if (isWatch) "Watchlist · " else if (movie.onWatchlist && movie.inTheatres) "★ " else ""
-                val rate = movie.rating?.let { " ${String.format(Locale.US, "%.1f", it)}" }.orEmpty()
+                val rate = movie.letterboxdRating?.let { String.format(Locale.US, " · %.1f", it) }
+                    ?: movie.rating?.let { String.format(Locale.US, " · %.1f", it) }.orEmpty()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(onClick = onToggleMovieExpanded),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Letterboxd 3-dot logo
+                    Row(horizontalArrangement = Arrangement.spacedBy((-1.5).dp), modifier = Modifier.padding(end = 6.dp)) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFFF8000)))
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF00E054)))
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF40BCF4)))
+                    }
                     Text(
-                        text = "$badge${movie.title} · ${movie.language}$rate",
-                        fontFamily = GeistFamily,
+                        text = "$badge${movie.title}$rate",
+                        fontFamily = fontPair.body,
                         fontWeight = FontWeight.Medium,
                         fontSize = 11.5.sp,
                         color = Color(0xFFDCE8F0),
@@ -688,17 +814,17 @@ fun OnePagerPreviewCard(
                         modifier = Modifier.clickable(onClick = onShuffleMovies).padding(start = 5.dp)
                     )
                 }
-                Spacer(Modifier.weight(0.32f))
             } else {
-                // Expanded Inline Cinema Frame Card
+                // Expanded Inline Letterboxd + IMDb Card (pushes Focus Block upward!)
+                Spacer(Modifier.height(8.dp))
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (isWatch) "CINEMA · WATCHLIST" else "CINEMA · THEATRES",
-                        fontFamily = GeistFamily,
+                        text = if (isWatch) "LETTERBOXD · WATCHLIST" else "LETTERBOXD · THEATRES",
+                        fontFamily = fontPair.body,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 9.5.sp,
-                        letterSpacing = 1.6.sp,
-                        color = Color(0xB8FFE0A8),
+                        fontSize = 9.sp,
+                        letterSpacing = 1.4.sp,
+                        color = Color(0xC4FFE0A8),
                         modifier = Modifier.weight(1f)
                     )
                     Text(
@@ -715,52 +841,123 @@ fun OnePagerPreviewCard(
                     )
                 }
                 if (stillBmp != null) {
-                    Spacer(Modifier.height(7.dp))
+                    Spacer(Modifier.height(4.dp))
                     Image(
                         bitmap = stillBmp,
                         contentDescription = movie.title,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(92.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(9.dp))
                     )
                 }
-                Spacer(Modifier.height(7.dp))
-                Text(
-                    text = movie.title,
-                    fontFamily = OutfitFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 15.sp,
-                    color = Color(0xFFFFFBF4),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val metaParts = buildList {
-                    if (movie.director.isNotBlank()) add(movie.director)
-                    if (movie.year.isNotBlank()) add(movie.year)
-                    if (movie.runtimeMin != null) add("${movie.runtimeMin}m")
-                    if (movie.rating != null) add("★ ${String.format(Locale.US, "%.1f", movie.rating)}")
-                    add(movie.language)
-                }.joinToString(" · ")
-                Text(
-                    text = metaParts,
-                    fontFamily = GeistFamily,
-                    fontSize = 10.5.sp,
-                    color = Color(0xFFC0D6E4),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Spacer(Modifier.height(5.dp))
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = movie.title,
+                        fontFamily = fontPair.display,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.5.sp,
+                        color = Color(0xFFFFFBF4),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    val yr = buildList {
+                        if (movie.year.isNotBlank()) add(movie.year)
+                        if (movie.runtimeMin != null) add("${movie.runtimeMin}m")
+                    }.joinToString(" · ")
+                    if (yr.isNotEmpty()) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = yr,
+                            fontFamily = fontPair.body,
+                            fontSize = 10.sp,
+                            style = MaterialTheme.typography.labelMedium.tabular(),
+                            color = Color(0xFFB8D0E0)
+                        )
+                    }
+                }
                 Spacer(Modifier.height(3.dp))
                 Text(
-                    text = movie.overview.ifBlank { "Tap still to open booking or Letterboxd details." },
-                    fontFamily = GeistFamily,
-                    fontSize = 11.sp,
-                    lineHeight = 14.5.sp,
-                    color = Color(0xFFDCE8F0),
-                    maxLines = 2,
+                    text = movie.overview.ifBlank { "Tap to view full synopsis and reviews on Letterboxd." },
+                    fontFamily = fontPair.body,
+                    fontSize = 10.2.sp,
+                    lineHeight = 13.5.sp,
+                    color = Color(0xFFE6F0F7),
+                    maxLines = 4,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (movie.director.isNotBlank()) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = "Dir. ${movie.director}",
+                        fontFamily = fontPair.body,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 10.sp,
+                        color = Color(0xFFC4D9E8),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (movie.cast.isNotEmpty()) {
+                    Spacer(Modifier.height(1.dp))
+                    Text(
+                        text = "Starring ${movie.cast.take(2).joinToString(", ")}",
+                        fontFamily = fontPair.body,
+                        fontSize = 10.sp,
+                        color = Color(0xFFA8C4D6),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    val lbScore = movie.letterboxdRating
+                    if (lbScore != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy((-1.5).dp)) {
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFFF8000)))
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF00E054)))
+                            Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF40BCF4)))
+                        }
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = String.format(Locale.US, "%.1f", lbScore),
+                            fontFamily = fontPair.body,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelMedium.tabular(),
+                            color = Color(0xFFFFFBF4)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    val imdbScore = movie.imdbRating ?: movie.rating
+                    if (imdbScore != null) {
+                        Image(
+                            bitmap = imdbBadgeBmp,
+                            contentDescription = "IMDb",
+                            modifier = Modifier.width(26.dp).height(12.dp)
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            text = String.format(Locale.US, "%.1f", imdbScore),
+                            fontFamily = fontPair.body,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 11.sp,
+                            style = MaterialTheme.typography.labelMedium.tabular(),
+                            color = Color(0xFFFFFBF4)
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = if (isWatch) "Letterboxd ↗" else "${state.settings.ticketingApp.label} ↗",
+                        fontFamily = fontPair.body,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 9.5.sp,
+                        color = Color(0xB8FFE0A8)
+                    )
+                }
             }
         }
     }

@@ -134,16 +134,73 @@ class FeedSyncRepository(
             .distinctBy { MovieParsers.normalizeTitle(it.title) }
         val taggedTheatres = MovieParsers.tagWatchlistCrossovers(cache.theatreMovies, combinedWatchlist)
 
-        cache = cache.copy(theatreMovies = taggedTheatres, sourceStatuses = statuses)
+        // Enrich top movies with official Letterboxd synopsis, director, cast, rating & optional OMDb IMDb score
+        val enrichedWatchlist = enrichMoviesFromLetterboxd(
+            movies = cache.letterboxdWatchlist,
+            omdbApiKey = settings.omdbApiKey,
+            maxEnrich = 5
+        )
+        val enrichedTheatres = enrichMoviesFromLetterboxd(
+            movies = taggedTheatres,
+            omdbApiKey = settings.omdbApiKey,
+            maxEnrich = 5
+        )
+
+        cache = cache.copy(
+            theatreMovies = enrichedTheatres,
+            letterboxdWatchlist = enrichedWatchlist,
+            sourceStatuses = statuses
+        )
         store.saveCache(cache)
 
         // Best-effort download of one backdrop bitmap for Cinema Frame when TMDB key is configured
-        val candidateWithBackdrop = (taggedTheatres + combinedWatchlist).firstOrNull { !it.backdropPath.isNullOrBlank() }
+        val candidateWithBackdrop = (enrichedTheatres + combinedWatchlist).firstOrNull { !it.backdropPath.isNullOrBlank() }
         if (candidateWithBackdrop?.backdropPath != null) {
             ensureCinemaBackdropCached(candidateWithBackdrop.backdropPath)
         }
 
         cache
+    }
+
+    suspend fun enrichMoviesFromLetterboxd(
+        movies: List<MovieItem>,
+        omdbApiKey: String,
+        maxEnrich: Int = 5
+    ): List<MovieItem> = withContext(Dispatchers.IO) {
+        if (movies.isEmpty()) return@withContext movies
+        val key = omdbApiKey.trim()
+        var enrichedCount = 0
+        movies.map { movie ->
+            val needsLb = movie.overview.isBlank() || movie.letterboxdRating == null || movie.cast.isEmpty()
+            val needsImdb = key.isNotEmpty() && movie.imdbRating == null && !movie.imdbId.isNullOrBlank()
+            if ((!needsLb && !needsImdb) || enrichedCount >= maxEnrich) {
+                movie
+            } else {
+                enrichedCount++
+                var updated = movie
+                if (needsLb) {
+                    val slug = (movie.letterboxdSlug?.takeIf { it.isNotBlank() } ?: MovieParsers.slugify(movie.title))
+                    if (slug.isNotBlank()) {
+                        val url = "https://letterboxd.com/film/$slug/"
+                        val res = network.getText("lb_film", url, maxBytes = 500_000)
+                        if (res.ok) {
+                            updated = MovieParsers.parseLetterboxdFilmPageHtml(res.body, updated)
+                        }
+                    }
+                }
+                val id = updated.imdbId
+                if (key.isNotEmpty() && updated.imdbRating == null && !id.isNullOrBlank()) {
+                    val omdbUrl = "https://www.omdbapi.com/?i=$id&apikey=$key"
+                    val omdbRes = network.getText("omdb", omdbUrl, maxBytes = 32_000)
+                    if (omdbRes.ok) {
+                        MovieParsers.parseOmdbRatingJson(omdbRes.body)?.let { r ->
+                            updated = updated.copy(imdbRating = r)
+                        }
+                    }
+                }
+                updated
+            }
+        }
     }
 
     suspend fun searchCities(query: String): List<CityOption> = withContext(Dispatchers.IO) {
