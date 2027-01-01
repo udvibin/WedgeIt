@@ -756,51 +756,56 @@ fun OnePagerPreviewCard(
                 }
             }
 
-            // ROW 2: Quiet Ambient Bar moved directly underneath Top Header
-            Spacer(Modifier.height(4.dp))
+            // ROW 2: Quiet Ambient Bar moved directly underneath Top Header (enlarged!)
+            Spacer(Modifier.height(6.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(bitmap = aqiDotBmp, contentDescription = "AQI", modifier = Modifier.size(10.dp))
-                Spacer(Modifier.width(4.dp))
+                Image(bitmap = aqiDotBmp, contentDescription = "AQI", modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(
                     text = aqiVal?.toString() ?: "--",
-                    fontFamily = GeistFamily,
+                    fontFamily = GoogleSansFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = Color(0xFFF0F7FC)
+                    color = Color(0xFFF5FAFE)
                 )
-                Spacer(Modifier.width(11.dp))
-                Image(bitmap = moonBmp, contentDescription = "Moon", modifier = Modifier.size(13.dp))
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(12.dp))
+                Image(bitmap = moonBmp, contentDescription = "Moon", modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(
                     text = "${moon.illuminationPct}%",
-                    fontFamily = GeistFamily,
+                    fontFamily = GoogleSansFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     style = MaterialTheme.typography.labelMedium.tabular(),
-                    color = Color(0xFFF0F7FC)
+                    color = Color(0xFFF5FAFE)
                 )
-                Spacer(Modifier.width(11.dp))
+                Spacer(Modifier.width(12.dp))
                 Text(
                     text = ambientRight,
-                    fontFamily = GeistFamily,
-                    fontSize = 11.sp,
-                    color = Color(0xD9F0F7FC),
+                    fontFamily = GoogleSansFamily,
+                    fontSize = 13.5.sp,
+                    color = Color(0xE8F4FBFF),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                Icon(
-                    imageVector = WedgeIcons.Refresh,
-                    contentDescription = "Refresh",
-                    tint = Color(0xB3FFFBF4),
+                Box(
                     modifier = Modifier
-                        .size(15.dp)
-                        .clickable(onClick = onRefresh)
-                )
+                        .size(34.dp)
+                        .clickable(onClick = onRefresh),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = WedgeIcons.Refresh,
+                        contentDescription = "Refresh",
+                        tint = Color(0xD9FFFBF4),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
 
             // UNINTERRUPTED PANORAMIC 24H CELESTIAL OCEAN WINDOW
