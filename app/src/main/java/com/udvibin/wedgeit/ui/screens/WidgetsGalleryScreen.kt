@@ -1,5 +1,9 @@
 package com.udvibin.wedgeit.ui.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -16,9 +20,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +35,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,6 +43,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,9 +113,11 @@ fun WidgetsGalleryScreen(
     onToggleMovieExpanded: () -> Unit,
     onShuffleCinema: () -> Unit,
     onDismissRadar: () -> Unit,
-    onQuickCapture: (SparkType) -> Unit
+    onQuickCapture: (SparkType) -> Unit,
+    onOpenSettings: () -> Unit = {}
 ) {
     var showMoreWidgets by remember { mutableStateOf(false) }
+    var bannerDismissed by remember { mutableStateOf(false) }
 
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
@@ -154,6 +167,18 @@ fun WidgetsGalleryScreen(
                 onToggleMovieExpanded = onToggleMovieExpanded,
                 onQuickCapture = onQuickCapture
             )
+        }
+
+        // 1b. Self-Starter Setup Guide Banner (appears only while key connections are missing)
+        item(key = "setup_banner") {
+            if (!bannerDismissed) {
+                SetupGuideBanner(
+                    state = state,
+                    onRefreshAll = onRefreshAll,
+                    onOpenSettings = onOpenSettings,
+                    onDismiss = { bannerDismissed = true }
+                )
+            }
         }
 
         // 2. Interactive 24-Hour Celestial Scrubber
@@ -375,6 +400,156 @@ fun WidgetsGalleryScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun SetupGuideBanner(
+    state: WedgeItUiState,
+    onRefreshAll: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    fun hasPerm(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
+
+    var hasLocation by remember { mutableStateOf(hasPerm(Manifest.permission.ACCESS_COARSE_LOCATION)) }
+    var hasCalendar by remember { mutableStateOf(hasPerm(Manifest.permission.READ_CALENDAR)) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasLocation = hasPerm(Manifest.permission.ACCESS_COARSE_LOCATION)
+                hasCalendar = hasPerm(Manifest.permission.READ_CALENDAR)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val locLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasLocation = granted
+        if (granted) onRefreshAll()
+    }
+    val calLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasCalendar = granted
+        if (granted) onRefreshAll()
+    }
+
+    val hasLetterboxd = state.settings.letterboxdUsername.isNotBlank()
+    val hasTmdb = state.settings.tmdbApiKey.isNotBlank()
+    val coreDone = listOf(hasLocation, hasLetterboxd, hasTmdb).count { it }
+    if (coreDone == 3) return
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0x5204101C))
+            .border(0.6.dp, Color(0x33FFE0A8), RoundedCornerShape(22.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "FINISH SETUP  ·  $coreDone/3",
+                fontFamily = GoogleSansFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 10.sp,
+                letterSpacing = 1.4.sp,
+                color = Color(0xFFFFE0A8),
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = "Hide",
+                fontFamily = GoogleSansFamily,
+                fontSize = 11.sp,
+                color = Color(0xB8FFFBF4),
+                modifier = Modifier
+                    .clickable(onClick = onDismiss)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            )
+        }
+
+        if (!hasLocation) {
+            SetupBannerRow(
+                title = "Location",
+                subtitle = "Live weather, AQI & sunrise for your city",
+                cta = "Allow",
+                onClick = { locLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+            )
+        }
+        if (!hasLetterboxd) {
+            SetupBannerRow(
+                title = "Connect Letterboxd",
+                subtitle = "Pull your public watchlist, synopses & ratings",
+                cta = "Set up",
+                onClick = onOpenSettings
+            )
+        }
+        if (!hasTmdb) {
+            SetupBannerRow(
+                title = "Local Screenings",
+                subtitle = "Free 2-min TMDB key for Hindi & English in theatres",
+                cta = "Set up",
+                onClick = onOpenSettings
+            )
+        }
+        if (!hasCalendar && coreDone >= 1) {
+            SetupBannerRow(
+                title = "Calendar (optional)",
+                subtitle = "Show your next event in the ambient bar",
+                cta = "Allow",
+                onClick = { calLauncher.launch(Manifest.permission.READ_CALENDAR) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetupBannerRow(title: String, subtitle: String, cta: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 46.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0x1CFFFFFF))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontFamily = GoogleSansFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.5.sp,
+                color = Color(0xFFFFFBF4)
+            )
+            Text(
+                text = subtitle,
+                fontFamily = GoogleSansFamily,
+                fontSize = 10.5.sp,
+                color = Color(0xC2FFFBF4),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(Color(0x38FFE0A8))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Text(
+                text = cta,
+                fontFamily = GoogleSansFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp,
+                color = Color(0xFFFFFBF4)
+            )
         }
     }
 }
@@ -632,27 +807,33 @@ fun OnePagerPreviewCard(
             Spacer(Modifier.weight(1f))
 
             // PUSH-UP FOCUS BLOCK (Always visible; compacts to 1 line when Letterboxd card expands!)
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "${state.activeSlot.label.uppercase(Locale.US)}  ›",
                     fontFamily = GoogleSansFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 9.5.sp,
-                    letterSpacing = 1.6.sp,
-                    color = Color(0xC4FFE0A8),
+                    fontSize = 10.5.sp,
+                    letterSpacing = 1.4.sp,
+                    color = Color(0xD4FFE0A8),
                     modifier = Modifier
                         .weight(1f)
                         .clickable { onSelectSlot(CircadianEngine.nextSlot(state.activeSlot)) }
+                        .padding(vertical = 8.dp)
                 )
-                Text(
-                    text = "+",
-                    fontFamily = GoogleSansFamily,
-                    fontSize = 15.sp,
-                    color = Color(0xCCFFFBF4),
+                Box(
                     modifier = Modifier
-                        .clickable { onQuickCapture(SparkType.TASK) }
-                        .padding(start = 12.dp)
-                )
+                        .widthIn(min = 38.dp)
+                        .heightIn(min = 34.dp)
+                        .clickable { onQuickCapture(SparkType.TASK) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "+",
+                        fontFamily = GoogleSansFamily,
+                        fontSize = 20.sp,
+                        color = Color(0xE6FFFBF4)
+                    )
+                }
             }
             Spacer(Modifier.height(2.dp))
             when (state.activeSlot) {
@@ -722,64 +903,65 @@ fun OnePagerPreviewCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onToggleMovieExpanded),
+                        .heightIn(min = 38.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Letterboxd 3-dot logo
-                    Row(horizontalArrangement = Arrangement.spacedBy((-1.5).dp), modifier = Modifier.padding(end = 6.dp)) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFFF8000)))
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF00E054)))
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF40BCF4)))
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable(onClick = onToggleMovieExpanded)
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Letterboxd 3-dot logo
+                        Row(horizontalArrangement = Arrangement.spacedBy((-1.5).dp), modifier = Modifier.padding(end = 6.dp)) {
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFFF8000)))
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF00E054)))
+                            Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF40BCF4)))
+                        }
+                        Text(
+                            text = "$badge${movie.title}$rate",
+                            fontFamily = GoogleSansFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 12.5.sp,
+                            color = Color(0xFFE6F0F7),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                    Text(
-                        text = "$badge${movie.title}$rate",
-                        fontFamily = GoogleSansFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 11.5.sp,
-                        color = Color(0xFFDCE8F0),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text("▾", fontSize = 12.sp, color = Color(0xCCFFFBF4), modifier = Modifier.padding(horizontal = 6.dp))
-                    Text(
-                        text = "⇄",
-                        fontSize = 11.5.sp,
-                        color = Color(0x99FFFBF4),
-                        modifier = Modifier.clickable(onClick = onToggleMoviesTab).padding(horizontal = 5.dp)
-                    )
-                    Text(
-                        text = "↻",
-                        fontSize = 11.5.sp,
-                        color = Color(0x99FFFBF4),
-                        modifier = Modifier.clickable(onClick = onShuffleMovies).padding(start = 5.dp)
-                    )
+                    Box(Modifier.widthIn(min = 34.dp).heightIn(min = 36.dp).clickable(onClick = onToggleMovieExpanded), contentAlignment = Alignment.Center) {
+                        Text("▾", fontSize = 16.sp, color = Color(0xE0FFFBF4))
+                    }
+                    Box(Modifier.widthIn(min = 34.dp).heightIn(min = 36.dp).clickable(onClick = onToggleMoviesTab), contentAlignment = Alignment.Center) {
+                        Text("⇄", fontSize = 15.sp, color = Color(0xB8FFFBF4))
+                    }
+                    Box(Modifier.widthIn(min = 34.dp).heightIn(min = 36.dp).clickable(onClick = onShuffleMovies), contentAlignment = Alignment.Center) {
+                        Text("↻", fontSize = 15.sp, color = Color(0xB8FFFBF4))
+                    }
                 }
             } else {
                 // Ultra-concise Expanded Letterboxd + IMDb Card (zero strip, info-dense!)
-                Spacer(Modifier.height(10.dp))
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.height(6.dp))
+                Row(modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = if (isWatch) "LETTERBOXD · WATCHLIST" else "LETTERBOXD · THEATRES",
                         fontFamily = GoogleSansFamily,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 9.sp,
+                        fontSize = 10.sp,
                         letterSpacing = 1.4.sp,
-                        color = Color(0xC4FFE0A8),
+                        color = Color(0xD4FFE0A8),
                         modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        text = "⇄", fontSize = 11.5.sp, color = Color(0xCCFFFBF4),
-                        modifier = Modifier.clickable(onClick = onToggleMoviesTab).padding(horizontal = 6.dp)
-                    )
-                    Text(
-                        text = "↻", fontSize = 11.5.sp, color = Color(0xCCFFFBF4),
-                        modifier = Modifier.clickable(onClick = onShuffleMovies).padding(horizontal = 6.dp)
-                    )
-                    Text(
-                        text = "▴", fontSize = 13.sp, color = Color(0xE6FFFBF4),
-                        modifier = Modifier.clickable(onClick = onToggleMovieExpanded).padding(start = 6.dp)
-                    )
+                    Box(Modifier.widthIn(min = 36.dp).heightIn(min = 34.dp).clickable(onClick = onToggleMoviesTab), contentAlignment = Alignment.Center) {
+                        Text("⇄", fontSize = 15.sp, color = Color(0xE0FFFBF4))
+                    }
+                    Box(Modifier.widthIn(min = 36.dp).heightIn(min = 34.dp).clickable(onClick = onShuffleMovies), contentAlignment = Alignment.Center) {
+                        Text("↻", fontSize = 15.sp, color = Color(0xE0FFFBF4))
+                    }
+                    Box(Modifier.widthIn(min = 36.dp).heightIn(min = 34.dp).clickable(onClick = onToggleMovieExpanded), contentAlignment = Alignment.Center) {
+                        Text("▴", fontSize = 16.sp, color = Color(0xF0FFFBF4))
+                    }
                 }
                 Spacer(Modifier.height(4.dp))
                 // Single row: Title hyperlink ("The Lunchbox ↗") + inline Letterboxd & IMDb logos

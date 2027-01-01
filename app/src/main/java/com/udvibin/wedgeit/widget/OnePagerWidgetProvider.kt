@@ -156,9 +156,9 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
                     context = context,
                     text = tempText,
                     fontResId = R.font.google_sans_regular,
-                    textSizeSp = 38f,
+                    textSizeSp = 42f,
                     letterSpacing = -0.02f,
-                    maxWidthPx = 420
+                    maxWidthPx = 440
                 )
             )
             rv.setTextViewText(
@@ -193,6 +193,7 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
             rv.setOnClickPendingIntent(R.id.iv_aqi_dot, WidgetIntents.openMain(context, 103, "HUB"))
             rv.setOnClickPendingIntent(R.id.tv_aqi_inline, WidgetIntents.openMain(context, 103, "HUB"))
             rv.setOnClickPendingIntent(R.id.iv_moon_phase, WidgetIntents.openMain(context, 104, "HUB"))
+            rv.setOnClickPendingIntent(R.id.tv_moon_pct, WidgetIntents.openMain(context, 104, "HUB"))
             rv.setOnClickPendingIntent(
                 R.id.btn_refresh_one_pager,
                 WidgetIntents.broadcast(context, OnePagerWidgetProvider::class.java, ACTION_REFRESH, 105)
@@ -314,9 +315,9 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
                         context = context,
                         text = "${movie.title} ↗",
                         fontResId = R.font.google_sans_semibold,
-                        textSizeSp = 15.5f,
+                        textSizeSp = 17f,
                         letterSpacing = -0.01f,
-                        maxWidthPx = 430
+                        maxWidthPx = 440
                     )
                 )
 
@@ -358,6 +359,7 @@ class OnePagerWidgetProvider : AppWidgetProvider() {
                 val openMovieIntent = WidgetIntents.openMovie(context, movie, settings.ticketingApp, settings.manualCityName, isWatchlistTab, 160)
                 rv.setOnClickPendingIntent(R.id.iv_inline_movie_title, openMovieIntent)
                 rv.setOnClickPendingIntent(R.id.tv_inline_movie_synopsis, openMovieIntent)
+                rv.setOnClickPendingIntent(R.id.tv_inline_movie_credits, openMovieIntent)
                 rv.setOnClickPendingIntent(
                     R.id.btn_inline_toggle_tab,
                     WidgetIntents.broadcast(context, OnePagerWidgetProvider::class.java, ACTION_TOGGLE_MOVIES, 152)

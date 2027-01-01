@@ -353,6 +353,7 @@ class MainActivity : ComponentActivity() {
                                             onToggleMovieExpanded = { scope.launch { app.container.toggleMovieExpanded() } },
                                             onShuffleCinema = { scope.launch { app.container.shuffleCinemaFrame() } },
                                             onDismissRadar = { scope.launch { app.container.dismissCurrentRadarDrops() } },
+                                            onOpenSettings = { rootTab = RootTab.SETTINGS },
                                             onQuickCapture = { type ->
                                                 startActivity(
                                                     Intent(this@MainActivity, QuickCaptureActivity::class.java).apply {
